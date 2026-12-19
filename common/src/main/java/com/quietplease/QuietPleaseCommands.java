@@ -26,6 +26,9 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Locale;
+import java.util.function.Function;
+import net.minecraft.commands.suggestions.SerializableCustomSuggestion;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 import net.minecraft.commands.arguments.IdentifierArgument;
@@ -61,20 +64,47 @@ public final class QuietPleaseCommands {
     private static final int VOLUME_STEP = 10;
 
     private static final SuggestionProvider<Object> MODS =
-            (ctx, b) -> suggest(MusicLibrary.scan().keySet(), b);
+            local(b -> suggest(MusicLibrary.scan().keySet(), b));
     private static final SuggestionProvider<Object> TRACKS =
-            (ctx, b) -> suggestIds(
-                    MusicLibrary.scan().values().stream().flatMap(List::stream).map(MusicTrack::id), b);
+            local(b -> suggestIds(
+                    MusicLibrary.scan().values().stream().flatMap(List::stream).map(MusicTrack::id), b));
 
     private static final SuggestionProvider<Object> LISTS =
-            (ctx, b) -> suggest(
+            local(b -> suggest(
                     com.quietplease.music.Playlist.lists().stream().map(com.quietplease.music.Playlist.SavedList::name)
-                            .collect(Collectors.toList()), b);
+                            .collect(Collectors.toList()), b));
 
     private static final SuggestionProvider<Object> PRESETS =
-            (ctx, b) -> suggest(MusicSettings.presetNames(), b);
+            local(b -> suggest(MusicSettings.presetNames(), b));
 
     private QuietPleaseCommands() {}
+
+    /**
+     * 26.4 onerileri CustomSuggestion sarmalayicisi icinde ister: NeoForge ve Forge istemci komutlarini
+     * birlestirirken baska turde bir oneri saglayicisini kabul etmez. Bu oneriler sunucuya hic gitmez.
+     */
+    private static final class LocalSuggestion implements SerializableCustomSuggestion {
+        private final Function<SuggestionsBuilder, CompletableFuture<Suggestions>> fn;
+        private final SerializableCustomSuggestion.Type<LocalSuggestion> type = SerializableCustomSuggestion.singletonType(this);
+
+        LocalSuggestion(Function<SuggestionsBuilder, CompletableFuture<Suggestions>> fn) {
+            this.fn = fn;
+        }
+
+        @Override
+        public SerializableCustomSuggestion.Type<LocalSuggestion> type() {
+            return type;
+        }
+
+        @Override
+        public CompletableFuture<Suggestions> generate(CommandContext<? extends SuggestionContext> ctx, SuggestionsBuilder b) {
+            return fn.apply(b);
+        }
+    }
+
+    private static SuggestionProvider<Object> local(Function<SuggestionsBuilder, CompletableFuture<Suggestions>> fn) {
+        return new LocalSuggestion(fn).toBrigadier();
+    }
 
     private static CompletableFuture<Suggestions> suggest(Iterable<String> values, SuggestionsBuilder b) {
         String rem = b.getRemaining().toLowerCase(Locale.ROOT);

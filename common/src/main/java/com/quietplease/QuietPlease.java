@@ -388,7 +388,16 @@ public class QuietPlease {
                     mc.gui.setScreen(null);
                     DevSelfTest.removeTestSong();
                     if (customTrack != null) com.quietplease.music.ListenStats.forget(customTrack);
+                } else if (t == 256) {
+                    // Sohbet onerileri: istemci komutunun onerileri dunyada gorunmeli
+                    mc.gui.setScreen(new net.minecraft.client.gui.screens.ChatScreen("/quietplease list ", false));
                 } else if (t == 260) {
+                    if (mc.gui.screen() != null) mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_TAB, 0, 0, false));
+                } else if (t == 266) {
+                    shot(mc, "quietplease-chat-suggest.png");
+                } else if (t == 268) {
+                    mc.gui.setScreen(null);
+                } else if (t == 270) {
                     // Ornek calma listesini geri al
                     if (playlistBackup != null) com.quietplease.music.Playlist.restore(playlistBackup);
                     com.quietplease.music.ModOptions.playlistMode = playlistModeBackup;
