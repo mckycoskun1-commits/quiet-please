@@ -242,6 +242,10 @@ public class QuietPleaseSettingsScreen extends Screen {
         y += row;
         addRenderableWidget(toggle("settings.show_ambient", ModOptions.showAmbient)
                 .create(left, y, BUTTON_W, 20, Lang.tr("settings.show_ambient"), (b, v) -> ModOptions.showAmbient = v));
+        addRenderableWidget(Button.builder(Lang.tr("settings.panel_settings"), b -> minecraft.gui.setScreen(new PanelSettingsScreen(this)))
+                .bounds(right, y, BUTTON_W, 20)
+                .tooltip(Tooltip.create(Lang.tr("settings.panel_settings.tooltip")))
+                .build());
 
         addWidget(picker.hexBox());
         layoutPicker();

@@ -203,12 +203,35 @@ final class DevCustomizeTest {
                 log("gosterge rengi", open && ModOptions.hudColor == 0xC79BFF, String.format("#%06X", ModOptions.hudColor));
             }
             case 99 -> shot(mc, "custom-hud-settings.png");
-            case 100 -> {
+            // ---- Panel gorunumu
+            case 101 -> {
+                ModOptions.panelTheme = com.quietplease.gui.PanelTheme.OCEAN;
+                ModOptions.panelOpacity = 90;
+                ModOptions.panelCompact = true;
+                mc.gui.setScreen(new com.quietplease.gui.PanelSettingsScreen(null));
+            }
+            case 104 -> shot(mc, "custom-panel-settings.png");
+            case 106 -> mc.gui.setScreen(new com.quietplease.gui.QuietPleaseScreen(null));
+            case 112 -> shot(mc, "custom-panel-ocean.png");
+            case 113 -> {
+                ModOptions.panelTheme = com.quietplease.gui.PanelTheme.ROSE;
+                ModOptions.panelCompact = false;
+                mc.gui.setScreen(new com.quietplease.gui.QuietPlaylistScreen(null));
+            }
+            case 118 -> shot(mc, "custom-playlist-rose.png");
+            case 120 -> {
+                com.quietplease.music.MusicSettings.save();
+                com.google.gson.JsonObject o = com.quietplease.music.MusicSettings.snapshotOptions();
+                log("panel ayarlari configte", "rose".equals(o.get("panelTheme").getAsString()) && o.get("panelOpacity").getAsInt() == 90
+                        && !o.get("panelCompact").getAsBoolean(), o.get("panelTheme") + " " + o.get("panelOpacity") + " " + o.get("panelCompact"));
+            }
+            case 122 -> {
                 mc.gui.setScreen(null);
                 com.quietplease.music.MusicSettings.restoreOptions(backup);
+                com.quietplease.music.MusicSettings.save();
                 QuietPlease.LOGGER.info("CUSTOMTEST bitti");
             }
-            case 110 -> mc.stop();
+            case 130 -> mc.stop();
             default -> {}
         }
     }

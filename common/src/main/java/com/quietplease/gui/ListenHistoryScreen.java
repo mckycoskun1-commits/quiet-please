@@ -68,6 +68,7 @@ public class ListenHistoryScreen extends Screen {
 
     @Override
     protected void init() {
+        PanelTheme.apply();
         if (tracksById == null) {
             tracksById = MusicLibrary.scan().values().stream().flatMap(List::stream)
                     .collect(Collectors.toMap(MusicTrack::id, t -> t, (a, b) -> a));
@@ -205,7 +206,7 @@ public class ListenHistoryScreen extends Screen {
         int mouseY = g.mouseY();
         float partialTick = g.partialTicks();
         super.extractRenderState(g);
-        g.centeredText(font, title, width / 2, 14, 0xFFFFC966);
+        g.centeredText(font, title, width / 2, 14, QuietPleaseScreen.GOLD);
         if (rows.isEmpty()) {
             g.centeredText(font, Lang.tr(tab == Tab.NEVER ? "history.never.empty" : "history.empty"),
                     width / 2, LIST_TOP + 20, 0xFFA0A0A0);
@@ -229,7 +230,7 @@ public class ListenHistoryScreen extends Screen {
             String shown = font.plainSubstrByWidth((now ? "♪ " : "") + name, textRight - textX - infoW);
             g.text(font, shown, textX, y + 2, nameColor, false);
             String mod = font.plainSubstrByWidth(MusicLibrary.modName(row.id().getNamespace()), textRight - textX - infoW);
-            g.text(font, mod, textX, y + 12, 0xFF9A8C78, false);
+            g.text(font, mod, textX, y + 12, QuietPleaseScreen.MUTED, false);
             if (!infoText.isEmpty()) g.text(font, infoText, textRight - font.width(infoText), y + 7, 0xFFC0C0C0, false);
         }
         if (rows.size() > visibleRows) {

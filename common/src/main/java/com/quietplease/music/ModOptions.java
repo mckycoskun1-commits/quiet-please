@@ -78,6 +78,12 @@ public final class ModOptions {
     public static boolean popupShowMod = true;
     public static boolean popupEqualizer = true;
 
+    /** Panel gorunumu: renk temasi, arka plan koyulugu (%) ve kompakt satirlar. */
+    public static com.quietplease.gui.PanelTheme panelTheme = com.quietplease.gui.PanelTheme.AMBER;
+    public static int panelOpacity = 69;
+    public static boolean panelCompact = false;
+    public static final int PANEL_OPACITY_MIN = 30;
+
     /** Oyun ekraninda surekli duran "calan sarki" gostergesi. */
     public static boolean hudIndicator = false;
     public static PopupPosition hudPosition = PopupPosition.LEFT_TOP;
@@ -330,6 +336,7 @@ public final class ModOptions {
         resetPopup();
         hudIndicator = false;
         resetHud();
+        resetPanel();
     }
 
     public static void resetPopup() {
@@ -346,6 +353,12 @@ public final class ModOptions {
         popupShowIcon = true;
         popupShowMod = true;
         popupEqualizer = true;
+    }
+
+    public static void resetPanel() {
+        panelTheme = com.quietplease.gui.PanelTheme.AMBER;
+        panelOpacity = 69;
+        panelCompact = false;
     }
 
     public static void resetHud() {
@@ -388,6 +401,9 @@ public final class ModOptions {
         popupShowIcon = bool(o, "popupShowIcon", popupShowIcon);
         popupShowMod = bool(o, "popupShowMod", popupShowMod);
         popupEqualizer = bool(o, "popupEqualizer", popupEqualizer);
+        if (o.has("panelTheme")) panelTheme = com.quietplease.gui.PanelTheme.byId(string(o, "panelTheme"));
+        panelOpacity = integer(o, "panelOpacity", panelOpacity, PANEL_OPACITY_MIN, 100);
+        panelCompact = bool(o, "panelCompact", panelCompact);
         hudIndicator = bool(o, "hudIndicator", hudIndicator);
         if (o.has("hudPosition")) hudPosition = PopupPosition.byId(string(o, "hudPosition"));
         hudOffsetX = integer(o, "hudOffsetX", hudOffsetX, 0, POPUP_OFFSET_X_MAX);
@@ -445,6 +461,9 @@ public final class ModOptions {
         o.addProperty("popupShowIcon", popupShowIcon);
         o.addProperty("popupShowMod", popupShowMod);
         o.addProperty("popupEqualizer", popupEqualizer);
+        o.addProperty("panelTheme", panelTheme.id);
+        o.addProperty("panelOpacity", panelOpacity);
+        o.addProperty("panelCompact", panelCompact);
         o.addProperty("hudIndicator", hudIndicator);
         o.addProperty("hudPosition", hudPosition.id);
         o.addProperty("hudOffsetX", hudOffsetX);
