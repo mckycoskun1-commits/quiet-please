@@ -74,6 +74,10 @@ public final class GuiGraphics extends GuiComponent {
         GuiComponent.drawCenteredString(pose, font, text, x, y, color);
     }
 
+    public void drawCenteredString(Font font, FormattedCharSequence text, int x, int y, int color) {
+        GuiComponent.drawCenteredString(pose, font, text, x, y, color);
+    }
+
     public void drawCenteredString(Font font, Component text, int x, int y, int color) {
         GuiComponent.drawCenteredString(pose, font, text, x, y, color);
     }
