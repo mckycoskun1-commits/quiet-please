@@ -1,12 +1,13 @@
 # Quiet Please 2.3.1 – özelleştirme güncellemesi (plan)
 
-Bu belge 2.3.1'in planıdır, henüz kod yazılmadı. Beş yeni özelleştirme alanı var:
+Bu belge 2.3.1'in planıdır, henüz kod yazılmadı. Altı yeni özelleştirme alanı var:
 
 1. Menü düğmesi ve altındaki "çalan şarkı" yazısı
 2. Panel görünümü (tema, saydamlık, satır boyu)
 3. Ses seçeneklerinin kaydırıcı olması
 4. Oyun ekranında sürekli duran şarkı göstergesi
 5. Şarkı bildiriminde renk çarkı ve hex kod, kartın sol üstünden büyütme, sağ üstünden renk paneli
+6. Şarkı görsellerini değiştirme (eşya ya da kendi PNG resmi; şarkı başına ve bildirim için tek görsel)
 
 Önce `mc/26.4` dalında yapılıp test edilir, sonra diğer 7 dala taşınır. Yükleme sadece CurseForge'a yapılır
 (22 dosya); Modrinth'teki proje hâlâ incelemede olduğu için oraya yüklenmez.
@@ -166,6 +167,59 @@ Yapılacaklar:
 - HSV ↔ RGB dönüşümü küçük bir yardımcı sınıfta (`gui/ColorMath`).
 - Aynı renk seçici (çark + hex) menü yazısı rengi (1. bölüm) ve şarkı göstergesi rengi (4. bölüm) için de kullanılır; bu yüzden
   ortak bir `gui/ColorPicker` bileşeni olarak yazılır.
+
+## 6. Şarkı görsellerini değiştirme
+
+Bugün: görsel otomatik seçilir (`QuietPleaseScreen.iconFor`): plaklarda plak eşyası, müziklerde nota bloğu,
+nota seslerinde çan. Aynı görsel panel listesinde, çalma listesinde, dinleme geçmişinde ve bildirim kartında
+kullanılır.
+
+Yeni hali:
+- **Şarkı başına görsel.** Panel listesinde bir şarkının ikonuna tıklayınca görsel seçici açılır. Seçilen görsel
+  o şarkı için her yerde kullanılır: panel, çalma listesi, dinleme geçmişi ve bildirim kartı. Özel görseli olan
+  şarkının adının yanında soluk "(özel)" yazar.
+- **Bildirim için tek görsel.** Bildirim ayarlarında "İkon: Şarkının kendi görseli / Tek görsel" seçeneği.
+  "Tek görsel" seçilirse bildirim kartı bütün şarkılarda aynı görseli gösterir; "Görseli seç" düğmesi aynı
+  seçiciyi açar. Bu ayar şarkı başına görselleri değiştirmez, sadece bildirimde onların yerine geçer.
+- **Görsel seçici ekranı** iki sekmeli:
+  - "Eşyalar": oyundaki ve yüklü modlardaki bütün eşyalar, arama kutulu bir ızgarada (`BuiltInRegistries.ITEM`).
+    Arama eşya kimliğinde ve oyuncunun dilindeki adında yapılır.
+  - "Kendi resimlerim": `config/quietplease/icons/` klasöründeki PNG dosyaları. "Klasörü aç" ve "Yenile"
+    düğmeleri. Klasör yoksa ilk açılışta oluşturulur.
+  - Altta "Varsayılan" (otomatik görsele döner), "İptal" ve "Bitti".
+
+Config:
+
+```json
+"tracks": {
+  "minecraft:records/pigstep": { "icon": "item:minecraft:nether_star" },
+  "minecraft:music/game/calm1": { "icon": "file:kapak1.png" }
+},
+"options": { "popupIconMode": "song", "popupIcon": "item:minecraft:jukebox" }
+```
+
+- `icon` sadece özel görsel seçilmişse yazılır. Eşya artık yoksa (mod kaldırıldı) ya da dosya silindiyse otomatik
+  görsele dönülür, config silinmez; mod ya da dosya geri gelince görsel de geri gelir.
+- Eski sürüm bu anahtarları tanımaz ve görmezden gelir, dosya bozulmaz.
+
+Yapılacaklar:
+- Yeni sınıf `music/TrackIcons`: şarkı kimliği → görsel eşlemesi, config okuma/yazma, `iconFor` yerine geçen
+  `TrackIcons.of(track)`. Dönen değer ya bir `ItemStack` ya da bir doku kimliği; çizim tek bir
+  `TrackIcons.draw(g, track, x, y, size)` yardımcısından yapılır. Bugün `iconFor` kullanan dört yer
+  (`QuietPleaseScreen`, `QuietPlaylistScreen`, `ListenHistoryScreen`, `SongPopup`) buna geçer.
+- PNG yükleme: `NativeImage.read`, kare değilse ortadan kare kırpılır, 64×64'ten büyükse küçültülür (bellek için),
+  `DynamicTexture` olarak `quietplease:icons/<dosya-adı-özeti>` kimliğiyle kaydedilir. Dosya en fazla 2 MB;
+  okunamayan ya da PNG olmayan dosya listede soluk ve "okunamadı" ipucuyla görünür, seçilemez. Dokular ekran
+  kapanınca değil, "Yenile"de ya da kaynak yeniden yüklenince serbest bırakılır.
+- Yeni ekran `gui/IconPickerScreen`: sekmeler, arama `EditBox`, kaydırılabilir ızgara (yüzlerce mod eşyası
+  olabilir; sadece görünen satırlar çizilir), dosya ızgarası, alt düğmeler.
+- `QuietPleaseScreen` satırında ikon alanı tıklanabilir olur (fare üstündeyken beyaz çerçeve, ipucu
+  "Görseli değiştir"). Not seslerinde (`NOTE`) de çalışır.
+- `SongPopupSettingsScreen`: "İkon" aç/kapa düğmesinin yanına "İkon: Şarkının kendi görseli / Tek görsel"
+  ve "Görseli seç" düğmesi.
+- Sürüm farkları: `DynamicTexture` kurucusu, doku kaydı ve doku çizme çağrısı sürümler arasında değişti
+  (26.x `GuiGraphicsExtractor`, 1.20.1–1.21.1 `GuiGraphics`, 1.18.2–1.19.2 modun kendi sarmalayıcısı).
+  Yükleme ve çizim kodu her dalda ayrı uyarlanır ve test edilir.
 
 ---
 
