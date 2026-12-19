@@ -1,0 +1,178 @@
+# Quiet Please 2.3.1 – özelleştirme güncellemesi (plan)
+
+Bu belge 2.3.1'in planıdır, henüz kod yazılmadı. Dört yeni özelleştirme alanı var:
+
+1. Menü düğmesi ve altındaki "çalan şarkı" yazısı
+2. Panel görünümü (tema, saydamlık, satır boyu)
+3. Ses seçeneklerinin kaydırıcı olması
+4. Oyun ekranında sürekli duran şarkı göstergesi
+
+Önce `mc/26.4` dalında yapılıp test edilir, sonra diğer 7 dala taşınır. Yükleme sadece CurseForge'a yapılır
+(22 dosya); Modrinth'teki proje hâlâ incelemede olduğu için oraya yüklenmez.
+
+Tüm yeni ayarlar `config/quietplease.json` içindeki `"options"` bölümüne eklenir. Eski dosyalarda bu anahtarlar
+yoktur; o zaman varsayılanlar kullanılır ve mod bugünkü gibi görünür. Varsayılanlar 2.3.0'daki görünümle aynıdır,
+yani güncelleyen oyuncu hiçbir şeyin değiştiğini görmez, ancak isterse ayarlar.
+
+---
+
+## 1. Menü düğmesi ve yazısı
+
+Bugün: düğme ESC menüsü ve Ayarlar ekranlarında hep sağ üstte (`MenuButton.onInit`, `screen.width - w - 6, 6`).
+Altındaki çalan şarkı yazısının rengi sabit yeşil (`NOW_PLAYING_COLOR = 0xFF7EE08A`).
+
+Yeni ayarlar:
+
+| Anahtar | Değerler | Varsayılan |
+|---|---|---|
+| `menuButtonCorner` | `right_top`, `left_top`, `right_bottom`, `left_bottom` | `right_top` |
+| `nowPlayingColor` | `PopupColor` listesindeki 12 renk | `green` |
+| `nowPlayingShowMod` | açık / kapalı (yazıda mod adı) | açık |
+
+Yapılacaklar:
+- `MenuButton.onInit`: köşeye göre `x`/`y` hesapla. Alt köşelerde düğme ekranın altından 6 piksel yukarıda durur.
+- `MenuButton.onRender`: yazı üst köşelerde düğmenin altına, alt köşelerde düğmenin üstüne çizilir. Ayarlar
+  ekranlarında (yazı düğmenin yanında) sol köşede yazı düğmenin sağına geçer; başlık yazısına çarpmama kontrolü
+  iki yöne göre yapılır.
+- Çakışma kontrolü: Ayarlar ve Müzik ve Sesler ekranlarında alt köşelerde vanilla "Bitti" düğmesi ve diğer modların
+  düğmeleri olabilir. Seçilen köşe doluysa (ekrandaki widget'larla kesişirse) düğme bir sonraki boş köşeye kayar.
+- Ayarlar ekranı "Görünüm" sekmesine bir köşe seçici ve bir renk seçici eklenir (renk adları kendi renginde
+  yazılır, popup ayarlarındaki gibi).
+
+## 2. Panel görünümü
+
+Bugün: ana panel (`QuietPleaseScreen`), çalma listesi (`QuietPlaylistScreen`) ve dinleme geçmişi
+(`ListenHistoryScreen`) aynı sabit renkleri kullanıyor (`ACCENT`, `PANEL_BG`, `HEADER_BG`, `ROW_HOVER`, `GOLD`,
+`TEXT`, `MUTED` ...). Satır yüksekliği sabit 24 (panel) ve 22 (çalma listesi).
+
+Yeni ayarlar:
+
+| Anahtar | Değerler | Varsayılan |
+|---|---|---|
+| `panelTheme` | `amber` (bugünkü), `slate` (gri-mavi), `forest` (yeşil), `ocean` (mavi), `rose` (pembe), `mono` (siyah-beyaz) | `amber` |
+| `panelOpacity` | 30–100 (%) arka plan koyuluğu | 69 (bugünkü `0xB0`) |
+| `panelRowSize` | `compact` (20), `normal` (24) | `normal` |
+
+Yapılacaklar:
+- Yeni sınıf `gui/PanelTheme` (enum): her tema `accent`, `accentSoft`, `panelBg`, `headerBg`, `rowHover`,
+  `highlight` (bugünkü `GOLD`), `text`, `muted` renklerini taşır. `PLAYING` (yeşil) ve kırmızı "kapalı" rengi
+  her temada anlam taşıdığı için sabit kalır.
+- Üç ekrandaki `static final int` renkler yerine `PanelTheme.current()` kullanılır. Gradient'ler
+  (`0x30E89A3C` gibi elle yazılmış değerler) de temadan türetilir.
+- `panelOpacity`, `panelBg` renginin alfa kanalını değiştirir.
+- `compact` satırda 16 piksellik ikon sığar (20 − 2×2); yazı satır ortasına göre hizalanır. Liste yeniden
+  oluşturulurken `ROW_HEIGHT` ayardan okunur.
+- Ayarlar: "Görünüm" sekmesine "Panel görünümü..." düğmesi. Bu düğme, popup ayarları gibi küçük bir alt ekran
+  açar: tema, saydamlık kaydırıcısı, satır boyu ve sağda örnek iki satırlık canlı önizleme.
+
+## 3. Ses seçenekleri kaydırıcı
+
+Bugün: `ModOptions` içindeki dört ayar sabit seçeneklerden biri:
+- `jukeboxVolume` {100, 25, 0}
+- `combatVolume` {100, 60, 30}
+- `unfocusedVolume` {100, 30, 0}
+- `fadeSeconds` {0, 2, 5}
+
+Yeni hali:
+
+| Anahtar | Aralık | Adım |
+|---|---|---|
+| `jukeboxVolume` | 0–100 % | 5 |
+| `combatVolume` | 0–100 % | 5 |
+| `unfocusedVolume` | 0–100 % | 5 |
+| `fadeSeconds` | 0–10 sn | 1 |
+
+`noRepeat` ve `favoriteWeight` seçenek düğmesi olarak kalır (sayı anlamı daha az açık, kaydırıcıya gerek yok).
+
+Yapılacaklar:
+- `ModOptions.read`: bu dört anahtar `choice(...)` yerine `integer(..., min, max)` ile okunur. Eski dosyadaki
+  değerler (25, 60, 30 ...) aralığın içinde olduğu için aynen korunur. 2.3.1'den eski sürüme dönen oyuncuda
+  eski kod değeri en yakın seçeneğe yuvarlar; dosya bozulmaz.
+- `QuietPleaseSettingsScreen.initBehavior`: dört `choice(...)` düğmesi yerine `GapSlider` benzeri genel bir
+  `PercentSlider` / `SecondsSlider` (0 = "Kapalı", 100 = "Değişmez" yazar). Kaydırıcı bırakılınca
+  `MusicSettings.applyToPlayingSounds()` çağrılır ki ses hemen değişsin.
+- `MusicMixer` bu değerleri zaten yüzde olarak kullanıyor; sadece kontrol edilir, ara değerlerde de doğru çalışmalı.
+
+## 4. Oyun ekranında şarkı göstergesi
+
+Popup sadece şarkı başlarken birkaç saniye görünür. Gösterge ise açıksa sürekli durur: "♪ Şarkı adı · Mod adı".
+Şarkı yokken (sessizlik arası) gizlenir ya da "♪ —" yazar (ayar).
+
+Yeni ayarlar:
+
+| Anahtar | Değerler | Varsayılan |
+|---|---|---|
+| `hudIndicator` | açık / kapalı | kapalı |
+| `hudPosition` | `PopupPosition` (6 konum) | `left_top` |
+| `hudOffsetX`, `hudOffsetY` | popup kaydırıcılarıyla aynı aralık | 0 |
+| `hudScale` | 50–200 % | 100 |
+| `hudColor` | `PopupColor` | `green` |
+| `hudBackground` | `PopupBackground` | `soft` |
+| `hudShowMod` | açık / kapalı | açık |
+| `hudShowIdle` | sessizlikte de göster | kapalı |
+
+Yapılacaklar:
+- Yeni sınıf `gui/HudIndicator`: `GuiMixin`'deki mevcut HUD kancasından (`SongPopup.renderHud` ile aynı yer)
+  çizilir. Çizim kodu `SongPopup`'taki arka plan / gölge / ölçek kodunu paylaşır; bunun için ortak kısım küçük
+  bir yardımcıya ayrılır.
+- Performans: `NowPlaying.find` her karede çağrılmaz. Sonuç 10 tick'te bir yenilenir; parça listesi
+  (`MusicLibrary.scan`) sadece kaynak yeniden yüklenince ve oyuna girince yeniden taranır.
+- Gizlenme: F1 (HUD kapalı), F3 hata ayıklama ekranı açıkken ve popup aynı köşede görünürken gösterge çizilmez.
+- Vanilla HUD ile çakışma: varsayılan sol üst köşe boş. Sağ üstte iksir etkileri, sağ ortada skor tablosu vardır;
+  bu konumlar seçilirse kaydırma ayarıyla oyuncu düzeltebilir, ayar ekranındaki ipucu bunu söyler.
+- Ayarlar: "Görünüm" sekmesine "Şarkı göstergesi" aç/kapa ve "Gösterge ayarları..." düğmesi. Alt ekran
+  `SongPopupSettingsScreen` gibi çalışır, açıkken gösterge canlı önizleme olarak ekranda görünür.
+- İsteğe bağlı: göstergeyi açıp kapatan yeni bir tuş (`key.quietplease.hud`, varsayılan atanmamış).
+
+---
+
+## Görünüm sekmesinin yeni düzeni
+
+Bugün 3 satır (6 düğme). Yeni hali:
+
+```
+[ ESC menüsü düğmesi ]        [ Ayarlar düğmesi ]
+[ Düğme köşesi: Sağ üst ]     [ Yazı rengi: Yeşil ]
+[ Çalan şarkı yazısı ]        [ Ortam seslerini göster ]
+[ Şarkı bildirimi ]           [ Bildirim ayarları... ]
+[ Şarkı göstergesi ]          [ Gösterge ayarları... ]
+[ Panel görünümü... ]
+```
+
+Kısa ekranlarda (`height < 270`, `compact`) 6 satır sığmalı; 1.18.2 ve 1.19.2'de 854×480 pencerede
+ve GUI ölçeği 3'te test edilir. Sığmazsa sekme ikiye bölünür ("Görünüm" ve "Göstergeler").
+
+## Çeviriler
+
+Her yeni ayar için ad ve ipucu (`.tooltip`) anahtarları 7 dile eklenir: en_us, tr_tr, de_de, es_es, pt_br,
+ru_ru, zh_cn. Tema adları da çevrilir.
+
+## Sürümlere taşıma
+
+| Dal | GUI API'si | Not |
+|---|---|---|
+| mc/26.4 | `GuiGraphicsExtractor`, `Hud` | ilk yapılan dal |
+| mc/26.3, mc/26.2 | `GuiGraphicsExtractor`, `Hud` | 26.4'ten küçük farklar (fare bilgisi, `Mth.clamp`) |
+| mc/26.1.2 | `GuiGraphicsExtractor`, `Gui` | HUD kancası `Gui` sınıfında |
+| multiloader (1.21.1), mc/1.20.1 | `GuiGraphics`, `Gui` | |
+| mc/1.19.2, mc/1.18.2 | `PoseStack` + modun kendi `gui/GuiGraphics` sarmalayıcısı | çizim kodu sarmalayıcı sayesinde büyük ölçüde aynı kalır |
+
+Her dalda sıra: kodu taşı, derle, `runClient` ile Ayarlar > Görünüm, panel teması, kaydırıcılar ve göstergeyi
+kontrol et, oyunu kapat.
+
+## Sürüm ve yayın
+
+1. Dört özellik `mc/26.4`'te ayrı ayrı commit edilir, Fabric ve NeoForge'da oyun içinde test edilir.
+2. 7 eski dala taşınır, her dalda `mod_version=2.3.1` ve "Version 2.3.1" commit'i.
+3. 22 jar oluşturulur (Fabric 8, Forge 9, NeoForge 5). 26.4 Forge jar'ı yine iki ayrı derlemedir.
+4. `dist/changelog-2.3.1.md`: yeni özellikler. Eski dallar 2.2.0'dan doğrudan 2.3.1'e geçtiği için not:
+   "2.3.0 sadece Minecraft 26.4 desteği ekledi; bu sürümler için başka değişiklik yok."
+5. CurseForge'a 22 dosya. Modrinth'e yükleme yok.
+6. CurseForge açıklaması, `docs/MOD_PAGE.md` (multiloader dalı) ve site (gh-pages): sürüm 2.3.1, dosya id'leri,
+   yeni özellikler. Yeni ekran görüntüleri: panel temaları ve oyun içi gösterge.
+
+## Açık sorular
+
+- Tema listesi (amber, slate, forest, ocean, rose, mono) yeterli mi, eklenecek ya da çıkacak tema var mı?
+- Şarkı göstergesi için ayrı bir tuş istiyor musun?
+- Göstergenin varsayılan konumu sol üst olsun mu?
