@@ -22,7 +22,7 @@ public final class QuietPleaseFabric implements ClientModInitializer {
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             QuietPlease.onScreenInit(screen);
             MenuButton.onInit(screen, button -> Screens.getWidgets(screen).add(button));
-            ScreenEvents.afterExtract(screen).register((s, graphics, mouseX, mouseY, delta) -> MenuButton.onRender(s, graphics));
+            ScreenEvents.afterExtract(screen).register((s, graphics) -> MenuButton.onRender(s, graphics));
         });
     }
 }

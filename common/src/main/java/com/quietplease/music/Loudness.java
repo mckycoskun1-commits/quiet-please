@@ -68,7 +68,7 @@ public final class Loudness {
         float t = target;
         Float level = MEASURED.get(file);
         if (level == null || level.isNaN() || Float.isNaN(t)) return 1.0F;
-        float db = Mth.clamp(t - level, -MAX_CUT_DB, MAX_BOOST_DB);
+        float db = Math.clamp(t - level, -MAX_CUT_DB, MAX_BOOST_DB);
         return (float) Math.pow(10.0, db / 20.0);
     }
 

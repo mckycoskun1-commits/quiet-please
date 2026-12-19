@@ -276,8 +276,11 @@ public class QuietPleaseScreen extends Screen {
     // ------------------------------------------------------------------ cizim ve yasam dongusu
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
+        super.extractRenderState(g);
         renderHeader(g);
         renderNowPlaying(g, mouseX, mouseY);
         if (list.children().isEmpty()) {
@@ -379,7 +382,7 @@ public class QuietPleaseScreen extends Screen {
             modFilter = "";
             if (shown.kind() == MusicTrack.Kind.OTHER) showOther = true;
             minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-                    net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                    net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F, 0.25F));
             rebuildWidgets();
             return true;
         }
@@ -519,7 +522,10 @@ public class QuietPleaseScreen extends Screen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovering, float partialTick) {
+        public void extractContent(GuiGraphicsExtractor g, boolean hovering) {
+            int mouseX = g.mouseX();
+            int mouseY = g.mouseY();
+            float partialTick = g.partialTicks();
             int top = getContentY();
             int left = getContentX();
             int width = getContentWidth();
@@ -557,9 +563,9 @@ public class QuietPleaseScreen extends Screen {
 
             allOn.active = off > 0;
             allOff.active = off < tracks.size();
-            if (modVolume != null) modVolume.extractRenderState(g, mouseX, mouseY, partialTick);
-            allOn.extractRenderState(g, mouseX, mouseY, partialTick);
-            allOff.extractRenderState(g, mouseX, mouseY, partialTick);
+            if (modVolume != null) modVolume.extractRenderState(g);
+            allOn.extractRenderState(g);
+            allOff.extractRenderState(g);
         }
 
         @Override
@@ -624,7 +630,10 @@ public class QuietPleaseScreen extends Screen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovering, float partialTick) {
+        public void extractContent(GuiGraphicsExtractor g, boolean hovering) {
+            int mouseX = g.mouseX();
+            int mouseY = g.mouseY();
+            float partialTick = g.partialTicks();
             int top = getContentY();
             int left = getContentX();
             int width = getContentWidth();
@@ -705,11 +714,11 @@ public class QuietPleaseScreen extends Screen {
                 g.text(font, playingTag, afterName + 12, textY, PLAYING);
             }
 
-            star.extractRenderState(g, mouseX, mouseY, partialTick);
-            playNow.extractRenderState(g, mouseX, mouseY, partialTick);
-            queue.extractRenderState(g, mouseX, mouseY, partialTick);
-            slider.extractRenderState(g, mouseX, mouseY, partialTick);
-            toggle.extractRenderState(g, mouseX, mouseY, partialTick);
+            star.extractRenderState(g);
+            playNow.extractRenderState(g);
+            queue.extractRenderState(g);
+            slider.extractRenderState(g);
+            toggle.extractRenderState(g);
 
             // ad/ikon: tiklayinca onizleme; uzerine gelince ad ve ipucu
             previewLeft = iconX - 2;
@@ -729,7 +738,7 @@ public class QuietPleaseScreen extends Screen {
             if (MusicPreview.isPlaying(track.id())) MusicPreview.stop();
             else MusicPreview.play(track);
             Minecraft.getInstance().getSoundManager().play(
-                    net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                    net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F, 0.25F));
             return true;
         }
 
@@ -794,7 +803,7 @@ public class QuietPleaseScreen extends Screen {
         }
 
         private int percent() {
-            return Mth.clamp((int) Math.round(value * 100), 0, 100);
+            return Math.clamp((int) Math.round(value * 100), 0, 100);
         }
 
         @Override
@@ -821,7 +830,7 @@ public class QuietPleaseScreen extends Screen {
         }
 
         private int percent() {
-            return Mth.clamp((int) Math.round(value * 100), 0, 100);
+            return Math.clamp((int) Math.round(value * 100), 0, 100);
         }
 
         @Override

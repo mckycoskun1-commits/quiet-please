@@ -82,8 +82,11 @@ public class PlaylistNameScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
+        super.extractRenderState(g);
         int y = height / 2 - 20;
         g.centeredText(font, title.copy().withStyle(ChatFormatting.BOLD), width / 2, y - 18, GOLD);
         String trimmed = name.trim();

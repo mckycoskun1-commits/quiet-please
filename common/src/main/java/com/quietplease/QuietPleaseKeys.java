@@ -160,7 +160,7 @@ public final class QuietPleaseKeys {
         SoundInstance current = ((com.quietplease.mixin.MusicManagerAccessor) mc.getMusicManager()).quietplease$getCurrentMusic();
         if (current != null && mc.getSoundManager().isActive(current)) {
             if (current instanceof Playlist.PlaylistSound ps) return ps.trackId;
-            Sound sound = current.getSound();
+            Sound sound = com.quietplease.music.MusicLibrary.soundOf(current);
             if (sound != null) return sound.getLocation();
         }
         Playlist.PlaylistSound fromList = Playlist.playing();

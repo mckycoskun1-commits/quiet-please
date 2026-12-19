@@ -280,7 +280,7 @@ public class QuietPlaylistScreen extends Screen {
         list = new RowList(minecraft, rowW() + 40, height - TOP - BOTTOM_MARGIN, TOP);
         list.setX(x - 20);
         addRenderableWidget(list);
-        if (sideShown()) addRenderableOnly(this::renderSuggestionPanel);
+        if (sideShown()) addRenderableWidget(new SuggestionPanel());
         rebuildList();
 
         // Alt satir
@@ -427,7 +427,23 @@ public class QuietPlaylistScreen extends Screen {
         }
     }
 
-    private void renderSuggestionPanel(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    /** Oneri panelinin arka plani: tiklanmaz, odak almaz, sadece cizilir. */
+    private final class SuggestionPanel extends net.minecraft.client.gui.components.AbstractWidget {
+        SuggestionPanel() {
+            super(0, 0, 0, 0, Component.empty());
+            this.active = false;
+        }
+
+        @Override
+        protected void extractWidgetRenderState(GuiGraphicsExtractor g) {
+            renderSuggestionPanel(g);
+        }
+
+        @Override
+        protected void updateWidgetNarration(net.minecraft.client.gui.narration.NarrationElementOutput output) {}
+    }
+
+    private void renderSuggestionPanel(GuiGraphicsExtractor g) {
         int left = sideX() - 6;
         int right = sideX() + sideW() + 6;
         int top = TOP - 2;
@@ -443,8 +459,11 @@ public class QuietPlaylistScreen extends Screen {
     // ------------------------------------------------------------------ cizim
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
+        super.extractRenderState(g);
         renderHeader(g);
         if (!addMode) renderNowPlaying(g);
         if (list.children().isEmpty()) {
@@ -677,7 +696,10 @@ public class QuietPlaylistScreen extends Screen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovering, float partialTick) {
+        public void extractContent(GuiGraphicsExtractor g, boolean hovering) {
+            int mouseX = g.mouseX();
+            int mouseY = g.mouseY();
+            float partialTick = g.partialTicks();
             int top = getContentY();
             int left = getContentX();
             int width = getContentWidth();
@@ -718,7 +740,7 @@ public class QuietPlaylistScreen extends Screen {
                     .append(info.withStyle(missing ? ChatFormatting.RED : ChatFormatting.DARK_GRAY));
             g.text(font, fit(line, buttonsX - 6 - nameX), nameX, textY, color);
 
-            for (Button b : buttons) b.extractRenderState(g, mouseX, mouseY, partialTick);
+            for (Button b : buttons) b.extractRenderState(g);
         }
 
         @Override
@@ -743,7 +765,10 @@ public class QuietPlaylistScreen extends Screen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovering, float partialTick) {
+        public void extractContent(GuiGraphicsExtractor g, boolean hovering) {
+            int mouseX = g.mouseX();
+            int mouseY = g.mouseY();
+            float partialTick = g.partialTicks();
             int top = getContentY();
             int left = getContentX();
             int width = getContentWidth();
@@ -783,7 +808,10 @@ public class QuietPlaylistScreen extends Screen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovering, float partialTick) {
+        public void extractContent(GuiGraphicsExtractor g, boolean hovering) {
+            int mouseX = g.mouseX();
+            int mouseY = g.mouseY();
+            float partialTick = g.partialTicks();
             int top = getContentY();
             int left = getContentX();
             int width = getContentWidth();
@@ -805,7 +833,7 @@ public class QuietPlaylistScreen extends Screen {
             if (disabled) name.withStyle(ChatFormatting.STRIKETHROUGH, ChatFormatting.DARK_GRAY);
             MutableComponent line = name.append(Component.literal("  ").append(track.kind().displayName()).withStyle(ChatFormatting.DARK_GRAY));
             g.text(font, fit(line, toggle.getX() - 6 - (left + 22)), left + 22, top + (height - 8) / 2, in ? GOLD : TEXT);
-            toggle.extractRenderState(g, mouseX, mouseY, partialTick);
+            toggle.extractRenderState(g);
         }
 
         @Override

@@ -66,7 +66,7 @@ public final class SongPopup {
         if (sound == null) return;
         KNOWN.add(instance);
         Identifier file = sound.getLocation();
-        if (file.equals(SoundManager.EMPTY_SOUND_LOCATION) || file.equals(SoundManager.INTENTIONALLY_EMPTY_SOUND_LOCATION)) return;
+        if (MusicLibrary.isEmptySound(file)) return;
         started = file;
         startedEvent = instance.getIdentifier();
     }
@@ -154,8 +154,8 @@ public final class SongPopup {
         int[] b = previewBounds(screenW, screenH);
         int w = b[2];
         int h = b[3];
-        x = Mth.clamp(x, 0, Math.max(0, screenW - w));
-        y = Mth.clamp(y, 0, Math.max(0, screenH - h));
+        x = Math.clamp(x, 0, Math.max(0, screenW - w));
+        y = Math.clamp(y, 0, Math.max(0, screenH - h));
         boolean right = x + w / 2 >= screenW / 2;
         int bestRow = 0;
         int bestDist = Integer.MAX_VALUE;
@@ -170,8 +170,8 @@ public final class SongPopup {
             if (p.right == right && p.row == bestRow) ModOptions.popupPosition = p;
         }
         int fromEdge = right ? screenW - w - x - MARGIN : x - MARGIN;
-        ModOptions.popupOffsetX = Mth.clamp(fromEdge, 0, ModOptions.POPUP_OFFSET_X_MAX);
-        ModOptions.popupOffsetY = Mth.clamp(y - baseY(bestRow, h, screenH), -ModOptions.POPUP_OFFSET_Y_MAX, ModOptions.POPUP_OFFSET_Y_MAX);
+        ModOptions.popupOffsetX = Math.clamp(fromEdge, 0, ModOptions.POPUP_OFFSET_X_MAX);
+        ModOptions.popupOffsetY = Math.clamp(y - baseY(bestRow, h, screenH), -ModOptions.POPUP_OFFSET_Y_MAX, ModOptions.POPUP_OFFSET_Y_MAX);
     }
 
     private record Layout(Component name, Component from, int pad, int iconW, int textW, int w, int h,
@@ -205,10 +205,10 @@ public final class SongPopup {
         ModOptions.PopupPosition pos = ModOptions.popupPosition;
         int edge = MARGIN + ModOptions.popupOffsetX;
         int shown = pos.right ? screenW - outerW - edge : edge;
-        shown = Mth.clamp(shown, 0, Math.max(0, screenW - outerW));
+        shown = Math.clamp(shown, 0, Math.max(0, screenW - outerW));
         int hiddenX = pos.right ? screenW + 2 : -outerW - 2;
         int x = (int) Math.round(hiddenX + (shown - hiddenX) * visible);
-        int y = Mth.clamp(baseY(pos.row, outerH, screenH) + ModOptions.popupOffsetY, 0, Math.max(0, screenH - outerH));
+        int y = Math.clamp(baseY(pos.row, outerH, screenH) + ModOptions.popupOffsetY, 0, Math.max(0, screenH - outerH));
         return new Layout(name, from, pad, iconW, textW, w, h, scale, outerW, outerH, x, y);
     }
 

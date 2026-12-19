@@ -309,8 +309,8 @@ public final class ModOptions {
         showAmbient = bool(o, "showAmbient", showAmbient);
         playlistMode = bool(o, "playlistMode", playlistMode);
         if (o.has("gap")) gap = Gap.byId(o.get("gap").getAsString().toLowerCase(Locale.ROOT));
-        if (o.has("gapMinSeconds")) gapMinSeconds = Mth.clamp(o.get("gapMinSeconds").getAsInt(), 0, GAP_SLIDER_MAX_SECONDS);
-        if (o.has("gapMaxSeconds")) gapMaxSeconds = Mth.clamp(o.get("gapMaxSeconds").getAsInt(), 0, GAP_SLIDER_MAX_SECONDS);
+        if (o.has("gapMinSeconds")) gapMinSeconds = Math.clamp(o.get("gapMinSeconds").getAsInt(), 0, GAP_SLIDER_MAX_SECONDS);
+        if (o.has("gapMaxSeconds")) gapMaxSeconds = Math.clamp(o.get("gapMaxSeconds").getAsInt(), 0, GAP_SLIDER_MAX_SECONDS);
         songPopup = bool(o, "songPopup", songPopup);
         if (o.has("popupPosition")) popupPosition = PopupPosition.byId(o.get("popupPosition").getAsString().toLowerCase(Locale.ROOT));
         fadeOnSkip = bool(o, "fadeOnSkip", fadeOnSkip);
@@ -384,7 +384,7 @@ public final class ModOptions {
     }
 
     private static int integer(JsonObject o, String key, int fallback, int min, int max) {
-        return o.has(key) ? Mth.clamp(o.get(key).getAsInt(), min, max) : fallback;
+        return o.has(key) ? Math.clamp(o.get(key).getAsInt(), min, max) : fallback;
     }
 
     private static String string(JsonObject o, String key) {

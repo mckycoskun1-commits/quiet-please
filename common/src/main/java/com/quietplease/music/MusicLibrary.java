@@ -24,6 +24,23 @@ public final class MusicLibrary {
 
     private MusicLibrary() {}
 
+    /** Eski surumlerdeki bos ses dosyalari (minecraft:empty, minecraft:intentionally_empty). */
+    /** Calan sesin dosyasi; ses henuz cozulmediyse null (26.4 getSound() o durumda hata verir). */
+    @javax.annotation.Nullable
+    public static net.minecraft.client.resources.sounds.Sound soundOf(@javax.annotation.Nullable net.minecraft.client.resources.sounds.SoundInstance instance) {
+        if (instance == null) return null;
+        try {
+            return instance.getSound();
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    public static boolean isEmptySound(Identifier file) {
+        return "minecraft".equals(file.getNamespace())
+                && ("empty".equals(file.getPath()) || "intentionally_empty".equals(file.getPath()));
+    }
+
     /**
      * Ses kayitlarini tarar. Sonuc: mod kimligi -> o modun parcalari.
      * Minecraft ilk sirada, diger modlar alfabetik.
@@ -43,8 +60,7 @@ public final class MusicLibrary {
                 if (!(entry instanceof Sound sound)) continue;
                 if (sound.getType() != Sound.Type.FILE) continue;
                 Identifier file = sound.getLocation();
-                if (file.equals(SoundManager.EMPTY_SOUND_LOCATION)
-                        || file.equals(SoundManager.INTENTIONALLY_EMPTY_SOUND_LOCATION)) continue;
+                if (MusicLibrary.isEmptySound(file)) continue;
                 eventsByFile.computeIfAbsent(file, k -> new LinkedHashSet<>()).add(eventId);
                 streamByFile.merge(file, sound.shouldStream(), Boolean::logicalOr);
             }

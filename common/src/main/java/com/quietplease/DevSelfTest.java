@@ -51,7 +51,7 @@ final class DevSelfTest {
         // 2) Hepsi kapaliysa "bilerek sessiz" ses donmeli.
         MusicSettings.setEnabled(keep, false);
         Sound none = menu.getSound(random);
-        if (none != SoundManager.INTENTIONALLY_EMPTY_SOUND) failures.add("hepsi kapali: sessiz ses beklenirdi, gelen " + none.getLocation());
+        if (none != null) failures.add("hepsi kapali: sessiz ses beklenirdi, gelen " + none.getLocation());
         files.forEach(MusicSettings::reset);
 
         // 3) Ses seviyesi: ses motorunun hesabi %40 ile carpilmali.
@@ -59,7 +59,7 @@ final class DevSelfTest {
             int fadeBackup = ModOptions.fadeSeconds;
             ModOptions.fadeSeconds = 0;
             SimpleSoundInstance music = SimpleSoundInstance.forMusic(SoundEvents.MUSIC_MENU.value());
-            music.getOrResolve(sm);
+            music.resolveAndSelectSound(sm);
             Identifier file = music.getSound().getLocation();
             Field engineField = SoundManager.class.getDeclaredField("soundEngine");
             engineField.setAccessible(true);
@@ -67,7 +67,7 @@ final class DevSelfTest {
             Method calc = SoundEngine.class.getDeclaredMethod("calculateVolume", net.minecraft.client.resources.sounds.SoundInstance.class);
             calc.setAccessible(true);
 
-            float base = Mth.clamp(music.getVolume() * Minecraft.getInstance().options.getSoundSourceVolume(SoundSource.MUSIC), 0, 1);
+            float base = Math.clamp(music.getVolume() * Minecraft.getInstance().options.getSoundSourceVolume(SoundSource.MUSIC), 0, 1);
             MusicSettings.setVolume(file, 40);
             float withSetting = (float) calc.invoke(engine, music);
             MusicSettings.setEnabled(file, false);
@@ -562,9 +562,9 @@ final class DevSelfTest {
             ModOptions.playlistMode = true;
             check(failures, Playlist.startInstead(Musics.END_BOSS) == null, "devralma: ejderha muzigini devralmamali");
             var sound = Playlist.startInstead(Musics.MENU);
-            if (sound != null) sound.getOrResolve(Minecraft.getInstance().getSoundManager()); // getSound() resolve ile dolar
+            if (sound != null) sound.resolveAndSelectSound(Minecraft.getInstance().getSoundManager()); // getSound() resolve ile dolar
             check(failures, sound instanceof Playlist.PlaylistSound ps && ps.trackId.equals(c)
-                    && sound.getSound() != null && sound.getSound().getLocation().equals(c), "devralma: menu muziginde listedeki parca calmali");
+                    && com.quietplease.music.MusicLibrary.soundOf(sound) != null && com.quietplease.music.MusicLibrary.soundOf(sound).getLocation().equals(c), "devralma: menu muziginde listedeki parca calmali");
             MusicSettings.setEnabled(c, false);
             check(failures, Playlist.startInstead(Musics.MENU) == null, "devralma: tek parca kapaliysa oyunun muzigi calmali");
             MusicSettings.reset(c);

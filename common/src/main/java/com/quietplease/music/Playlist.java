@@ -71,9 +71,10 @@ public final class Playlist {
         }
 
         @Override
-        public WeighedSoundEvents getOrResolve(SoundManager manager) {
+        public boolean resolveAndSelectSound(SoundManager manager) {
             this.sound = target;
-            return manager.getSoundEvent(this.identifier);
+            this.soundEvent = manager.getSoundEvent(this.identifier);
+            return this.soundEvent != null;
         }
     }
 
@@ -771,7 +772,7 @@ public final class Playlist {
 
     /** Parcanin suresi (sn). Ilk soruldugunda arka planda okunur; o zamana kadar ya da okunamazsa -1. */
     public static int durationSeconds(PlaylistSound sound) {
-        return durationSeconds(sound.getSound());
+        return durationSeconds(sound.target);
     }
 
     public static int durationSeconds(@Nullable Sound s) {

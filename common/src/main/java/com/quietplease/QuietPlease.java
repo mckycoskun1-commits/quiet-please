@@ -311,7 +311,7 @@ public class QuietPlease {
                 } else if (t == 204) {
                     shot(mc, "quietplease-behavior.png");
                     var current = ((com.quietplease.mixin.MusicManagerAccessor) mc.getMusicManager()).quietplease$getCurrentMusic();
-                    var file = current == null || current.getSound() == null ? null : current.getSound().getLocation();
+                    var file = com.quietplease.music.MusicLibrary.soundOf(current) == null ? null : com.quietplease.music.MusicLibrary.soundOf(current).getLocation();
                     float target = com.quietplease.music.Loudness.target();
                     Float level = file == null ? null : com.quietplease.music.Loudness.level(file);
                     float factor = file == null ? 1 : com.quietplease.music.Loudness.factor(file);
@@ -340,7 +340,7 @@ public class QuietPlease {
                             && channel != null && !channel.isStopped()
                             && com.quietplease.music.ListenStats.historyIds().indexOf(customTrack) == 0;
                     LOGGER.info("GUITEST kendi muzigin caliyor: {} (calan {})", ok ? "BASARILI" : "HATA",
-                            current == null || current.getSound() == null ? "yok" : current.getSound().getLocation());
+                            com.quietplease.music.MusicLibrary.soundOf(current) == null ? "yok" : com.quietplease.music.MusicLibrary.soundOf(current).getLocation());
                     // Onceki: gecmisteki bir onceki sarki tekrar calmali
                     var history = com.quietplease.music.ListenStats.historyIds();
                     previousExpected = history.size() > 1 ? history.get(1) : null;
@@ -367,7 +367,7 @@ public class QuietPlease {
                     LOGGER.info("GUITEST bir daha calma: {} (kapali {}, eski ses hala caliyor {}, ayni nesne {}, simdi {})", ok ? "BASARILI" : "HATA",
                             previousExpected != null && MusicSettings.isDisabled(previousExpected),
                             oldChannel != null && !oldChannel.isStopped(), nowMusic == previousSound,
-                            nowMusic == null || nowMusic.getSound() == null ? "yok" : nowMusic.getSound().getLocation());
+                            com.quietplease.music.MusicLibrary.soundOf(nowMusic) == null ? "yok" : com.quietplease.music.MusicLibrary.soundOf(nowMusic).getLocation());
                     if (previousExpected != null) MusicSettings.reset(previousExpected);
                     MusicSettings.save();
                     mc.gui.setScreen(new com.quietplease.gui.ListenHistoryScreen(null, com.quietplease.gui.ListenHistoryScreen.Tab.RECENT));

@@ -125,7 +125,7 @@ public final class MusicControl {
         if (active && current instanceof Playlist.PlaylistSound ps && ps.replay) {
             pos = backIndex;
         } else if (active && !history.isEmpty()) {
-            Sound sound = current.getSound();
+            Sound sound = com.quietplease.music.MusicLibrary.soundOf(current);
             if (sound != null && sound.getLocation().equals(history.get(0))) pos = 0;
         }
         for (int target = pos + 1; target < history.size(); target++) {
@@ -267,7 +267,7 @@ public final class MusicControl {
     public static float fadeFactor(SoundInstance sound) {
         if (fading == null || sound != fading) return 1.0F;
         float t = (Util.getMillis() - fadeStart) / (float) FADE_MS;
-        float v = Mth.clamp(1.0F - t, 0.0F, 1.0F);
+        float v = Math.clamp(1.0F - t, 0.0F, 1.0F);
         return v * v;
     }
 

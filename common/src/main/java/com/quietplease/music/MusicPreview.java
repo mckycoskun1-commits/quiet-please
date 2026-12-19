@@ -36,9 +36,10 @@ public final class MusicPreview {
         }
 
         @Override
-        public WeighedSoundEvents getOrResolve(SoundManager manager) {
+        public boolean resolveAndSelectSound(SoundManager manager) {
             this.sound = target; // oyunun rastgele secimini atla
-            return manager.getSoundEvent(this.identifier);
+            this.soundEvent = manager.getSoundEvent(this.identifier);
+            return this.soundEvent != null;
         }
     }
 

@@ -51,7 +51,7 @@ final class DevAudioTest {
                 mark("silence");
             }
             case 40 -> {
-                mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 0.25F));
                 mark("cue");
             }
             case 100 -> {

@@ -23,7 +23,11 @@ import net.minecraft.client.Minecraft;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
-import net.minecraft.commands.SharedSuggestionProvider;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -57,19 +61,37 @@ public final class QuietPleaseCommands {
     private static final int VOLUME_STEP = 10;
 
     private static final SuggestionProvider<Object> MODS =
-            (ctx, b) -> SharedSuggestionProvider.suggest(MusicLibrary.scan().keySet(), b);
+            (ctx, b) -> suggest(MusicLibrary.scan().keySet(), b);
     private static final SuggestionProvider<Object> TRACKS =
-            (ctx, b) -> SharedSuggestionProvider.suggestResource(
+            (ctx, b) -> suggestIds(
                     MusicLibrary.scan().values().stream().flatMap(List::stream).map(MusicTrack::id), b);
 
     private static final SuggestionProvider<Object> LISTS =
-            (ctx, b) -> SharedSuggestionProvider.suggest(
-                    com.quietplease.music.Playlist.lists().stream().map(com.quietplease.music.Playlist.SavedList::name), b);
+            (ctx, b) -> suggest(
+                    com.quietplease.music.Playlist.lists().stream().map(com.quietplease.music.Playlist.SavedList::name)
+                            .collect(Collectors.toList()), b);
 
     private static final SuggestionProvider<Object> PRESETS =
-            (ctx, b) -> SharedSuggestionProvider.suggest(MusicSettings.presetNames(), b);
+            (ctx, b) -> suggest(MusicSettings.presetNames(), b);
 
     private QuietPleaseCommands() {}
+
+    private static CompletableFuture<Suggestions> suggest(Iterable<String> values, SuggestionsBuilder b) {
+        String rem = b.getRemaining().toLowerCase(Locale.ROOT);
+        for (String v : values) {
+            if (v.toLowerCase(Locale.ROOT).startsWith(rem)) b.suggest(v);
+        }
+        return b.buildFuture();
+    }
+
+    private static CompletableFuture<Suggestions> suggestIds(Stream<Identifier> ids, SuggestionsBuilder b) {
+        String rem = b.getRemaining().toLowerCase(Locale.ROOT);
+        ids.forEach(id -> {
+            String full = id.toString();
+            if (full.startsWith(rem) || id.getPath().startsWith(rem)) b.suggest(full);
+        });
+        return b.buildFuture();
+    }
 
     @SuppressWarnings("unchecked")
     public static <S> void register(CommandDispatcher<S> d) {

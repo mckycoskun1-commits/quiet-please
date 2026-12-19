@@ -115,7 +115,7 @@ public final class MusicMixer {
                 if (started != null) {
                     Loudness.prioritize(started.getLocation());
                     Identifier file = started.getLocation();
-                    if (!file.equals(SoundManager.EMPTY_SOUND_LOCATION) && !file.equals(SoundManager.INTENTIONALLY_EMPTY_SOUND_LOCATION)) {
+                    if (!MusicLibrary.isEmptySound(file)) {
                         ListenStats.played(file, !(instance instanceof Playlist.PlaylistSound ps && ps.replay));
                     }
                 }
@@ -168,7 +168,7 @@ public final class MusicMixer {
     private static void remember(Sound sound) {
         if (sound == null) return;
         Identifier file = sound.getLocation();
-        if (file.equals(SoundManager.EMPTY_SOUND_LOCATION) || file.equals(SoundManager.INTENTIONALLY_EMPTY_SOUND_LOCATION)) return;
+        if (MusicLibrary.isEmptySound(file)) return;
         remember(file);
     }
 

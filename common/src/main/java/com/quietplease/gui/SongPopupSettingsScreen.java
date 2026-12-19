@@ -108,8 +108,11 @@ public class SongPopupSettingsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
+        super.extractRenderState(g);
         g.centeredText(font, title, width / 2, 12, 0xFFFFC966);
         g.centeredText(font, Lang.tr("popup.drag_hint"), width / 2, height - 42, 0xFF9A8C78);
         SongPopup.renderPreview(g, dragging || overPreview(mouseX, mouseY));
@@ -181,7 +184,7 @@ public class SongPopupSettingsScreen extends Screen {
 
         int current() {
             int v = min + (int) Math.round(value * (max - min) / step) * step;
-            return Mth.clamp(v, min, max);
+            return Math.clamp(v, min, max);
         }
 
         @Override

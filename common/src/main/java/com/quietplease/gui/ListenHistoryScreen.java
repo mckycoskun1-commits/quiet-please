@@ -200,8 +200,11 @@ public class ListenHistoryScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
+        super.extractRenderState(g);
         g.centeredText(font, title, width / 2, 14, 0xFFFFC966);
         if (rows.isEmpty()) {
             g.centeredText(font, Lang.tr(tab == Tab.NEVER ? "history.never.empty" : "history.empty"),

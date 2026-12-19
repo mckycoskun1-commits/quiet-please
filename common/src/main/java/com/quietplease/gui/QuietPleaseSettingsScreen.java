@@ -247,8 +247,11 @@ public class QuietPleaseSettingsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
+        super.extractRenderState(g);
         g.centeredText(font, title, width / 2, 12, 0xFFFFC966);
         // Secili sekmenin ne ise yaradigi
         int descY = contentTop - (height < 270 ? 14 : 16);
@@ -302,7 +305,7 @@ public class QuietPleaseSettingsScreen extends Screen {
 
         int seconds() {
             int s = (int) Math.round(value * ModOptions.GAP_SLIDER_MAX_SECONDS / 5.0) * 5;
-            return Mth.clamp(s, 0, ModOptions.GAP_SLIDER_MAX_SECONDS);
+            return Math.clamp(s, 0, ModOptions.GAP_SLIDER_MAX_SECONDS);
         }
 
         void setSeconds(int seconds) {
