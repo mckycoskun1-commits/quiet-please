@@ -17,7 +17,6 @@ import java.util.Map;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -47,12 +46,12 @@ public final class Icons {
     public record FileIcon(String name) implements Icon {
         @Override
         public void draw(GuiGraphicsExtractor g, int x, int y) {
-            TextureResources res = texture(name);
-            if (res != null) g.blit(res.textureView(), res.sampler(), x, y, x + 16, y + 16, 0, 1, 0, 1);
+            GuiTexture res = texture(name);
+            if (res != null) res.draw(g, x, y, x + 16, y + 16);
         }
     }
 
-    private record Loaded(@Nullable TextureResources res, long modified, long size, long checkedAt) {}
+    private record Loaded(@Nullable GuiTexture res, long modified, long size, long checkedAt) {}
 
     /** Dosya degisti mi diye en fazla bu kadar surede bir bakilir (her karede diske gidilmesin). */
     private static final long CHECK_MS = 2000;
@@ -134,7 +133,7 @@ public final class Icons {
     }
 
     @Nullable
-    private static TextureResources texture(String name) {
+    private static GuiTexture texture(String name) {
         if (!TrackIcons.isValidSpec("file:" + name)) return null;
         Loaded cached = FILES.get(name);
         long now = net.minecraft.util.Util.getMillis();
@@ -158,7 +157,7 @@ public final class Icons {
             return cached.res();
         }
         forget(name);
-        TextureResources res = size > MAX_FILE_BYTES ? null : load(file, name);
+        GuiTexture res = size > MAX_FILE_BYTES ? null : load(file, name);
         FILES.put(name, new Loaded(res, modified, size, now));
         return res;
     }
@@ -169,14 +168,14 @@ public final class Icons {
     }
 
     @Nullable
-    private static TextureResources load(Path file, String name) {
+    private static GuiTexture load(Path file, String name) {
         try (InputStream in = Files.newInputStream(file); NativeImage src = NativeImage.read(in)) {
             int side = Math.min(src.getWidth(), src.getHeight());
             if (side <= 0) return null;
             int ox = (src.getWidth() - side) / 2;
             int oy = (src.getHeight() - side) / 2;
             int out = Math.min(side, MAX_SIZE);
-            try (NativeImage img = new NativeImage(out, out, false)) {
+            try (NativeImage img = GuiTexture.newImage(out, out)) {
                 // Kare kirpma + kutu filtresiyle kucultme (her hedef piksel kaynaktaki karesinin ortalamasi)
                 for (int y = 0; y < out; y++) {
                     int sy0 = oy + y * side / out;
@@ -188,7 +187,7 @@ public final class Icons {
                         int n = 0;
                         for (int sy = sy0; sy < sy1; sy++) {
                             for (int sx = sx0; sx < sx1; sx++) {
-                                int p = src.getPixel(sx, sy);
+                                int p = GuiTexture.getArgb(src, sx, sy);
                                 int pa = p >>> 24;
                                 a += pa;
                                 r += (long) (p >> 16 & 0xFF) * pa;
@@ -201,10 +200,10 @@ public final class Icons {
                         if (a > 0) {
                             pixel = (int) (a / n) << 24 | (int) (r / a) << 16 | (int) (gr / a) << 8 | (int) (b / a);
                         }
-                        img.setPixel(x, y, pixel);
+                        GuiTexture.setArgb(img, x, y, pixel);
                     }
                 }
-                return TextureResources.from2dImage(() -> "quietplease icon " + name, img);
+                return GuiTexture.of("quietplease icon " + name, img);
             }
         } catch (IOException | RuntimeException e) {
             QuietPlease.LOGGER.warn("Gorsel okunamadi: {} ({})", file, e.toString());

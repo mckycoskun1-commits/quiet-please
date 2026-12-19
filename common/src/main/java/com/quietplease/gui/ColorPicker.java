@@ -6,7 +6,6 @@ import javax.annotation.Nullable;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -43,7 +42,7 @@ public final class ColorPicker {
     private int dragging;
     private boolean syncing;
     @Nullable
-    private TextureResources wheel;
+    private GuiTexture wheel;
     private float wheelVal = -1;
 
     public ColorPicker(Font font) {
@@ -204,7 +203,7 @@ public final class ColorPicker {
 
         ensureWheel();
         if (wheel != null) {
-            g.blit(wheel.textureView(), wheel.sampler(), wheelX(), wheelY(), wheelX() + WHEEL, wheelY() + WHEEL, 0, 1, 0, 1);
+            wheel.draw(g, wheelX(), wheelY(), wheelX() + WHEEL, wheelY() + WHEEL);
         }
         double a = Math.toRadians(hue);
         int mx = (int) Math.round(wheelX() + WHEEL / 2.0 + Math.cos(a) * sat * (WHEEL / 2.0 - 1));
@@ -230,7 +229,7 @@ public final class ColorPicker {
             wheel = null;
         }
         float half = TEX / 2F;
-        try (NativeImage image = new NativeImage(TEX, TEX, false)) {
+        try (NativeImage image = GuiTexture.newImage(TEX, TEX)) {
             for (int py = 0; py < TEX; py++) {
                 for (int px = 0; px < TEX; px++) {
                     float dx = px + 0.5F - half;
@@ -239,15 +238,15 @@ public final class ColorPicker {
                     // Kenarda bir piksellik yumusak gecis (testere disi olmasin)
                     float alpha = Math.clamp((1 - d) * half + 0.5F, 0, 1);
                     if (alpha <= 0) {
-                        image.setPixel(px, py, 0);
+                        GuiTexture.setArgb(image, px, py, 0);
                         continue;
                     }
                     float h = (float) Math.toDegrees(Math.atan2(dy, dx));
                     int rgb = ColorMath.hsvToRgb(h < 0 ? h + 360 : h, Math.min(1, d), val);
-                    image.setPixel(px, py, Math.round(alpha * 255) << 24 | rgb);
+                    GuiTexture.setArgb(image, px, py, Math.round(alpha * 255) << 24 | rgb);
                 }
             }
-            wheel = TextureResources.from2dImage(() -> "quietplease color wheel", image);
+            wheel = GuiTexture.of("quietplease color wheel", image);
             wheelVal = val;
         } catch (RuntimeException e) {
             com.quietplease.QuietPlease.LOGGER.warn("Renk carki dokusu olusturulamadi", e);

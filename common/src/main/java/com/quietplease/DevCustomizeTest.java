@@ -408,9 +408,9 @@ final class DevCustomizeTest {
         try {
             java.nio.file.Path dir = com.quietplease.gui.Icons.folder();
             java.nio.file.Files.createDirectories(dir);
-            try (com.mojang.blaze3d.platform.NativeImage img = new com.mojang.blaze3d.platform.NativeImage(80, 40, false)) {
+            try (com.mojang.blaze3d.platform.NativeImage img = com.quietplease.gui.GuiTexture.newImage(80, 40)) {
                 for (int y = 0; y < 40; y++) {
-                    for (int x = 0; x < 80; x++) img.setPixel(x, y, x < 40 ? 0xFFFF4060 : 0xFF40A0FF);
+                    for (int x = 0; x < 80; x++) com.quietplease.gui.GuiTexture.setArgb(img, x, y, x < 40 ? 0xFFFF4060 : 0xFF40A0FF);
                 }
                 img.writeToFile(dir.resolve("qp-test.png"));
             }
