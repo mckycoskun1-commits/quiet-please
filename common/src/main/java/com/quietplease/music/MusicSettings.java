@@ -241,6 +241,15 @@ public final class MusicSettings {
         recount();
     }
 
+    /** Gelistirme testleri icin: genel ayarlarin ("options") kopyasi; restoreOptions ile geri yuklenir. */
+    public static JsonObject snapshotOptions() {
+        return ModOptions.write();
+    }
+
+    public static void restoreOptions(JsonObject options) {
+        ModOptions.read(options);
+    }
+
     /** Dosyanin tamami: parca ayarlari + genel ayarlar. */
     static JsonObject writeRoot() {
         JsonObject tracks = new JsonObject();

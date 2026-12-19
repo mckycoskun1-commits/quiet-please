@@ -63,8 +63,9 @@ public final class ModOptions {
     public static int popupDuration = 4;
     public static int popupOffsetX = 0;
     public static int popupOffsetY = 0;
-    public static PopupColor popupTitleColor = PopupColor.GOLD;
-    public static PopupColor popupModColor = PopupColor.BEIGE;
+    /** Sarki adi ve mod adi rengi, 0xRRGGBB. Config'de "#RRGGBB"; eski surumlerin renk adlari ("gold") da okunur. */
+    public static int popupTitleColor = PopupColor.GOLD.rgb;
+    public static int popupModColor = PopupColor.BEIGE.rgb;
     public static TextStyle popupTextStyle = TextStyle.NORMAL;
     public static boolean popupShadow = true;
     public static PopupBackground popupBackground = PopupBackground.NONE;
@@ -290,8 +291,8 @@ public final class ModOptions {
         popupDuration = 4;
         popupOffsetX = 0;
         popupOffsetY = 0;
-        popupTitleColor = PopupColor.GOLD;
-        popupModColor = PopupColor.BEIGE;
+        popupTitleColor = PopupColor.GOLD.rgb;
+        popupModColor = PopupColor.BEIGE.rgb;
         popupTextStyle = TextStyle.NORMAL;
         popupShadow = true;
         popupBackground = PopupBackground.NONE;
@@ -318,8 +319,8 @@ public final class ModOptions {
         popupDuration = integer(o, "popupDuration", popupDuration, POPUP_DURATION_MIN, POPUP_DURATION_MAX);
         popupOffsetX = integer(o, "popupOffsetX", popupOffsetX, 0, POPUP_OFFSET_X_MAX);
         popupOffsetY = integer(o, "popupOffsetY", popupOffsetY, -POPUP_OFFSET_Y_MAX, POPUP_OFFSET_Y_MAX);
-        if (o.has("popupTitleColor")) popupTitleColor = PopupColor.byId(string(o, "popupTitleColor"), PopupColor.GOLD);
-        if (o.has("popupModColor")) popupModColor = PopupColor.byId(string(o, "popupModColor"), PopupColor.BEIGE);
+        popupTitleColor = color(o, "popupTitleColor", popupTitleColor);
+        popupModColor = color(o, "popupModColor", popupModColor);
         if (o.has("popupTextStyle")) popupTextStyle = TextStyle.byId(string(o, "popupTextStyle"));
         popupShadow = bool(o, "popupShadow", popupShadow);
         if (o.has("popupBackground")) popupBackground = PopupBackground.byId(string(o, "popupBackground"));
@@ -363,8 +364,8 @@ public final class ModOptions {
         o.addProperty("popupDuration", popupDuration);
         o.addProperty("popupOffsetX", popupOffsetX);
         o.addProperty("popupOffsetY", popupOffsetY);
-        o.addProperty("popupTitleColor", popupTitleColor.id);
-        o.addProperty("popupModColor", popupModColor.id);
+        o.addProperty("popupTitleColor", hex(popupTitleColor));
+        o.addProperty("popupModColor", hex(popupModColor));
         o.addProperty("popupTextStyle", popupTextStyle.id);
         o.addProperty("popupShadow", popupShadow);
         o.addProperty("popupBackground", popupBackground.id);
@@ -393,5 +394,24 @@ public final class ModOptions {
 
     private static boolean bool(JsonObject o, String key, boolean fallback) {
         return o.has(key) ? o.get(key).getAsBoolean() : fallback;
+    }
+
+    /** "#RRGGBB" ya da 2.3.0 ve oncesinin renk adi ("gold", "aqua" ...). Okunamazsa eski deger kalir. */
+    static int color(JsonObject o, String key, int fallback) {
+        if (!o.has(key)) return fallback;
+        String s = o.get(key).getAsString().trim();
+        if (s.startsWith("#") && s.length() == 7) {
+            try {
+                return Integer.parseInt(s.substring(1), 16);
+            } catch (NumberFormatException e) {
+                return fallback;
+            }
+        }
+        PopupColor named = PopupColor.byId(s.toLowerCase(Locale.ROOT), null);
+        return named == null ? fallback : named.rgb;
+    }
+
+    static String hex(int rgb) {
+        return String.format(Locale.ROOT, "#%06X", rgb & 0xFFFFFF);
     }
 }

@@ -37,6 +37,7 @@ public class QuietPlease {
         QuietPleaseKeys.tick(mc);
         if (guiTestTicks >= 0) guiTestTick(mc);
         DevAudioTest.tick(mc);
+        DevCustomizeTest.tick(mc);
         if (!autoDumpDone && mc.gui.screen() instanceof TitleScreen && mc.gui.overlay() == null) onScreenInit(mc.gui.screen());
         if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen
                 && System.getenv("QUIETPLEASE_AUTODUMP") != null
@@ -275,8 +276,8 @@ public class QuietPlease {
                     com.quietplease.music.ModOptions.popupOffsetX = 20;
                     com.quietplease.music.ModOptions.popupOffsetY = 30;
                     com.quietplease.music.ModOptions.popupBackground = com.quietplease.music.ModOptions.PopupBackground.FRAMED;
-                    com.quietplease.music.ModOptions.popupTitleColor = com.quietplease.music.ModOptions.PopupColor.AQUA;
-                    com.quietplease.music.ModOptions.popupModColor = com.quietplease.music.ModOptions.PopupColor.WHITE;
+                    com.quietplease.music.ModOptions.popupTitleColor = com.quietplease.music.ModOptions.PopupColor.AQUA.rgb;
+                    com.quietplease.music.ModOptions.popupModColor = com.quietplease.music.ModOptions.PopupColor.WHITE.rgb;
                     com.quietplease.music.ModOptions.popupTextStyle = com.quietplease.music.ModOptions.TextStyle.BOLD;
                     mc.gui.setScreen(new com.quietplease.gui.SongPopupSettingsScreen(null));
                 } else if (t == 186) {
@@ -491,5 +492,6 @@ public class QuietPlease {
         }
         if (mode.equals("gui")) guiTestTicks = 0;
         if (mode.equals("audio")) DevAudioTest.start();
+        if (mode.equals("custom")) DevCustomizeTest.start();
     }
 }

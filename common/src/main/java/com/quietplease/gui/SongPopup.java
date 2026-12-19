@@ -150,6 +150,27 @@ public final class SongPopup {
         return new int[] {l.x, l.y, l.outerW, l.outerH};
     }
 
+    /**
+     * Ayar ekranindaki ornek kartta sarki adi (0) ya da mod adi (1) yazisinin ekrandaki yeri {x, y, w, h};
+     * mod adi gizliyse null. Renk panelinde hangi yazinin boyanacagini secmek ve altini cizmek icin.
+     */
+    public static int[] previewTextBounds(int which, int screenW, int screenH) {
+        boolean showMod = ModOptions.popupShowMod;
+        if (which == 1 && !showMod) return null;
+        Font font = Minecraft.getInstance().font;
+        Layout l = layout(font, exampleTitle(), "Quiet Please", 1, screenW, screenH);
+        Component text = which == 0 ? l.name : l.from;
+        float lx = l.pad + l.iconW;
+        float ly = l.pad + (showMod ? 2 : 5) + (which == 1 ? 10 * TEXT_SCALE : 0);
+        float tw = font.width(text) * TEXT_SCALE;
+        float th = 8 * TEXT_SCALE;
+        int x0 = (int) Math.floor(l.x + lx * l.scale);
+        int y0 = (int) Math.floor(l.y + ly * l.scale);
+        int x1 = (int) Math.ceil(l.x + (lx + tw) * l.scale);
+        int y1 = (int) Math.ceil(l.y + (ly + th) * l.scale);
+        return new int[] {x0, y0, x1 - x0, y1 - y0};
+    }
+
     public static void placeAt(int x, int y, int screenW, int screenH) {
         int[] b = previewBounds(screenW, screenH);
         int w = b[2];
@@ -226,8 +247,8 @@ public final class SongPopup {
         g.pose().pushMatrix();
         g.pose().translate(textX, l.pad + (showMod ? 2 : 5));
         g.pose().scale(TEXT_SCALE, TEXT_SCALE);
-        g.text(font, l.name, 0, 0, ModOptions.popupTitleColor.argb(), ModOptions.popupShadow);
-        if (showMod) g.text(font, l.from, 0, 10, ModOptions.popupModColor.argb(), ModOptions.popupShadow);
+        g.text(font, l.name, 0, 0, 0xFF000000 | ModOptions.popupTitleColor, ModOptions.popupShadow);
+        if (showMod) g.text(font, l.from, 0, 10, 0xFF000000 | ModOptions.popupModColor, ModOptions.popupShadow);
         g.pose().popMatrix();
         if (ModOptions.popupEqualizer) QuietPleaseScreen.drawEqualizer(g, textX + l.textW + 5, l.pad + 14, QuietPleaseScreen.PLAYING);
         g.pose().popMatrix();
@@ -241,7 +262,7 @@ public final class SongPopup {
             case DARK -> g.fill(0, 0, w, h, 0xC0101010);
             case FRAMED -> {
                 g.fill(0, 0, w, h, 0xC0101010);
-                g.outline(0, 0, w, h, 0x80000000 | ModOptions.popupTitleColor.rgb);
+                g.outline(0, 0, w, h, 0x80000000 | ModOptions.popupTitleColor);
             }
         }
     }
