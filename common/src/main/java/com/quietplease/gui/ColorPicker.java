@@ -57,6 +57,14 @@ public final class ColorPicker {
         return hex;
     }
 
+    public int x() {
+        return x;
+    }
+
+    public int y() {
+        return y;
+    }
+
     public boolean isOpen() {
         return open;
     }

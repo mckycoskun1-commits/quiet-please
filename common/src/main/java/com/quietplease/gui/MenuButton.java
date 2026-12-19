@@ -160,6 +160,23 @@ public final class MenuButton {
         g.text(font, text, x, y, 0xFF000000 | ModOptions.nowPlayingColor);
     }
 
+    /** Renk secerken gosterilen ornek: calan sarki varsa o, yoksa sabit bir ornek; mod adi ayara gore. */
+    public static String sampleText() {
+        String title = "Pigstep";
+        String mod = "Minecraft";
+        if (tracksById.isEmpty()) {
+            tracksById = MusicLibrary.scan().values().stream().flatMap(List::stream)
+                    .collect(Collectors.toMap(MusicTrack::id, t -> t, (a, b) -> a));
+        }
+        for (MusicTrack t : NowPlaying.find(tracksById)) {
+            if (!t.kind().isSong()) continue;
+            title = t.title();
+            mod = MusicLibrary.modName(t.namespace());
+            break;
+        }
+        return ModOptions.nowPlayingShowMod ? "♪ " + title + " · " + mod : "♪ " + title;
+    }
+
     /** Ayarlar ekranlarinda dugmenin yaninda, ekranin ortasina dogru bos kalan genislik. */
     private static int freeBeside(Screen screen, Font font, ModOptions.MenuCorner corner) {
         int rowTop = button.getY();
