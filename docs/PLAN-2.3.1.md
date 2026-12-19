@@ -27,7 +27,7 @@ Yeni ayarlar:
 | Anahtar | Değerler | Varsayılan |
 |---|---|---|
 | `menuButtonCorner` | `right_top`, `left_top`, `right_bottom`, `left_bottom` | `right_top` |
-| `nowPlayingColor` | `PopupColor` listesindeki 12 renk | `green` |
+| `nowPlayingColor` | `"#RRGGBB"` (renk çarkı + hex, 5. bölüm) | `#7EE08A` (yeşil) |
 | `nowPlayingShowMod` | açık / kapalı (yazıda mod adı) | açık |
 
 Yapılacaklar:
@@ -37,8 +37,8 @@ Yapılacaklar:
   iki yöne göre yapılır.
 - Çakışma kontrolü: Ayarlar ve Müzik ve Sesler ekranlarında alt köşelerde vanilla "Bitti" düğmesi ve diğer modların
   düğmeleri olabilir. Seçilen köşe doluysa (ekrandaki widget'larla kesişirse) düğme bir sonraki boş köşeye kayar.
-- Ayarlar ekranı "Görünüm" sekmesine bir köşe seçici ve bir renk seçici eklenir (renk adları kendi renginde
-  yazılır, popup ayarlarındaki gibi).
+- Ayarlar ekranı "Görünüm" sekmesine bir köşe seçici ve "Yazı rengi" düğmesi eklenir. Düğme, 5. bölümdeki
+  arka plansız renk seçiciyi (çark, karartma çubuğu, hex alanı) açar; düğmenin üstündeki küçük kare seçili rengi gösterir.
 
 ## 2. Panel görünümü
 
@@ -107,7 +107,7 @@ Yeni ayarlar:
 | `hudPosition` | `PopupPosition` (6 konum) | `left_top` |
 | `hudOffsetX`, `hudOffsetY` | popup kaydırıcılarıyla aynı aralık | 0 |
 | `hudScale` | 50–200 % | 100 |
-| `hudColor` | `PopupColor` | `green` |
+| `hudColor` | `"#RRGGBB"` (renk çarkı + hex) | `#7EE08A` (yeşil) |
 | `hudBackground` | `PopupBackground` | `soft` |
 | `hudShowMod` | açık / kapalı | açık |
 | `hudShowIdle` | sessizlikte de göster | kapalı |
@@ -139,19 +139,23 @@ Yeni hali:
   - Sol üst köşede tek bir büyütme tutamağı vardır. Oradan sürüklemek kartı büyütür ya da küçültür
     (`popupScale`, 50–200, 5'er adım). Sağ alt köşe sabit kalır; sürüklerken üstünde "150%" gibi bir etiket görünür.
   - Sağ üst köşede küçük bir renk düğmesi vardır (dört renkli kare). Renk paneli sadece bu düğmeyle açılıp kapanır.
-- Renk paneli kartın üstünde açılır, yer yoksa altında; ekran dışına taşmaz:
-  - "Şarkı adı" / "Mod adı" seçimi.
-  - Renk çarkı: açı ton (hue), merkeze uzaklık doygunluk. Yanında dikey parlaklık çubuğu.
-  - Renk kutusu ve hex alanı (`EditBox`, en fazla 7 karakter). Çark ile hex iki yönlü bağlı: çarkta seçilen renk
-    koda, yazılan kod çarka anında yansır. Geçersiz kodda kırmızı uyarı çıkar, renk değişmez.
-  - 12 hazır renk ve son kullanılan 6 renk. Son kullanılanlar config'de `popupRecentColors` olarak saklanır.
+- Renk paneli kartın üstünde açılır, yer yoksa altında; ekran dışına taşmaz. Panelin arka planı ve çerçevesi
+  yoktur, oyun ekranının üstünde sadece üç parça durur:
+  - Renk çarkı: açı ton (hue), merkeze uzaklık doygunluk.
+  - Yanında dikey karartma (parlaklık) çubuğu.
+  - Hex kod alanı (`EditBox`, en fazla 7 karakter). Çark ile kod iki yönlü bağlı: çarkta seçilen renk koda,
+    yazılan kod çarka anında yansır. Geçersiz kodda alanın çerçevesi ve yazısı kırmızı olur, renk değişmez.
+  - Hazır renkler, son kullanılanlar, ayrı renk kutusu ve "Şarkı adı / Mod adı" düğmeleri yoktur.
+- Hangi yazının boyanacağı kartın üstünden seçilir: panel açıkken karttaki şarkı adına ya da mod adına tıklamak
+  onu seçer, seçili yazının altı çizili görünür. Panel ilk açıldığında şarkı adı seçilidir.
 - Kartın dışına tıklamak seçimi ve renk panelini kapatır. Ekrandaki düğmeler (konum, süre, yazı stili ...) aynen
-  kalır; "Şarkı rengi" ve "Mod adı rengi" düğmeleri kaldırılır. İpucu yazısı "Kartı sürükle, sol üst köşeden
-  büyüt, sağ üstteki düğmeyle rengini değiştir" olur.
+  kalır; "Şarkı rengi" ve "Mod adı rengi" düğmeleri kaldırılır. İpucu yazısı normalde "Kartı sürükle, sol üst
+  köşeden büyüt, sağ üstteki düğmeyle rengini değiştir", panel açıkken "Renklendirmek istediğin yazıya tıkla:
+  şarkı adı ya da mod adı" olur.
 
 Yapılacaklar:
-- `ModOptions`: `PopupColor` enum'u hazır renk listesi olarak kalır; `popupTitleColor` / `popupModColor`
-  `int` (RGB) olur. `drawBackground` içindeki çerçeve rengi de bu `int`'ten okunur.
+- `ModOptions`: `popupTitleColor` / `popupModColor` `int` (RGB) olur. `PopupColor` enum'u sadece eski config
+  adlarını (`"gold"` ...) hex'e çevirmek için kalır. `drawBackground` içindeki çerçeve rengi de bu `int`'ten okunur.
 - `SongPopupSettingsScreen`: seçim durumu, sol üst tutamak ve sağ üst renk düğmesi için `mouseClicked` /
   `mouseDragged` dalları, renk paneli (konum karta göre hesaplanır, ekran dışına taşmaz).
 - `SongPopup`: ölçeği sol üstten değiştirip sağ alt köşeyi sabit tutan `resizeFromTopLeft(mouseX, ...)`.
