@@ -300,6 +300,14 @@ public class QuietPleaseSettingsScreen extends Screen {
         picker.hideCovered(children(), new int[] {sampleX, sampleY, sampleX + sampleW, sampleY + SAMPLE_H}, nowPlayingColorButton);
     }
 
+    /** Renk paneli ve ornek seridi acikken bu yukseklikteki yazi onlarin altinda kalir mi (kalirsa cizilmez). */
+    private boolean underPicker(int y) {
+        if (picker == null || !picker.isOpen()) return false;
+        int top = Math.min(sampleY, picker.y());
+        int bottom = Math.max(sampleY + SAMPLE_H, picker.y() + ColorPicker.HEIGHT);
+        return y + font.lineHeight > top && y < bottom;
+    }
+
     private int sampleButtonWidth() {
         return font.width(Lang.tr("options.button")) + 8;
     }
@@ -403,7 +411,7 @@ public class QuietPleaseSettingsScreen extends Screen {
         g.centeredText(font, title, width / 2, 12, 0xFFFFC966);
         // Secili sekmenin ne ise yaradigi
         int descY = contentTop - (height < 270 ? 14 : 16);
-        g.centeredText(font, Lang.tr("settings.tab." + tab.id + ".description"), width / 2, descY, 0xFFB8AC98);
+        if (!underPicker(descY)) g.centeredText(font, Lang.tr("settings.tab." + tab.id + ".description"), width / 2, descY, 0xFFB8AC98);
         int left = width / 2 - BUTTON_W - 4;
         if (gapHeaderY >= 0) {
             SectionHeader.draw(g, font, Lang.tr("settings.gap.header"), left, left + FULL_W, gapHeaderY);
@@ -426,7 +434,7 @@ public class QuietPleaseSettingsScreen extends Screen {
         if (statusY >= 0 && ModOptions.normalize && Loudness.pending() > 0 && statusY + font.lineHeight <= height - 30) {
             g.centeredText(font, Lang.tr("behavior.normalize.measuring", Loudness.pending()), width / 2, statusY, 0xFFA0A0A0);
         }
-        if (customHeaderY >= 0) {
+        if (customHeaderY >= 0 && !underPicker(customHeaderY)) {
             SectionHeader.draw(g, font, Lang.tr("settings.customization"), SectionHeader.Icon.BRUSH, left, left + FULL_W, customHeaderY);
         }
         if (nowPlayingColorButton != null) swatch(g, nowPlayingColorButton, ModOptions.nowPlayingColor);
