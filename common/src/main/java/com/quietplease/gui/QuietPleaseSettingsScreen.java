@@ -425,7 +425,7 @@ public class QuietPleaseSettingsScreen extends Screen {
         g.centeredText(font, Lang.tr("settings.tab." + tab.id + ".description"), width / 2, descY, 0xFFB8AC98);
         int left = width / 2 - BUTTON_W - 4;
         if (gapHeaderY >= 0) {
-            SectionHeader.draw(g, font, Lang.tr("settings.gap.header"), SectionHeader.Icon.CLOCK, left, left + FULL_W, gapHeaderY);
+            SectionHeader.draw(g, font, Lang.tr("settings.gap.header"), left, left + FULL_W, gapHeaderY);
         }
         if (hintY >= 0) {
             // Aciklama ya tamamen sigar ya hic gosterilmez (yarim cumle kalmasin); ayni metin Sarki arasi ipucunda da var

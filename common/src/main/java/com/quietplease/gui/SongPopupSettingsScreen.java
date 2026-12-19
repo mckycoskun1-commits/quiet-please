@@ -334,9 +334,9 @@ public class SongPopupSettingsScreen extends Screen {
         super.extractRenderState(g);
         g.centeredText(font, title, width / 2, 12, 0xFFFFC966);
         int hl = width / 2 - BUTTON_W - 4;
-        SectionHeader.draw(g, font, Lang.tr("popup.section.place"), SectionHeader.Icon.MOVE, hl, hl + FULL_W, headerY[0]);
-        SectionHeader.draw(g, font, Lang.tr("popup.section.look"), SectionHeader.Icon.TEXT, hl, hl + FULL_W, headerY[1]);
-        SectionHeader.draw(g, font, Lang.tr("popup.section.icon"), SectionHeader.Icon.PICTURE, hl, hl + FULL_W, headerY[2]);
+        SectionHeader.draw(g, font, Lang.tr("popup.section.place"), hl, hl + FULL_W, headerY[0]);
+        SectionHeader.draw(g, font, Lang.tr("popup.section.look"), hl, hl + FULL_W, headerY[1]);
+        SectionHeader.draw(g, font, Lang.tr("popup.section.icon"), hl, hl + FULL_W, headerY[2]);
         Component hint = picker.isOpen() ? Lang.tr("popup.color_hint") : Lang.tr("popup.drag_hint");
         var lines = font.split(hint, width - 20);
         int hintY = height - 42 - (lines.size() - 1) * (font.lineHeight + 1);

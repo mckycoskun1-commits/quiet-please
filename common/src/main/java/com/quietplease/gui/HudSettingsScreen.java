@@ -246,8 +246,8 @@ public class HudSettingsScreen extends Screen {
         super.extractRenderState(g);
         g.centeredText(font, title, width / 2, 12, 0xFFFFC966);
         int hl = width / 2 - BUTTON_W - 4;
-        SectionHeader.draw(g, font, Lang.tr("popup.section.place"), SectionHeader.Icon.MOVE, hl, hl + BUTTON_W * 2 + 8, headerY[0]);
-        SectionHeader.draw(g, font, Lang.tr("popup.section.look"), SectionHeader.Icon.TEXT, hl, hl + BUTTON_W * 2 + 8, headerY[1]);
+        SectionHeader.draw(g, font, Lang.tr("popup.section.place"), hl, hl + BUTTON_W * 2 + 8, headerY[0]);
+        SectionHeader.draw(g, font, Lang.tr("popup.section.look"), hl, hl + BUTTON_W * 2 + 8, headerY[1]);
         var lines = font.split(Lang.tr("hud.drag_hint"), width - 20);
         int hintY = height - 42 - (lines.size() - 1) * (font.lineHeight + 1);
         for (var line : lines) {
