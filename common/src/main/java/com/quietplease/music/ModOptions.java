@@ -48,6 +48,11 @@ public final class ModOptions {
     public static final int GAP_SLIDER_MAX_SECONDS = 1200;
 
     public static boolean nowPlayingText = true;
+    /** Menu dugmesinin altindaki "calan sarki" yazisinin rengi (0xRRGGBB) ve yazida mod adi. */
+    public static int nowPlayingColor = 0x7EE08A;
+    public static boolean nowPlayingShowMod = true;
+    /** ESC menusu ve Ayarlar ekranlarindaki Quiet Please dugmesinin kosesi. */
+    public static MenuCorner menuCorner = MenuCorner.RIGHT_TOP;
     public static boolean pauseMenuButton = true;
     public static boolean optionsButton = true;
     public static boolean showAmbient = false;
@@ -63,14 +68,35 @@ public final class ModOptions {
     public static int popupDuration = 4;
     public static int popupOffsetX = 0;
     public static int popupOffsetY = 0;
-    public static PopupColor popupTitleColor = PopupColor.GOLD;
-    public static PopupColor popupModColor = PopupColor.BEIGE;
+    /** Sarki adi ve mod adi rengi, 0xRRGGBB. Config'de "#RRGGBB"; eski surumlerin renk adlari ("gold") da okunur. */
+    public static int popupTitleColor = PopupColor.GOLD.rgb;
+    public static int popupModColor = PopupColor.BEIGE.rgb;
     public static TextStyle popupTextStyle = TextStyle.NORMAL;
     public static boolean popupShadow = true;
     public static PopupBackground popupBackground = PopupBackground.NONE;
     public static boolean popupShowIcon = true;
     public static boolean popupShowMod = true;
     public static boolean popupEqualizer = true;
+    /** Bildirimde butun sarkilar icin tek gorsel (popupIcon) mi, yoksa her sarkinin kendi gorseli mi. */
+    public static boolean popupIconSingle = false;
+    public static String popupIcon = "item:minecraft:jukebox";
+
+    /** Panel gorunumu: renk temasi, arka plan koyulugu (%) ve kompakt satirlar. */
+    public static com.quietplease.gui.PanelTheme panelTheme = com.quietplease.gui.PanelTheme.AMBER;
+    public static int panelOpacity = 69;
+    public static boolean panelCompact = false;
+    public static final int PANEL_OPACITY_MIN = 30;
+
+    /** Oyun ekraninda surekli duran "calan sarki" gostergesi. */
+    public static boolean hudIndicator = false;
+    public static PopupPosition hudPosition = PopupPosition.LEFT_TOP;
+    public static int hudOffsetX = 0;
+    public static int hudOffsetY = 0;
+    public static int hudScale = 100;
+    public static int hudColor = 0x7EE08A;
+    public static PopupBackground hudBackground = PopupBackground.SOFT;
+    public static boolean hudShowMod = true;
+    public static boolean hudShowIdle = false;
 
     public static final int POPUP_SCALE_MIN = 50;
     public static final int POPUP_SCALE_MAX = 200;
@@ -79,10 +105,10 @@ public final class ModOptions {
     public static final int POPUP_OFFSET_X_MAX = 400;
     public static final int POPUP_OFFSET_Y_MAX = 300;
 
-    public static final int[] JUKEBOX_VALUES = {100, 25, 0};
-    public static final int[] UNFOCUSED_VALUES = {100, 30, 0};
-    public static final int[] COMBAT_VALUES = {100, 60, 30};
-    public static final int[] FADE_VALUES = {0, 2, 5};
+    /** Plak, Alt+Tab ve savas kismasi: 0-100 (%), 5'er adim. 100 = kisma yok. */
+    public static final int VOLUME_STEP = 5;
+    /** Yumusak gecis: 0-10 sn. */
+    public static final int FADE_MAX_SECONDS = 10;
     public static final int[] NO_REPEAT_VALUES = {0, 5, 10};
     public static final int[] FAVORITE_VALUES = {1, 2, 3, 5};
 
@@ -98,6 +124,32 @@ public final class ModOptions {
     public static boolean customInBackground = true;
     /** Alt+Tab ile oyundan cikinca butun oyun sesleri (muzik, efektler, ortam) duyulmayacak kadar kisilir. */
     public static boolean muteAllUnfocused = false;
+
+    public enum MenuCorner {
+        RIGHT_TOP("right_top", true, true),
+        LEFT_TOP("left_top", false, true),
+        RIGHT_BOTTOM("right_bottom", true, false),
+        LEFT_BOTTOM("left_bottom", false, false);
+
+        public final String id;
+        public final boolean right;
+        public final boolean top;
+
+        MenuCorner(String id, boolean right, boolean top) {
+            this.id = id;
+            this.right = right;
+            this.top = top;
+        }
+
+        public Component displayName() {
+            return Lang.tr("settings.popup_position." + id);
+        }
+
+        static MenuCorner byId(String id) {
+            for (MenuCorner c : values()) if (c.id.equals(id)) return c;
+            return RIGHT_TOP;
+        }
+    }
 
     public enum PopupPosition {
         RIGHT_MIDDLE("right_middle", true, 1),
@@ -273,6 +325,9 @@ public final class ModOptions {
 
     static void reset() {
         nowPlayingText = true;
+        nowPlayingColor = 0x7EE08A;
+        nowPlayingShowMod = true;
+        menuCorner = MenuCorner.RIGHT_TOP;
         pauseMenuButton = true;
         optionsButton = true;
         showAmbient = false;
@@ -292,6 +347,9 @@ public final class ModOptions {
         customInBackground = true;
         muteAllUnfocused = false;
         resetPopup();
+        hudIndicator = false;
+        resetHud();
+        resetPanel();
     }
 
     public static void resetPopup() {
@@ -300,20 +358,42 @@ public final class ModOptions {
         popupDuration = 4;
         popupOffsetX = 0;
         popupOffsetY = 0;
-        popupTitleColor = PopupColor.GOLD;
-        popupModColor = PopupColor.BEIGE;
+        popupTitleColor = PopupColor.GOLD.rgb;
+        popupModColor = PopupColor.BEIGE.rgb;
         popupTextStyle = TextStyle.NORMAL;
         popupShadow = true;
         popupBackground = PopupBackground.NONE;
         popupShowIcon = true;
         popupShowMod = true;
         popupEqualizer = true;
+        popupIconSingle = false;
+        popupIcon = "item:minecraft:jukebox";
+    }
+
+    public static void resetPanel() {
+        panelTheme = com.quietplease.gui.PanelTheme.AMBER;
+        panelOpacity = 69;
+        panelCompact = false;
+    }
+
+    public static void resetHud() {
+        hudPosition = PopupPosition.LEFT_TOP;
+        hudOffsetX = 0;
+        hudOffsetY = 0;
+        hudScale = 100;
+        hudColor = 0x7EE08A;
+        hudBackground = PopupBackground.SOFT;
+        hudShowMod = true;
+        hudShowIdle = false;
     }
 
     static void read(JsonObject o) {
         reset();
         if (o == null) return;
         nowPlayingText = bool(o, "nowPlayingText", nowPlayingText);
+        nowPlayingColor = color(o, "nowPlayingColor", nowPlayingColor);
+        nowPlayingShowMod = bool(o, "nowPlayingShowMod", nowPlayingShowMod);
+        if (o.has("menuCorner")) menuCorner = MenuCorner.byId(string(o, "menuCorner"));
         pauseMenuButton = bool(o, "pauseMenuButton", pauseMenuButton);
         optionsButton = bool(o, "optionsButton", optionsButton);
         showAmbient = bool(o, "showAmbient", showAmbient);
@@ -328,18 +408,32 @@ public final class ModOptions {
         popupDuration = integer(o, "popupDuration", popupDuration, POPUP_DURATION_MIN, POPUP_DURATION_MAX);
         popupOffsetX = integer(o, "popupOffsetX", popupOffsetX, 0, POPUP_OFFSET_X_MAX);
         popupOffsetY = integer(o, "popupOffsetY", popupOffsetY, -POPUP_OFFSET_Y_MAX, POPUP_OFFSET_Y_MAX);
-        if (o.has("popupTitleColor")) popupTitleColor = PopupColor.byId(string(o, "popupTitleColor"), PopupColor.GOLD);
-        if (o.has("popupModColor")) popupModColor = PopupColor.byId(string(o, "popupModColor"), PopupColor.BEIGE);
+        popupTitleColor = color(o, "popupTitleColor", popupTitleColor);
+        popupModColor = color(o, "popupModColor", popupModColor);
         if (o.has("popupTextStyle")) popupTextStyle = TextStyle.byId(string(o, "popupTextStyle"));
         popupShadow = bool(o, "popupShadow", popupShadow);
         if (o.has("popupBackground")) popupBackground = PopupBackground.byId(string(o, "popupBackground"));
         popupShowIcon = bool(o, "popupShowIcon", popupShowIcon);
         popupShowMod = bool(o, "popupShowMod", popupShowMod);
         popupEqualizer = bool(o, "popupEqualizer", popupEqualizer);
-        jukeboxVolume = choice(o, "jukeboxVolume", jukeboxVolume, JUKEBOX_VALUES);
-        unfocusedVolume = choice(o, "unfocusedVolume", unfocusedVolume, UNFOCUSED_VALUES);
-        combatVolume = choice(o, "combatVolume", combatVolume, COMBAT_VALUES);
-        fadeSeconds = choice(o, "fadeSeconds", fadeSeconds, FADE_VALUES);
+        if (o.has("popupIconMode")) popupIconSingle = "single".equals(string(o, "popupIconMode"));
+        if (o.has("popupIcon") && TrackIcons.isValidSpec(string(o, "popupIcon"))) popupIcon = string(o, "popupIcon");
+        if (o.has("panelTheme")) panelTheme = com.quietplease.gui.PanelTheme.byId(string(o, "panelTheme"));
+        panelOpacity = integer(o, "panelOpacity", panelOpacity, PANEL_OPACITY_MIN, 100);
+        panelCompact = bool(o, "panelCompact", panelCompact);
+        hudIndicator = bool(o, "hudIndicator", hudIndicator);
+        if (o.has("hudPosition")) hudPosition = PopupPosition.byId(string(o, "hudPosition"));
+        hudOffsetX = integer(o, "hudOffsetX", hudOffsetX, 0, POPUP_OFFSET_X_MAX);
+        hudOffsetY = integer(o, "hudOffsetY", hudOffsetY, -POPUP_OFFSET_Y_MAX, POPUP_OFFSET_Y_MAX);
+        hudScale = integer(o, "hudScale", hudScale, POPUP_SCALE_MIN, POPUP_SCALE_MAX);
+        hudColor = color(o, "hudColor", hudColor);
+        if (o.has("hudBackground")) hudBackground = PopupBackground.byId(string(o, "hudBackground"));
+        hudShowMod = bool(o, "hudShowMod", hudShowMod);
+        hudShowIdle = bool(o, "hudShowIdle", hudShowIdle);
+        jukeboxVolume = integer(o, "jukeboxVolume", jukeboxVolume, 0, 100);
+        unfocusedVolume = integer(o, "unfocusedVolume", unfocusedVolume, 0, 100);
+        combatVolume = integer(o, "combatVolume", combatVolume, 0, 100);
+        fadeSeconds = integer(o, "fadeSeconds", fadeSeconds, 0, FADE_MAX_SECONDS);
         noRepeat = choice(o, "noRepeat", noRepeat, NO_REPEAT_VALUES);
         favoriteWeight = choice(o, "favoriteWeight", favoriteWeight, FAVORITE_VALUES);
         normalize = bool(o, "normalize", normalize);
@@ -359,6 +453,9 @@ public final class ModOptions {
     static JsonObject write() {
         JsonObject o = new JsonObject();
         o.addProperty("nowPlayingText", nowPlayingText);
+        o.addProperty("nowPlayingColor", hex(nowPlayingColor));
+        o.addProperty("nowPlayingShowMod", nowPlayingShowMod);
+        o.addProperty("menuCorner", menuCorner.id);
         o.addProperty("pauseMenuButton", pauseMenuButton);
         o.addProperty("optionsButton", optionsButton);
         o.addProperty("showAmbient", showAmbient);
@@ -373,14 +470,28 @@ public final class ModOptions {
         o.addProperty("popupDuration", popupDuration);
         o.addProperty("popupOffsetX", popupOffsetX);
         o.addProperty("popupOffsetY", popupOffsetY);
-        o.addProperty("popupTitleColor", popupTitleColor.id);
-        o.addProperty("popupModColor", popupModColor.id);
+        o.addProperty("popupTitleColor", hex(popupTitleColor));
+        o.addProperty("popupModColor", hex(popupModColor));
         o.addProperty("popupTextStyle", popupTextStyle.id);
         o.addProperty("popupShadow", popupShadow);
         o.addProperty("popupBackground", popupBackground.id);
         o.addProperty("popupShowIcon", popupShowIcon);
         o.addProperty("popupShowMod", popupShowMod);
         o.addProperty("popupEqualizer", popupEqualizer);
+        o.addProperty("popupIconMode", popupIconSingle ? "single" : "song");
+        o.addProperty("popupIcon", popupIcon);
+        o.addProperty("panelTheme", panelTheme.id);
+        o.addProperty("panelOpacity", panelOpacity);
+        o.addProperty("panelCompact", panelCompact);
+        o.addProperty("hudIndicator", hudIndicator);
+        o.addProperty("hudPosition", hudPosition.id);
+        o.addProperty("hudOffsetX", hudOffsetX);
+        o.addProperty("hudOffsetY", hudOffsetY);
+        o.addProperty("hudScale", hudScale);
+        o.addProperty("hudColor", hex(hudColor));
+        o.addProperty("hudBackground", hudBackground.id);
+        o.addProperty("hudShowMod", hudShowMod);
+        o.addProperty("hudShowIdle", hudShowIdle);
         o.addProperty("jukeboxVolume", jukeboxVolume);
         o.addProperty("unfocusedVolume", unfocusedVolume);
         o.addProperty("muteAllUnfocused", muteAllUnfocused);
@@ -403,5 +514,24 @@ public final class ModOptions {
 
     private static boolean bool(JsonObject o, String key, boolean fallback) {
         return o.has(key) ? o.get(key).getAsBoolean() : fallback;
+    }
+
+    /** "#RRGGBB" ya da 2.3.0 ve oncesinin renk adi ("gold", "aqua" ...). Okunamazsa eski deger kalir. */
+    static int color(JsonObject o, String key, int fallback) {
+        if (!o.has(key)) return fallback;
+        String s = o.get(key).getAsString().trim();
+        if (s.startsWith("#") && s.length() == 7) {
+            try {
+                return Integer.parseInt(s.substring(1), 16);
+            } catch (NumberFormatException e) {
+                return fallback;
+            }
+        }
+        PopupColor named = PopupColor.byId(s.toLowerCase(Locale.ROOT), null);
+        return named == null ? fallback : named.rgb;
+    }
+
+    static String hex(int rgb) {
+        return String.format(Locale.ROOT, "#%06X", rgb & 0xFFFFFF);
     }
 }
