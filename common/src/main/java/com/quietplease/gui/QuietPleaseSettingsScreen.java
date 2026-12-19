@@ -161,18 +161,18 @@ public class QuietPleaseSettingsScreen extends Screen {
 
     private void initBehavior(int left, int right) {
         int y = contentTop;
-        addRenderableWidget(choice(left, y, "behavior.jukebox", ModOptions.JUKEBOX_VALUES, ModOptions.jukeboxVolume,
-                QuietPleaseSettingsScreen::volumeName, v -> ModOptions.jukeboxVolume = v));
-        addRenderableWidget(choice(right, y, "behavior.combat", ModOptions.COMBAT_VALUES, ModOptions.combatVolume,
-                v -> v >= 100 ? Lang.tr("behavior.off") : Lang.tr("behavior.combat." + v), v -> ModOptions.combatVolume = v));
+        addRenderableWidget(volumeSlider(left, y, "behavior.jukebox", ModOptions.jukeboxVolume, v -> ModOptions.jukeboxVolume = v));
+        addRenderableWidget(volumeSlider(right, y, "behavior.combat", ModOptions.combatVolume, v -> ModOptions.combatVolume = v));
         y += row;
-        addRenderableWidget(choice(left, y, "behavior.unfocused", ModOptions.UNFOCUSED_VALUES, ModOptions.unfocusedVolume,
-                QuietPleaseSettingsScreen::volumeName, v -> ModOptions.unfocusedVolume = v));
+        addRenderableWidget(volumeSlider(left, y, "behavior.unfocused", ModOptions.unfocusedVolume, v -> ModOptions.unfocusedVolume = v));
         addRenderableWidget(toggle("behavior.mute_all_unfocused", ModOptions.muteAllUnfocused)
                 .create(right, y, BUTTON_W, 20, Lang.tr("behavior.mute_all_unfocused"), (b, v) -> ModOptions.muteAllUnfocused = v));
         y += row;
-        addRenderableWidget(choice(left, y, "behavior.fade", ModOptions.FADE_VALUES, ModOptions.fadeSeconds,
-                v -> v <= 0 ? Lang.tr("behavior.off") : Lang.tr("behavior.seconds", v), v -> ModOptions.fadeSeconds = v));
+        IntSlider fade = new IntSlider(left, y, BUTTON_W, 0, ModOptions.FADE_MAX_SECONDS, 1, ModOptions.fadeSeconds,
+                v -> labeled("behavior.fade", v <= 0 ? Lang.tr("behavior.off") : Lang.tr("behavior.seconds", v)),
+                v -> ModOptions.fadeSeconds = v);
+        fade.setTooltip(Tooltip.create(Lang.tr("behavior.fade.tooltip")));
+        addRenderableWidget(fade);
         addRenderableWidget(toggle("settings.fade_skip", ModOptions.fadeOnSkip)
                 .create(right, y, BUTTON_W, 20, Lang.tr("settings.fade_skip"), (b, v) -> ModOptions.fadeOnSkip = v));
         y += row;
@@ -227,6 +227,19 @@ public class QuietPleaseSettingsScreen extends Screen {
         if (v >= 100) return Lang.tr("behavior.off");
         if (v <= 0) return Lang.tr("behavior.mute");
         return Lang.tr("behavior.lower", v);
+    }
+
+    /** CycleButton ile ayni gorunum: "Ad: deger". */
+    private static Component labeled(String key, Component value) {
+        return CommonComponents.optionNameValue(Lang.tr(key), value);
+    }
+
+    /** 0-100 % kisma kaydiricisi: 100 = Kapali (kisma yok), 0 = Sustur. */
+    private static IntSlider volumeSlider(int x, int y, String key, int current, IntConsumer onChange) {
+        IntSlider slider = new IntSlider(x, y, BUTTON_W, 0, 100, ModOptions.VOLUME_STEP, current,
+                v -> labeled(key, volumeName(v)), onChange);
+        slider.setTooltip(Tooltip.create(Lang.tr(key + ".tooltip")));
+        return slider;
     }
 
     private static CycleButton<Integer> choice(int x, int y, String key, int[] values, int current,

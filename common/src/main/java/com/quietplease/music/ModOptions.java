@@ -79,10 +79,10 @@ public final class ModOptions {
     public static final int POPUP_OFFSET_X_MAX = 400;
     public static final int POPUP_OFFSET_Y_MAX = 300;
 
-    public static final int[] JUKEBOX_VALUES = {100, 25, 0};
-    public static final int[] UNFOCUSED_VALUES = {100, 30, 0};
-    public static final int[] COMBAT_VALUES = {100, 60, 30};
-    public static final int[] FADE_VALUES = {0, 2, 5};
+    /** Plak, Alt+Tab ve savas kismasi: 0-100 (%), 5'er adim. 100 = kisma yok. */
+    public static final int VOLUME_STEP = 5;
+    /** Yumusak gecis: 0-10 sn. */
+    public static final int FADE_MAX_SECONDS = 10;
     public static final int[] NO_REPEAT_VALUES = {0, 5, 10};
     public static final int[] FAVORITE_VALUES = {1, 2, 3, 5};
 
@@ -326,10 +326,10 @@ public final class ModOptions {
         popupShowIcon = bool(o, "popupShowIcon", popupShowIcon);
         popupShowMod = bool(o, "popupShowMod", popupShowMod);
         popupEqualizer = bool(o, "popupEqualizer", popupEqualizer);
-        jukeboxVolume = choice(o, "jukeboxVolume", jukeboxVolume, JUKEBOX_VALUES);
-        unfocusedVolume = choice(o, "unfocusedVolume", unfocusedVolume, UNFOCUSED_VALUES);
-        combatVolume = choice(o, "combatVolume", combatVolume, COMBAT_VALUES);
-        fadeSeconds = choice(o, "fadeSeconds", fadeSeconds, FADE_VALUES);
+        jukeboxVolume = integer(o, "jukeboxVolume", jukeboxVolume, 0, 100);
+        unfocusedVolume = integer(o, "unfocusedVolume", unfocusedVolume, 0, 100);
+        combatVolume = integer(o, "combatVolume", combatVolume, 0, 100);
+        fadeSeconds = integer(o, "fadeSeconds", fadeSeconds, 0, FADE_MAX_SECONDS);
         noRepeat = choice(o, "noRepeat", noRepeat, NO_REPEAT_VALUES);
         favoriteWeight = choice(o, "favoriteWeight", favoriteWeight, FAVORITE_VALUES);
         normalize = bool(o, "normalize", normalize);
