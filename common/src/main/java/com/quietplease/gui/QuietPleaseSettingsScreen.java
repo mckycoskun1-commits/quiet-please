@@ -118,7 +118,6 @@ public class QuietPleaseSettingsScreen extends Screen {
     private void switchTo(Tab t) {
         if (picker != null) picker.close();
         tab = t;
-        hiddenUnderPicker.clear();
         rebuildWidgets();
     }
 
@@ -294,26 +293,11 @@ public class QuietPleaseSettingsScreen extends Screen {
         }
     }
 
-    private final List<net.minecraft.client.gui.components.AbstractWidget> hiddenUnderPicker = new ArrayList<>();
-
-    /** Renk paneli ve ornek seridi acikken altlarinda kalan dugmeler gizlenir (yazilari panelin arkasindan gorunmesin). */
+    /** Renk paneli ve ornek seridi acikken altlarinda kalan dugmeler gizlenir. */
     private void hideUnderPicker() {
-        for (var w : hiddenUnderPicker) w.setVisible(true);
-        hiddenUnderPicker.clear();
-        if (picker == null || !picker.isOpen()) return;
-        layoutPicker();
-        int x0 = Math.min(sampleX, picker.x());
-        int x1 = Math.max(sampleX + sampleW, picker.x() + ColorPicker.WIDTH);
-        int y0 = Math.min(sampleY, picker.y());
-        int y1 = Math.max(sampleY + SAMPLE_H, picker.y() + ColorPicker.HEIGHT);
-        for (var child : children()) {
-            if (!(child instanceof net.minecraft.client.gui.components.AbstractWidget w) || !w.isVisible()) continue;
-            if (w == nowPlayingColorButton || w == picker.hexBox()) continue;
-            if (w.getX() < x1 && x0 < w.getX() + w.getWidth() && w.getY() < y1 && y0 < w.getY() + w.getHeight()) {
-                w.setVisible(false);
-                hiddenUnderPicker.add(w);
-            }
-        }
+        if (picker == null) return;
+        if (picker.isOpen()) layoutPicker();
+        picker.hideCovered(children(), new int[] {sampleX, sampleY, sampleX + sampleW, sampleY + SAMPLE_H}, nowPlayingColorButton);
     }
 
     private int sampleButtonWidth() {

@@ -52,6 +52,37 @@ public final class ColorPicker {
         hex.setVisible(false);
     }
 
+    private final java.util.List<net.minecraft.client.gui.components.AbstractWidget> hidden = new java.util.ArrayList<>();
+
+    /**
+     * Panel acikken altinda kalan dugmeleri gizler (yazilari yari saydam panelin arkasindan okunmasin), kapaninca geri
+     * acar. Ekranin her ciziminden once cagrilir. {@code extra}: panelle birlikte ortulen ek alan (x0, y0, x1, y1) ya da
+     * null; {@code keep}: ortulse de gorunur kalacak dugme ya da null.
+     */
+    public void hideCovered(java.util.List<? extends net.minecraft.client.gui.components.events.GuiEventListener> children,
+            @Nullable int[] extra, @Nullable Object keep) {
+        for (var w : hidden) w.setVisible(true);
+        hidden.clear();
+        if (!open) return;
+        int x0 = x;
+        int y0 = y;
+        int x1 = x + WIDTH;
+        int y1 = y + HEIGHT;
+        if (extra != null) {
+            x0 = Math.min(x0, extra[0]);
+            y0 = Math.min(y0, extra[1]);
+            x1 = Math.max(x1, extra[2]);
+            y1 = Math.max(y1, extra[3]);
+        }
+        for (var child : children) {
+            if (!(child instanceof net.minecraft.client.gui.components.AbstractWidget w) || !w.isVisible() || w == hex || w == keep) continue;
+            if (w.getX() < x1 && x0 < w.getX() + w.getWidth() && w.getY() < y1 && y0 < w.getY() + w.getHeight()) {
+                w.setVisible(false);
+                hidden.add(w);
+            }
+        }
+    }
+
     public EditBox hexBox() {
         return hex;
     }

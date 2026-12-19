@@ -243,6 +243,10 @@ public class HudSettingsScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor g) {
         int mouseX = g.mouseX();
         int mouseY = g.mouseY();
+        if (picker != null) {
+            if (picker.isOpen()) layoutPicker();
+            picker.hideCovered(children(), null, null);
+        }
         super.extractRenderState(g);
         g.centeredText(font, title, width / 2, 12, 0xFFFFC966);
         int hl = width / 2 - BUTTON_W - 4;
