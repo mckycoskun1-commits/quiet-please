@@ -233,6 +233,13 @@ public class QuietPleaseSettingsScreen extends Screen {
                 .tooltip(Tooltip.create(Lang.tr("settings.popup_settings.tooltip")))
                 .build());
         y += row;
+        addRenderableWidget(toggle("settings.hud_indicator", ModOptions.hudIndicator)
+                .create(left, y, BUTTON_W, 20, Lang.tr("settings.hud_indicator"), (b, v) -> ModOptions.hudIndicator = v));
+        addRenderableWidget(Button.builder(Lang.tr("settings.hud_settings"), b -> minecraft.gui.setScreen(new HudSettingsScreen(this)))
+                .bounds(right, y, BUTTON_W, 20)
+                .tooltip(Tooltip.create(Lang.tr("settings.hud_settings.tooltip")))
+                .build());
+        y += row;
         addRenderableWidget(toggle("settings.show_ambient", ModOptions.showAmbient)
                 .create(left, y, BUTTON_W, 20, Lang.tr("settings.show_ambient"), (b, v) -> ModOptions.showAmbient = v));
 

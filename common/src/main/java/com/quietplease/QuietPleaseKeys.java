@@ -40,13 +40,15 @@ public final class QuietPleaseKeys {
             new KeyMapping("key.quietplease.previous", InputConstants.UNKNOWN.getValue(), CATEGORY);
     public static final KeyMapping DISABLE =
             new KeyMapping("key.quietplease.disable", InputConstants.UNKNOWN.getValue(), CATEGORY);
+    public static final KeyMapping HUD =
+            new KeyMapping("key.quietplease.hud", InputConstants.UNKNOWN.getValue(), CATEGORY);
     public static final KeyMapping PAUSE =
             new KeyMapping("key.quietplease.pause", InputConstants.UNKNOWN.getValue(), CATEGORY);
 
     private QuietPleaseKeys() {}
 
     public static java.util.List<KeyMapping> all() {
-        return java.util.List.of(OPEN_PANEL, SKIP, PREVIOUS, PAUSE, FAVORITE, DISABLE, PLAYLIST_MODE, NEXT_LIST);
+        return java.util.List.of(OPEN_PANEL, SKIP, PREVIOUS, PAUSE, FAVORITE, DISABLE, PLAYLIST_MODE, NEXT_LIST, HUD);
     }
 
     /** Duraklat / devam: ne oldugunu anlatan kisa mesaj. */
@@ -86,6 +88,12 @@ public final class QuietPleaseKeys {
             String key = ModOptions.playlistMode && Playlist.isEmpty() && Playlist.activeList() == null ? "key.playlist_mode.empty" : "key.playlist_mode.changed";
             mc.gui.hud.setOverlayMessage(Lang.tr(key, state).withStyle(
                     ModOptions.playlistMode ? ChatFormatting.GREEN : ChatFormatting.GRAY), false);
+        }
+        while (HUD.consumeClick()) {
+            ModOptions.hudIndicator = !ModOptions.hudIndicator;
+            MusicSettings.save();
+            mc.gui.hud.setOverlayMessage(Lang.tr("key.hud.changed", Lang.tr(ModOptions.hudIndicator ? "screen.on" : "screen.off"))
+                    .withStyle(ModOptions.hudIndicator ? ChatFormatting.GREEN : ChatFormatting.GRAY), false);
         }
         while (NEXT_LIST.consumeClick()) {
             mc.gui.hud.setOverlayMessage(nextList(), false);

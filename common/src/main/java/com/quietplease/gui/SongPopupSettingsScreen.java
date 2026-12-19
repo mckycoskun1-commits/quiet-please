@@ -232,6 +232,8 @@ public class SongPopupSettingsScreen extends Screen {
                 return true;
             }
         }
+        // Secili degilken ornegin altinda kalan dugmeler (ornegin Bitti) once tiklanir
+        if (!selected && getChildAt(mx, my).isPresent() && super.mouseClicked(event, doubleClick)) return true;
         if (overPreview(mx, my)) {
             if (picker.isOpen()) {
                 int which = textAt(mx, my);

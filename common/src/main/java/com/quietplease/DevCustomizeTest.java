@@ -163,6 +163,46 @@ final class DevCustomizeTest {
                 log("yazi rengi carki", open && ModOptions.nowPlayingColor == 0xFFA040, String.format("#%06X", ModOptions.nowPlayingColor));
             }
             case 88 -> shot(mc, "custom-settings-display.png");
+            // ---- Oyun ekranindaki sarki gostergesi: ayar ekrani
+            case 90 -> {
+                ModOptions.resetHud();
+                mc.gui.setScreen(new com.quietplease.gui.HudSettingsScreen(null));
+            }
+            case 92 -> {
+                int[] b = com.quietplease.gui.HudIndicator.previewBounds(s.width, s.height);
+                log("gosterge varsayilan sol ust", b[0] == 4 && b[1] == 4, b[0] + "," + b[1]);
+                // Sag alta surukle
+                click(s, b[0] + b[2] / 2.0, b[1] + b[3] / 2.0);
+                drag(s, s.width - b[2] / 2.0 - 4, s.height - b[3] / 2.0 - 4);
+                release(s, s.width - b[2] / 2.0 - 4, s.height - b[3] / 2.0 - 4);
+                log("gosterge suruklenip sag alta tasinir", ModOptions.hudPosition == ModOptions.PopupPosition.RIGHT_BOTTOM,
+                        ModOptions.hudPosition.id + " +" + ModOptions.hudOffsetX + "," + ModOptions.hudOffsetY);
+            }
+            case 94 -> {
+                int[] b = com.quietplease.gui.HudIndicator.previewBounds(s.width, s.height);
+                int right = b[0] + b[2];
+                int bottom = b[1] + b[3];
+                double hx = b[0] - 2;
+                double hy = b[1] - 2;
+                click(s, hx, hy);
+                drag(s, hx - 60, hy);
+                release(s, hx - 60, hy);
+                int[] a = com.quietplease.gui.HudIndicator.previewBounds(s.width, s.height);
+                log("gosterge sol ustten buyur", ModOptions.hudScale > 100 && Math.abs(a[0] + a[2] - right) <= 2 && Math.abs(a[1] + a[3] - bottom) <= 2,
+                        ModOptions.hudScale + "%, sag alt " + (a[0] + a[2]) + "," + (a[1] + a[3]));
+            }
+            case 96 -> {
+                int[] b = com.quietplease.gui.HudIndicator.previewBounds(s.width, s.height);
+                double cx = Math.min(b[0] + b[2] + 1, s.width - 7);
+                double cy = Math.max(b[1] - 2, 7);
+                click(s, cx, cy);
+                release(s, cx, cy);
+                EditBox hex = hexBox(s);
+                boolean open = hex != null && hex.isVisible();
+                if (open) hex.setValue("#C79BFF");
+                log("gosterge rengi", open && ModOptions.hudColor == 0xC79BFF, String.format("#%06X", ModOptions.hudColor));
+            }
+            case 99 -> shot(mc, "custom-hud-settings.png");
             case 100 -> {
                 mc.gui.setScreen(null);
                 com.quietplease.music.MusicSettings.restoreOptions(backup);

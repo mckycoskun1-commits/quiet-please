@@ -78,6 +78,17 @@ public final class ModOptions {
     public static boolean popupShowMod = true;
     public static boolean popupEqualizer = true;
 
+    /** Oyun ekraninda surekli duran "calan sarki" gostergesi. */
+    public static boolean hudIndicator = false;
+    public static PopupPosition hudPosition = PopupPosition.LEFT_TOP;
+    public static int hudOffsetX = 0;
+    public static int hudOffsetY = 0;
+    public static int hudScale = 100;
+    public static int hudColor = 0x7EE08A;
+    public static PopupBackground hudBackground = PopupBackground.SOFT;
+    public static boolean hudShowMod = true;
+    public static boolean hudShowIdle = false;
+
     public static final int POPUP_SCALE_MIN = 50;
     public static final int POPUP_SCALE_MAX = 200;
     public static final int POPUP_DURATION_MIN = 2;
@@ -317,6 +328,8 @@ public final class ModOptions {
         customInBackground = true;
         muteAllUnfocused = false;
         resetPopup();
+        hudIndicator = false;
+        resetHud();
     }
 
     public static void resetPopup() {
@@ -333,6 +346,17 @@ public final class ModOptions {
         popupShowIcon = true;
         popupShowMod = true;
         popupEqualizer = true;
+    }
+
+    public static void resetHud() {
+        hudPosition = PopupPosition.LEFT_TOP;
+        hudOffsetX = 0;
+        hudOffsetY = 0;
+        hudScale = 100;
+        hudColor = 0x7EE08A;
+        hudBackground = PopupBackground.SOFT;
+        hudShowMod = true;
+        hudShowIdle = false;
     }
 
     static void read(JsonObject o) {
@@ -364,6 +388,15 @@ public final class ModOptions {
         popupShowIcon = bool(o, "popupShowIcon", popupShowIcon);
         popupShowMod = bool(o, "popupShowMod", popupShowMod);
         popupEqualizer = bool(o, "popupEqualizer", popupEqualizer);
+        hudIndicator = bool(o, "hudIndicator", hudIndicator);
+        if (o.has("hudPosition")) hudPosition = PopupPosition.byId(string(o, "hudPosition"));
+        hudOffsetX = integer(o, "hudOffsetX", hudOffsetX, 0, POPUP_OFFSET_X_MAX);
+        hudOffsetY = integer(o, "hudOffsetY", hudOffsetY, -POPUP_OFFSET_Y_MAX, POPUP_OFFSET_Y_MAX);
+        hudScale = integer(o, "hudScale", hudScale, POPUP_SCALE_MIN, POPUP_SCALE_MAX);
+        hudColor = color(o, "hudColor", hudColor);
+        if (o.has("hudBackground")) hudBackground = PopupBackground.byId(string(o, "hudBackground"));
+        hudShowMod = bool(o, "hudShowMod", hudShowMod);
+        hudShowIdle = bool(o, "hudShowIdle", hudShowIdle);
         jukeboxVolume = integer(o, "jukeboxVolume", jukeboxVolume, 0, 100);
         unfocusedVolume = integer(o, "unfocusedVolume", unfocusedVolume, 0, 100);
         combatVolume = integer(o, "combatVolume", combatVolume, 0, 100);
@@ -412,6 +445,15 @@ public final class ModOptions {
         o.addProperty("popupShowIcon", popupShowIcon);
         o.addProperty("popupShowMod", popupShowMod);
         o.addProperty("popupEqualizer", popupEqualizer);
+        o.addProperty("hudIndicator", hudIndicator);
+        o.addProperty("hudPosition", hudPosition.id);
+        o.addProperty("hudOffsetX", hudOffsetX);
+        o.addProperty("hudOffsetY", hudOffsetY);
+        o.addProperty("hudScale", hudScale);
+        o.addProperty("hudColor", hex(hudColor));
+        o.addProperty("hudBackground", hudBackground.id);
+        o.addProperty("hudShowMod", hudShowMod);
+        o.addProperty("hudShowIdle", hudShowIdle);
         o.addProperty("jukeboxVolume", jukeboxVolume);
         o.addProperty("unfocusedVolume", unfocusedVolume);
         o.addProperty("muteAllUnfocused", muteAllUnfocused);

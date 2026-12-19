@@ -35,6 +35,7 @@ public class QuietPlease {
         com.quietplease.music.FocusMute.clientTick(mc);
         com.quietplease.music.ListenStats.clientTick();
         QuietPleaseKeys.tick(mc);
+        com.quietplease.gui.HudIndicator.tick(mc);
         if (guiTestTicks >= 0) guiTestTick(mc);
         DevAudioTest.tick(mc);
         DevCustomizeTest.tick(mc);
@@ -197,6 +198,7 @@ public class QuietPlease {
                 }
                 int t = guiTestTicks - worldJoinTick;
                 if (t == 60) {
+                    com.quietplease.music.ModOptions.hudIndicator = true;
                     // Calma listesi modu acik: oyunun "oyun muzigi" yerine listedeki siradaki parca calmali
                     expectedTrack = nextUpcoming();
                     mc.getMusicManager().stopPlaying();
@@ -205,6 +207,11 @@ public class QuietPlease {
                     String shown = com.quietplease.gui.SongPopup.visibleTitle();
                     boolean ok = shown != null && expectedTrack != null && shown.equals(com.quietplease.music.MusicTrack.title(expectedTrack));
                     LOGGER.info("GUITEST sarki bildirimi: {} (kart: {})", ok ? "BASARILI" : "HATA", shown);
+                    com.quietplease.gui.HudIndicator.invalidate();
+                    com.quietplease.gui.HudIndicator.tick(mc);
+                    String hud = com.quietplease.gui.HudIndicator.currentText();
+                    LOGGER.info("GUITEST ekranda sarki gostergesi: {} ({})", hud != null && expectedTrack != null
+                            && hud.contains(com.quietplease.music.MusicTrack.title(expectedTrack)) ? "BASARILI" : "HATA", hud);
                     shot(mc, "quietplease-popup.png");
                 } else if (t == 70 || t == 115) {
                     var playing = com.quietplease.music.Playlist.playing();
@@ -215,6 +222,7 @@ public class QuietPlease {
                     LOGGER.info("GUITEST calma listesi {}: {} (beklenen {}, calan {})", t == 70 ? "oyun muzigi yerine" : "Atla sonrasi",
                             ok ? "BASARILI" : "HATA", expectedTrack, playing == null ? "yok" : playing.trackId);
                     if (t == 70) {
+                        com.quietplease.music.ModOptions.hudIndicator = false;
                         skippedTrack = expectedTrack;
                         expectedTrack = nextUpcoming();
                         popupPositionBackup = com.quietplease.music.ModOptions.popupPosition;

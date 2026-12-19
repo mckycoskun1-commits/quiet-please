@@ -14,5 +14,6 @@ public abstract class GuiMixin {
     @Inject(method = "extractRenderState", at = @At("RETURN"))
     private void quietplease$songPopup(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         SongPopup.renderHud(graphics);
+        com.quietplease.gui.HudIndicator.renderHud(graphics);
     }
 }
