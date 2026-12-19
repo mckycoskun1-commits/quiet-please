@@ -821,10 +821,10 @@ code {
   <section id="download">
     <div class="sec-head">
       <h2 class="shadow">Versions</h2>
-      <p>Version 2.2.0, client side only.</p>
+      <p>Version 2.3.0, client side only.</p>
     </div>
     <div class="vgrid" id="vgrid"></div>
-    <p class="vnote">Click a loader to open its download page on CurseForge. The Fabric files need Fabric API and also run on Quilt.</p>
+    <p class="vnote">Click a loader to open its download page on CurseForge. The Fabric files need Fabric API. Up to Minecraft 26.3 they also run on Quilt; from 26.4 on, Quilt is no longer supported.</p>
   </section>
 
   <section id="install">
@@ -907,6 +907,15 @@ code {
       <h2 class="shadow">What's new</h2>
     </div>
     <div class="changes">
+      <div class="rel">
+        <div class="rel-h"><span class="tag">2.3.0</span><h3>Minecraft 26.4</h3></div>
+        <ul>
+          <li>Quiet Please now runs on Minecraft 26.4 and 26.4.1 with Fabric, Forge and NeoForge. Everything works as in 2.2.0</li>
+          <li>Fabric and NeoForge have one file for both versions. NeoForge for 26.4 is still in beta, so that file is built on the NeoForge beta</li>
+          <li>Forge has two files, one for 26.4 (Forge 67) and one for 26.4.1 (Forge 68)</li>
+          <li>From 26.4 on, the Fabric files are no longer marked for Quilt. Older versions keep their Quilt support</li>
+        </ul>
+      </div>
       <div class="rel">
         <div class="rel-h"><span class="tag">2.2.0</span><h3>Saved playlists</h3></div>
         <ul>
@@ -1991,6 +2000,8 @@ code {
 
   var CF_FILES = "https://www.curseforge.com/minecraft/mc-mods/quiet-please/files/";
   var VERS = [
+    ["26.4.1", { f: 10444463, o: 10444590, n: 10444634, v: "2.3.0", nq: 1 }],
+    ["26.4", { f: 10444463, o: 10444546, n: 10444634, v: "2.3.0", nq: 1 }],
     ["26.3", { f: 9707088, o: 9707073, n: 9707017 }],
     ["26.2", { f: 9707096, o: 9707065, n: 9707029 }],
     ["26.1.2", { f: 9707099, o: 9707058, n: 9707032 }],
@@ -2007,7 +2018,8 @@ code {
     LOADERS.forEach(function (ld) {
       var id = v[1][ld[0]];
       if (!id) return;
-      l += '<a class="' + ld[1] + '" href="' + CF_FILES + id + '" title="Download Quiet Please 2.2.0 for ' + ld[2] + ' ' + v[0] + '">' + ld[2] + '</a>';
+      if (ld[1] === "lq" && v[1].nq) return;
+      l += '<a class="' + ld[1] + '" href="' + CF_FILES + id + '" title="Download Quiet Please ' + (v[1].v || "2.2.0") + ' for ' + ld[2] + ' ' + v[0] + '">' + ld[2] + '</a>';
     });
     el.innerHTML = '<div class="v">' + v[0] + '</div><div class="l">' + l + '</div>';
     $("vgrid").appendChild(el);
