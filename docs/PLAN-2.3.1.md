@@ -38,7 +38,7 @@ Yapılacaklar:
 - Çakışma kontrolü: Ayarlar ve Müzik ve Sesler ekranlarında alt köşelerde vanilla "Bitti" düğmesi ve diğer modların
   düğmeleri olabilir. Seçilen köşe doluysa (ekrandaki widget'larla kesişirse) düğme bir sonraki boş köşeye kayar.
 - Ayarlar ekranı "Görünüm" sekmesine bir köşe seçici ve "Yazı rengi" düğmesi eklenir. Düğme, 5. bölümdeki
-  arka plansız renk seçiciyi (çark, karartma çubuğu, hex alanı) açar; düğmenin üstündeki küçük kare seçili rengi gösterir.
+  çok hafif arka planlı renk seçiciyi (çark, karartma çubuğu, hex alanı) açar; düğmenin üstündeki küçük kare seçili rengi gösterir.
 
 ## 2. Panel görünümü
 
@@ -139,8 +139,8 @@ Yeni hali:
   - Sol üst köşede tek bir büyütme tutamağı vardır. Oradan sürüklemek kartı büyütür ya da küçültür
     (`popupScale`, 50–200, 5'er adım). Sağ alt köşe sabit kalır; sürüklerken üstünde "150%" gibi bir etiket görünür.
   - Sağ üst köşede küçük bir renk düğmesi vardır (dört renkli kare). Renk paneli sadece bu düğmeyle açılıp kapanır.
-- Renk paneli kartın üstünde açılır, yer yoksa altında; ekran dışına taşmaz. Panelin arka planı ve çerçevesi
-  yoktur, oyun ekranının üstünde sadece üç parça durur:
+- Renk paneli kartın üstünde açılır, yer yoksa altında; ekran dışına taşmaz. Panelin çerçevesi yoktur,
+  arka planı çok hafiftir (yaklaşık %25 saydam siyah, `0x40000000`, 5 piksel kenar boşluğu). İçinde üç parça durur:
   - Renk çarkı: açı ton (hue), merkeze uzaklık doygunluk.
   - Yanında dikey karartma (parlaklık) çubuğu.
   - Hex kod alanı (`EditBox`, en fazla 7 karakter). Çark ile kod iki yönlü bağlı: çarkta seçilen renk koda,
