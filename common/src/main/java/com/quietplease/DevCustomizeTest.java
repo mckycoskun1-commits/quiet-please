@@ -181,6 +181,16 @@ final class DevCustomizeTest {
                 var b = menuButton(s);
                 log("menu dugmesi sol ustte", b != null && b.getX() == 6 && b.getY() == 6, b == null ? "dugme yok" : b.getX() + "," + b.getY());
             }
+            case 77 -> {
+                // Pencere boyutu degisince ekran yeniden yerlesir: dugme cogalmamali
+                s.resize(s.width + 40, s.height + 20);
+                s.resize(s.width - 40, s.height - 20);
+                s.resize(s.width, s.height);
+                long count = s.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.Button b
+                        && b.getMessage().getString().equals(Lang.tr("options.button").getString())).count();
+                var b = menuButton(s);
+                log("yeniden boyutlanmada tek menu dugmesi", count == 1 && b != null && b.getX() == 6 && b.getY() == 6, count + " dugme");
+            }
             case 80 -> shot(mc, "custom-menu-left-top.png");
             case 82 -> mc.gui.setScreen(new com.quietplease.gui.QuietPleaseSettingsScreen(null, com.quietplease.gui.QuietPleaseSettingsScreen.Tab.DISPLAY));
             case 84 -> {

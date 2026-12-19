@@ -40,6 +40,8 @@ public final class MenuButton {
     private static Screen buttonScreen;
     private static ModOptions.MenuCorner placedCorner = ModOptions.MenuCorner.RIGHT_TOP;
     private static Map<Identifier, MusicTrack> tracksById = Map.of();
+    /** Bu sinifin ekledigi dugmeler (ekran kapaninca kendiliginden duser). */
+    private static final java.util.Set<Button> OURS = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
     private MenuButton() {}
 
@@ -60,6 +62,11 @@ public final class MenuButton {
         int w = Math.max(90, Minecraft.getInstance().font.width(label) + 16);
         int h = 20;
 
+        // Ekran yeniden yerlestirildiginde (pencere boyutu, ayar degisimi) init tekrar cagrilir ama eski dugme ekranda
+        // kalabilir: yenisi eklenmez, eskisi yeni yerine tasinir.
+        Button existing = null;
+        for (var child : screen.children()) if (child instanceof Button b && OURS.contains(b)) existing = b;
+
         // Secilen kose once, sonra digerleri: ekrandaki bir dugmeyle cakisan kose atlanir. Hepsi doluysa secilen kose.
         List<ModOptions.MenuCorner> order = new ArrayList<>();
         order.add(ModOptions.menuCorner);
@@ -72,11 +79,19 @@ public final class MenuButton {
             }
         }
         placedCorner = corner;
+        buttonScreen = screen;
+        if (existing != null) {
+            for (var child : screen.children()) {
+                if (child instanceof Button b && OURS.contains(b)) b.setPosition(x(screen, corner, w), y(screen, corner, h));
+            }
+            button = existing;
+            return;
+        }
         button = Button.builder(label, b -> Minecraft.getInstance().gui.setScreen(new QuietPleaseScreen(screen)))
                 .bounds(x(screen, corner, w), y(screen, corner, h), w, h)
                 .tooltip(Tooltip.create(Lang.tr("options.button.tooltip")))
                 .build();
-        buttonScreen = screen;
+        OURS.add(button);
         addWidget.accept(button);
         // Parca listesi ekran her acildiginda bir kez taranir (ses kayitlari degismis olabilir, ornegin kaynak paketi)
         tracksById = MusicLibrary.scan().values().stream().flatMap(List::stream)
@@ -93,7 +108,7 @@ public final class MenuButton {
 
     private static boolean overlapsWidget(Screen screen, int x, int y, int w, int h) {
         for (var child : screen.children()) {
-            if (child instanceof AbstractWidget wd && wd.isVisible()
+            if (child instanceof AbstractWidget wd && wd.isVisible() && !(wd instanceof Button b && OURS.contains(b))
                     && x < wd.getX() + wd.getWidth() && wd.getX() < x + w && y < wd.getY() + wd.getHeight() && wd.getY() < y + h) {
                 return true;
             }
