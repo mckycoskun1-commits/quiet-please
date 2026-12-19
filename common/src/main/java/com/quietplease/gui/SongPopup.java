@@ -34,7 +34,7 @@ public final class SongPopup {
 
     private static String title = "";
     private static String subtitle = "";
-    private static ItemStack icon = ItemStack.EMPTY;
+    private static Icons.Icon icon = new Icons.ItemIcon(ItemStack.EMPTY);
     private static long shownAt = -1;
     private static long previewAt = -1;
 
@@ -87,11 +87,17 @@ public final class SongPopup {
     public static void show(Identifier file, Identifier event) {
         MusicTrack track = new MusicTrack(file, Set.of(event),
                 file.getPath().contains("records/") ? MusicTrack.Kind.DISC : MusicTrack.Kind.MUSIC);
-        show(track.title(), MusicLibrary.modName(track.namespace()), QuietPleaseScreen.iconFor(track));
+        show(track.title(), MusicLibrary.modName(track.namespace()), Icons.forPopup(track));
     }
 
     public static void preview() {
-        show(exampleTitle(), "Quiet Please", QuietPleaseScreen.stack(Items.JUKEBOX));
+        show(exampleTitle(), "Quiet Please", previewIcon());
+    }
+
+    /** Ornek kartin gorseli: "tek gorsel" seciliyse o, degilse muzik kutusu. */
+    static Icons.Icon previewIcon() {
+        Icons.Icon single = ModOptions.popupIconSingle ? Icons.resolve(ModOptions.popupIcon) : null;
+        return single != null ? single : new Icons.ItemIcon(QuietPleaseScreen.stack(Items.JUKEBOX));
     }
 
     public static void finishPreviewAnimation() {
@@ -116,7 +122,7 @@ public final class SongPopup {
         return ModOptions.popupDuration * 1000L;
     }
 
-    private static void show(String newTitle, String newSubtitle, ItemStack newIcon) {
+    private static void show(String newTitle, String newSubtitle, Icons.Icon newIcon) {
         title = newTitle;
         subtitle = newSubtitle;
         icon = newIcon;
@@ -141,7 +147,7 @@ public final class SongPopup {
     public static void renderPreview(GuiGraphicsExtractor g, boolean highlight) {
         long age = previewAt < 0 ? SLIDE_IN_MS : Util.getMillis() - previewAt;
         double visible = age < SLIDE_IN_MS ? easeOut(age / (double) SLIDE_IN_MS) : 1;
-        Layout l = draw(g, exampleTitle(), "Quiet Please", QuietPleaseScreen.stack(Items.JUKEBOX), visible);
+        Layout l = draw(g, exampleTitle(), "Quiet Please", previewIcon(), visible);
         if (highlight) g.outline(l.x - 2, l.y - 2, l.outerW + 4, l.outerH + 4, 0xFFFFFFFF);
     }
 
@@ -233,7 +239,7 @@ public final class SongPopup {
         return new Layout(name, from, pad, iconW, textW, w, h, scale, outerW, outerH, x, y);
     }
 
-    private static Layout draw(GuiGraphicsExtractor g, String songTitle, String songMod, ItemStack songIcon, double visible) {
+    private static Layout draw(GuiGraphicsExtractor g, String songTitle, String songMod, Icons.Icon songIcon, double visible) {
         Font font = Minecraft.getInstance().font;
         Layout l = layout(font, songTitle, songMod, visible, g.guiWidth(), g.guiHeight());
         boolean showMod = ModOptions.popupShowMod;
@@ -242,7 +248,7 @@ public final class SongPopup {
         g.pose().translate(l.x, l.y);
         g.pose().scale(l.scale, l.scale);
         drawBackground(g, l.w, l.h);
-        if (ModOptions.popupShowIcon) g.item(songIcon, l.pad, l.pad);
+        if (ModOptions.popupShowIcon) songIcon.draw(g, l.pad, l.pad);
         int textX = l.pad + l.iconW;
         g.pose().pushMatrix();
         g.pose().translate(textX, l.pad + (showMod ? 2 : 5));

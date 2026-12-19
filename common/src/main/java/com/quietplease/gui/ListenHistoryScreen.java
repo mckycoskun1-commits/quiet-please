@@ -219,7 +219,7 @@ public class ListenHistoryScreen extends Screen {
             Row row = rows.get(offset + i);
             int y = LIST_TOP + i * ROW_H;
             if (i % 2 == 1) g.fill(left, y, left + rowW, y + ROW_H, 0x20FFFFFF);
-            if (row.track() != null) g.item(QuietPleaseScreen.iconFor(row.track()), left + 2, y + 3);
+            if (row.track() != null) Icons.of(row.track()).draw(g, left + 2, y + 3);
             String name = com.quietplease.music.MusicTrack.title(row.id());
             boolean now = playing.contains(row.id());
             boolean off = MusicSettings.isDisabled(row.id());

@@ -19,12 +19,44 @@ final class DevCustomizeTest {
 
     private static int tick = -1;
     private static com.google.gson.JsonObject backup;
+    private static com.quietplease.music.MusicTrack track;
 
     private DevCustomizeTest() {}
 
+    /**
+     * Ayarlarin test oncesi hali bir dosyada da tutulur: test yarida cokerse bir sonraki calismada once o geri
+     * yuklenir (yoksa testin degerleri gelistirme config'inde kalir ve sonraki testleri bozar).
+     */
+    private static java.nio.file.Path backupFile() {
+        return com.quietplease.platform.Services.PLATFORM.configDir().resolve("quietplease-customtest-backup.json");
+    }
+
     static void start() {
         tick = 0;
-        backup = com.quietplease.music.MusicSettings.snapshotOptions();
+        java.nio.file.Path file = backupFile();
+        try {
+            if (java.nio.file.Files.exists(file)) {
+                com.quietplease.music.MusicSettings.restoreOptions(com.google.gson.JsonParser.parseString(
+                        java.nio.file.Files.readString(file)).getAsJsonObject());
+                com.quietplease.music.MusicSettings.save();
+                QuietPlease.LOGGER.warn("CUSTOMTEST onceki yarim kalan testin ayarlari geri yuklendi");
+            }
+            backup = com.quietplease.music.MusicSettings.snapshotOptions();
+            java.nio.file.Files.writeString(file, backup.toString());
+        } catch (java.io.IOException | RuntimeException e) {
+            QuietPlease.LOGGER.error("CUSTOMTEST yedek dosyasi okunamadi/yazilamadi", e);
+            backup = com.quietplease.music.MusicSettings.snapshotOptions();
+        }
+    }
+
+    private static void finish() {
+        com.quietplease.music.MusicSettings.restoreOptions(backup);
+        com.quietplease.music.MusicSettings.save();
+        try {
+            java.nio.file.Files.deleteIfExists(backupFile());
+        } catch (java.io.IOException e) {
+            QuietPlease.LOGGER.warn("CUSTOMTEST yedek dosyasi silinemedi", e);
+        }
     }
 
     static void tick(Minecraft mc) {
@@ -225,19 +257,158 @@ final class DevCustomizeTest {
                 log("panel ayarlari configte", "rose".equals(o.get("panelTheme").getAsString()) && o.get("panelOpacity").getAsInt() == 90
                         && !o.get("panelCompact").getAsBoolean(), o.get("panelTheme") + " " + o.get("panelOpacity") + " " + o.get("panelCompact"));
             }
+            // ---- Sarki gorselleri
             case 122 -> {
-                mc.gui.setScreen(null);
-                com.quietplease.music.MusicSettings.restoreOptions(backup);
+                ModOptions.resetPanel();
+                writeTestPictures();
+                track = com.quietplease.music.MusicLibrary.scan().values().stream().flatMap(java.util.List::stream)
+                        .filter(t -> t.kind() == com.quietplease.music.MusicTrack.Kind.MUSIC && t.namespace().equals("minecraft"))
+                        .min(java.util.Comparator.comparing(com.quietplease.music.MusicTrack::title)).orElse(null);
+                log("deneme resmi okunur, bozuk dosya okunmaz", com.quietplease.gui.Icons.isReadable("qp-test.png")
+                        && !com.quietplease.gui.Icons.isReadable("qp-bad.png"), "");
+                if (track != null) mc.gui.setScreen(new com.quietplease.gui.IconPickerScreen(null, track));
+            }
+            // Ana menude (dunya yok): secici "Kendi resimlerim" ile acilir; Esyalar sekmesi not gosterir, aramada cokmez
+            case 124 -> log("ana menude secici resimlerle acilir", buttonWithText(s, Lang.tr("icon.open_folder").getString()) != null, "");
+            case 125 -> pressButton(s, Lang.tr("icon.tab.items").getString());
+            case 127 -> {
+                EditBox box = hexBox(s); // secicideki tek EditBox arama kutusu
+                if (box != null) box.setValue("diamond");
+                double[] c = cell(s, 0);
+                click(s, c[0], c[1]);
+                release(s, c[0], c[1]);
+            }
+            case 129 -> {
+                log("esya sekmesi dunya disinda cokmez", s instanceof com.quietplease.gui.IconPickerScreen && hexBox(s) != null, "");
+                shot(mc, "custom-icon-items-note.png");
+            }
+            case 133 -> pressButton(s, Lang.tr("icon.tab.files").getString());
+            case 135 -> {
+                // Dosyalar alfabetik: qp-bad.png (okunamaz) once, qp-test.png sonra. Once bozuga tikla: secilmemeli.
+                int bad = -1;
+                int good = -1;
+                java.util.List<String> names = com.quietplease.gui.Icons.listFiles();
+                for (int i = 0; i < names.size(); i++) {
+                    if (names.get(i).equals("qp-bad.png")) bad = i;
+                    if (names.get(i).equals("qp-test.png")) good = i;
+                }
+                if (bad >= 0) {
+                    double[] c = cell(s, bad);
+                    click(s, c[0], c[1]);
+                    release(s, c[0], c[1]);
+                }
+                if (good >= 0) {
+                    double[] c = cell(s, good);
+                    click(s, c[0], c[1]);
+                    release(s, c[0], c[1]);
+                }
+            }
+            case 137 -> shot(mc, "custom-icon-files.png");
+            case 138 -> pressButton(s, net.minecraft.network.chat.CommonComponents.GUI_DONE.getString());
+            case 139 -> {
+                String spec = track == null ? null : com.quietplease.music.TrackIcons.get(track.id());
+                boolean file = track != null && com.quietplease.gui.Icons.of(track) instanceof com.quietplease.gui.Icons.FileIcon;
+                log("kendi resmi secilir", "file:qp-test.png".equals(spec) && file, String.valueOf(spec));
+                // Config'e yazilip geri okunmali
                 com.quietplease.music.MusicSettings.save();
+                com.quietplease.music.MusicSettings.load();
+                log("gorsel configten geri okunur", track != null && "file:qp-test.png".equals(com.quietplease.music.TrackIcons.get(track.id())), "");
+                ModOptions.popupIconSingle = true;
+                ModOptions.popupIcon = "item:minecraft:nether_star";
+                var popupIcon = track == null ? null : com.quietplease.gui.Icons.forPopup(track);
+                log("bildirimde tek gorsel", popupIcon instanceof com.quietplease.gui.Icons.ItemIcon, String.valueOf(popupIcon));
+                ModOptions.popupIconSingle = false;
+                log("bildirimde sarkinin kendi gorseli", track != null && com.quietplease.gui.Icons.forPopup(track) instanceof com.quietplease.gui.Icons.FileIcon, "");
+                ModOptions.popupIconSingle = false;
+                mc.gui.setScreen(new com.quietplease.gui.QuietPleaseScreen(null));
+            }
+            case 145 -> shot(mc, "custom-icon-panel.png");
+            case 147 -> {
+                if (track != null) com.quietplease.music.TrackIcons.set(track.id(), null);
+                mc.gui.setScreen(null);
+                finish();
                 QuietPlease.LOGGER.info("CUSTOMTEST bitti");
             }
-            case 130 -> mc.stop();
+            case 155 -> mc.stop();
             default -> {}
         }
     }
 
     private static float brightness(int rgb) {
         return Math.max(rgb >> 16 & 0xFF, Math.max(rgb >> 8 & 0xFF, rgb & 0xFF));
+    }
+
+    private static com.quietplease.music.MusicTrack worldTrack;
+
+    /** GUI testinin dunya bolumunden cagrilir: secicide esya aranip secilir, panelde gorunur, sonra geri alinir. */
+    static void inWorldIconStep(Minecraft mc, int step) {
+        Screen s = mc.gui.screen();
+        switch (step) {
+            case 0 -> {
+                worldTrack = com.quietplease.music.MusicLibrary.scan().values().stream().flatMap(java.util.List::stream)
+                        .filter(t -> t.kind() == com.quietplease.music.MusicTrack.Kind.MUSIC && t.namespace().equals("minecraft"))
+                        .min(java.util.Comparator.comparing(com.quietplease.music.MusicTrack::title)).orElse(null);
+                if (worldTrack != null) mc.gui.setScreen(new com.quietplease.gui.IconPickerScreen(null, worldTrack));
+            }
+            case 3 -> {
+                EditBox box = hexBox(s);
+                if (box != null) box.setValue("diamond");
+                double[] c = cell(s, 0);
+                click(s, c[0], c[1]);
+                release(s, c[0], c[1]);
+            }
+            case 5 -> shot(mc, "quietplease-icon-items.png");
+            case 6 -> pressButton(s, net.minecraft.network.chat.CommonComponents.GUI_DONE.getString());
+            case 7 -> {
+                String spec = worldTrack == null ? null : com.quietplease.music.TrackIcons.get(worldTrack.id());
+                QuietPlease.LOGGER.info("GUITEST gorsel seciciden esya: {} ({})",
+                        spec != null && spec.startsWith("item:") && spec.contains("diamond") ? "BASARILI" : "HATA", spec);
+                mc.gui.setScreen(new com.quietplease.gui.QuietPleaseScreen(null));
+            }
+            case 14 -> shot(mc, "quietplease-icon-panel.png");
+            case 16 -> {
+                if (worldTrack != null) com.quietplease.music.TrackIcons.set(worldTrack.id(), null);
+                mc.gui.setScreen(null);
+            }
+            default -> {}
+        }
+    }
+
+    /** Gorsel secicideki i. hucrenin ortasi (IconPickerScreen ile ayni yerlesim). */
+    private static double[] cell(Screen s, int i) {
+        int w = Math.min(s.width - 40, 360);
+        w -= w % 20;
+        int cols = Math.max(1, w / 20);
+        int left = (s.width - w) / 2;
+        return new double[] {left + (i % cols) * 20 + 10, 78 + (i / cols) * 20 + 10};
+    }
+
+    private static void pressButton(Screen s, String text) {
+        var b = buttonWithText(s, text);
+        if (b == null) {
+            QuietPlease.LOGGER.warn("CUSTOMTEST dugme bulunamadi: {}", text);
+            return;
+        }
+        click(s, b.getX() + 3, b.getY() + 3);
+        release(s, b.getX() + 3, b.getY() + 3);
+    }
+
+    /** config/quietplease/icons altina 80x40 iki renkli bir PNG ve PNG olmayan bir "qp-bad.png" yazar. */
+    private static void writeTestPictures() {
+        try {
+            java.nio.file.Path dir = com.quietplease.gui.Icons.folder();
+            java.nio.file.Files.createDirectories(dir);
+            try (com.mojang.blaze3d.platform.NativeImage img = new com.mojang.blaze3d.platform.NativeImage(80, 40, false)) {
+                for (int y = 0; y < 40; y++) {
+                    for (int x = 0; x < 80; x++) img.setPixel(x, y, x < 40 ? 0xFFFF4060 : 0xFF40A0FF);
+                }
+                img.writeToFile(dir.resolve("qp-test.png"));
+            }
+            java.nio.file.Files.writeString(dir.resolve("qp-bad.png"), "bu bir resim degil");
+            com.quietplease.gui.Icons.reload();
+        } catch (java.io.IOException e) {
+            QuietPlease.LOGGER.error("CUSTOMTEST deneme resimleri yazilamadi", e);
+        }
     }
 
     private static net.minecraft.client.gui.components.Button menuButton(Screen s) {

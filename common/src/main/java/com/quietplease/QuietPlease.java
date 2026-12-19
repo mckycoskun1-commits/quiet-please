@@ -404,15 +404,17 @@ public class QuietPlease {
                     if (mc.gui.screen() != null) mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_TAB, 0, 0, false));
                 } else if (t == 266) {
                     shot(mc, "quietplease-chat-suggest.png");
-                } else if (t == 268) {
-                    mc.gui.setScreen(null);
-                } else if (t == 270) {
+                } else if (t >= 268 && t < 290) {
+                    // Dunyada gorsel secici: esya aranip secilir, panelde gorunur (2.3.1)
+                    DevCustomizeTest.inWorldIconStep(mc, t - 268);
+                } else if (t == 290) {
                     // Ornek calma listesini geri al
                     if (playlistBackup != null) com.quietplease.music.Playlist.restore(playlistBackup);
                     com.quietplease.music.ModOptions.playlistMode = playlistModeBackup;
                     com.quietplease.music.ModOptions.normalize = normalizeBackup;
                     MusicSettings.save();
                     LOGGER.info("GUITEST bitti");
+                    if ("1".equals(System.getenv("QUIETPLEASE_AUTOSTOP"))) mc.stop(); // tools\customize-test.ps1 -Mode gui
                     guiTestTicks = -1;
                 }
             }

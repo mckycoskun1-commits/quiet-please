@@ -203,6 +203,7 @@ public final class MusicSettings {
     /** Dosyanin tamamini okur. Eksik bolumler varsayilan olur; boylece eski dosyalar da aynen yuklenir. */
     static void readRoot(JsonObject root) {
         SETTINGS.clear();
+        TrackIcons.clear();
         try {
             JsonObject tracks = root != null && root.has("tracks") ? root.getAsJsonObject("tracks") : new JsonObject();
             for (String key : tracks.keySet()) {
@@ -212,6 +213,7 @@ public final class MusicSettings {
                 int volume = o.has("volume") ? o.get("volume").getAsInt() : DEFAULT_VOLUME;
                 boolean enabled = !o.has("enabled") || o.get("enabled").getAsBoolean();
                 put(id, new TrackSetting(Math.max(0, Math.min(100, volume)), enabled));
+                if (o.has("icon") && TrackIcons.isValidSpec(o.get("icon").getAsString())) TrackIcons.set(id, o.get("icon").getAsString());
             }
         } catch (Exception e) {
             QuietPlease.LOGGER.error("Parca ayarlari okunamadi", e);
@@ -257,6 +259,12 @@ public final class MusicSettings {
             JsonObject o = new JsonObject();
             o.addProperty("volume", s.volume());
             o.addProperty("enabled", s.enabled());
+            tracks.add(id.toString(), o);
+        });
+        // Ozel gorseller: ses ayari varsayilan olan sarkinin kaydi sadece gorsel icin yazilir
+        new TreeMap<>(TrackIcons.all()).forEach((id, spec) -> {
+            JsonObject o = tracks.has(id.toString()) ? tracks.getAsJsonObject(id.toString()) : new JsonObject();
+            o.addProperty("icon", spec);
             tracks.add(id.toString(), o);
         });
         JsonObject root = new JsonObject();

@@ -1,6 +1,7 @@
 package com.quietplease.gui;
 
 import com.quietplease.Lang;
+import com.quietplease.music.TrackIcons;
 import com.quietplease.mixin.MusicManagerAccessor;
 import com.quietplease.music.ModOptions;
 import com.quietplease.music.MusicControl;
@@ -602,7 +603,13 @@ public class QuietPleaseScreen extends Screen {
 
         private final MusicTrack track;
         private boolean alternate;
-        private final ItemStack icon;
+        @Nullable
+        private Icons.Icon icon;
+        @Nullable
+        private String iconSpec;
+        private boolean customIcon;
+        private int iconLeft;
+        private int iconTop;
         private final Button star;
         private final Button playNow;
         private final Button queue;
@@ -614,7 +621,7 @@ public class QuietPleaseScreen extends Screen {
 
         TrackEntry(MusicTrack track) {
             this.track = track;
-            this.icon = iconFor(track);
+            refreshIcon();
             this.playNow = Button.builder(Component.literal("▶"), b -> {
                 MusicPreview.stop();
                 MusicControl.playFromHistory(track.id(), false);
@@ -698,7 +705,12 @@ public class QuietPleaseScreen extends Screen {
             // ikon (kapaliysa karartilir)
             int iconX = left + 68;
             int iconY = top + (height - 16) / 2;
-            g.item(icon, iconX, iconY);
+            if (!java.util.Objects.equals(iconSpec, TrackIcons.get(track.id()))) refreshIcon();
+            iconLeft = iconX;
+            iconTop = iconY;
+            icon.draw(g, iconX, iconY);
+            boolean overIcon = overIcon(mouseX, mouseY);
+            if (overIcon) g.outline(iconX - 1, iconY - 1, 18, 18, 0xFFFFFFFF);
             if (!enabled) {
                 g.pose().pushMatrix();
                 g.pose().translate(0, 0);
@@ -725,6 +737,9 @@ public class QuietPleaseScreen extends Screen {
             } else if (inGame) {
                 drawEqualizer(g, afterName, top + height - 5, PLAYING);
                 g.text(font, playingTag, afterName + 12, textY, PLAYING);
+            } else if (customIcon) {
+                Component tag = Lang.tr("screen.icon.custom_tag");
+                if (afterName - 1 + font.width(tag) <= slider.getX() - 8) g.text(font, tag, afterName - 1, textY, MUTED);
             }
 
             star.extractRenderState(g);
@@ -733,17 +748,34 @@ public class QuietPleaseScreen extends Screen {
             slider.extractRenderState(g);
             toggle.extractRenderState(g);
 
-            // ad/ikon: tiklayinca onizleme; uzerine gelince ad ve ipucu
-            previewLeft = iconX - 2;
+            // ikon: tiklayinca gorsel secici; ad: tiklayinca onizleme; uzerine gelince ad ve ipucu
+            previewLeft = nameX - 2;
             previewRight = slider.getX() - 4;
-            if (hovering && mouseX >= previewLeft && mouseX < previewRight) {
+            if (hovering && overIcon) {
+                g.setTooltipForNextFrame(font, Lang.tr("screen.icon.tooltip"), mouseX, mouseY);
+            } else if (hovering && mouseX >= previewLeft && mouseX < previewRight) {
                 g.setTooltipForNextFrame(font, details(playing), mouseX, mouseY);
             }
+        }
+
+        private void refreshIcon() {
+            iconSpec = TrackIcons.get(track.id());
+            icon = Icons.of(track);
+            customIcon = Icons.isCustom(track);
+        }
+
+        private boolean overIcon(double mx, double my) {
+            return mx >= iconLeft - 1 && mx < iconLeft + 17 && my >= iconTop - 1 && my < iconTop + 17;
         }
 
         @Override
         public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
             if (super.mouseClicked(event, doubleClick)) return true;
+            if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && overIcon(event.x(), event.y())) {
+                MusicPreview.stop();
+                Minecraft.getInstance().gui.setScreen(new IconPickerScreen(QuietPleaseScreen.this, track));
+                return true;
+            }
             if (event.button() != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT
                     || event.x() < previewLeft || event.x() >= previewRight) {
                 return false;

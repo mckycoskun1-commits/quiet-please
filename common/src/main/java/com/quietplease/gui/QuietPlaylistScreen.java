@@ -807,13 +807,13 @@ public class QuietPlaylistScreen extends Screen {
     private class AddRow extends Row {
         private final MusicTrack track;
         private final boolean alternate;
-        private final ItemStack icon;
+        private final Icons.Icon icon;
         private final Button toggle;
 
         AddRow(MusicTrack track, boolean alternate) {
             this.track = track;
             this.alternate = alternate;
-            this.icon = QuietPleaseScreen.iconFor(track);
+            this.icon = Icons.of(track);
             this.toggle = Button.builder(Component.empty(), b -> toggleInView(track.id()))
                     .size(70, rowButton()).build();
         }
@@ -834,7 +834,7 @@ public class QuietPlaylistScreen extends Screen {
             } else if (alternate) {
                 g.fill(left - 3, top - 1, left + width + 3, top + height + 1, ROW_ALT);
             }
-            g.item(icon, left + 2, top + (height - 16) / 2);
+            icon.draw(g, left + 2, top + (height - 16) / 2);
             toggle.setPosition(left + width - toggle.getWidth(), top + (height - rowButton()) / 2);
             toggle.setMessage(in ? Lang.tr("playlist.added").withStyle(ChatFormatting.GREEN) : Lang.tr("playlist.add"));
             String tip = in ? "added.tooltip" : "add.tooltip";

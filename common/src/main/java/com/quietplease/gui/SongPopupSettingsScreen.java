@@ -102,6 +102,21 @@ public class SongPopupSettingsScreen extends Screen {
                 .bounds(right, y, BUTTON_W, 20)
                 .tooltip(Tooltip.create(Lang.tr("popup.replay.tooltip")))
                 .build());
+        y += row;
+
+        Button chooseIcon = Button.builder(Lang.tr("popup.icon_choose"), b -> minecraft.gui.setScreen(IconPickerScreen.forPopup(this)))
+                .bounds(right, y, BUTTON_W, 20)
+                .tooltip(Tooltip.create(Lang.tr("popup.icon_choose.tooltip")))
+                .build();
+        chooseIcon.active = ModOptions.popupIconSingle;
+        addRenderableWidget(CycleButton.<Boolean>builder(v -> Lang.tr(v ? "popup.icon_mode.single" : "popup.icon_mode.song"), ModOptions.popupIconSingle)
+                .withValues(false, true)
+                .withTooltip(v -> Tooltip.create(Lang.tr("popup.icon_mode.tooltip")))
+                .create(left, y, BUTTON_W, 20, Lang.tr("popup.icon_mode"), (b, v) -> {
+                    ModOptions.popupIconSingle = v;
+                    chooseIcon.active = v;
+                }));
+        addRenderableWidget(chooseIcon);
 
         addRenderableWidget(Button.builder(Lang.tr("popup.reset"), b -> {
                     ModOptions.resetPopup();

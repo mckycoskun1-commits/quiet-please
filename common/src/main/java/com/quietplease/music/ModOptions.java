@@ -77,6 +77,9 @@ public final class ModOptions {
     public static boolean popupShowIcon = true;
     public static boolean popupShowMod = true;
     public static boolean popupEqualizer = true;
+    /** Bildirimde butun sarkilar icin tek gorsel (popupIcon) mi, yoksa her sarkinin kendi gorseli mi. */
+    public static boolean popupIconSingle = false;
+    public static String popupIcon = "item:minecraft:jukebox";
 
     /** Panel gorunumu: renk temasi, arka plan koyulugu (%) ve kompakt satirlar. */
     public static com.quietplease.gui.PanelTheme panelTheme = com.quietplease.gui.PanelTheme.AMBER;
@@ -353,6 +356,8 @@ public final class ModOptions {
         popupShowIcon = true;
         popupShowMod = true;
         popupEqualizer = true;
+        popupIconSingle = false;
+        popupIcon = "item:minecraft:jukebox";
     }
 
     public static void resetPanel() {
@@ -401,6 +406,8 @@ public final class ModOptions {
         popupShowIcon = bool(o, "popupShowIcon", popupShowIcon);
         popupShowMod = bool(o, "popupShowMod", popupShowMod);
         popupEqualizer = bool(o, "popupEqualizer", popupEqualizer);
+        if (o.has("popupIconMode")) popupIconSingle = "single".equals(string(o, "popupIconMode"));
+        if (o.has("popupIcon") && TrackIcons.isValidSpec(string(o, "popupIcon"))) popupIcon = string(o, "popupIcon");
         if (o.has("panelTheme")) panelTheme = com.quietplease.gui.PanelTheme.byId(string(o, "panelTheme"));
         panelOpacity = integer(o, "panelOpacity", panelOpacity, PANEL_OPACITY_MIN, 100);
         panelCompact = bool(o, "panelCompact", panelCompact);
@@ -461,6 +468,8 @@ public final class ModOptions {
         o.addProperty("popupShowIcon", popupShowIcon);
         o.addProperty("popupShowMod", popupShowMod);
         o.addProperty("popupEqualizer", popupEqualizer);
+        o.addProperty("popupIconMode", popupIconSingle ? "single" : "song");
+        o.addProperty("popupIcon", popupIcon);
         o.addProperty("panelTheme", panelTheme.id);
         o.addProperty("panelOpacity", panelOpacity);
         o.addProperty("panelCompact", panelCompact);
