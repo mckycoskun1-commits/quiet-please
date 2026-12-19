@@ -1,11 +1,12 @@
 # Quiet Please 2.3.1 – özelleştirme güncellemesi (plan)
 
-Bu belge 2.3.1'in planıdır, henüz kod yazılmadı. Dört yeni özelleştirme alanı var:
+Bu belge 2.3.1'in planıdır, henüz kod yazılmadı. Beş yeni özelleştirme alanı var:
 
 1. Menü düğmesi ve altındaki "çalan şarkı" yazısı
 2. Panel görünümü (tema, saydamlık, satır boyu)
 3. Ses seçeneklerinin kaydırıcı olması
 4. Oyun ekranında sürekli duran şarkı göstergesi
+5. Şarkı bildiriminde hex renk kodu, kartın üstünde büyütme ve renk ayarlama
 
 Önce `mc/26.4` dalında yapılıp test edilir, sonra diğer 7 dala taşınır. Yükleme sadece CurseForge'a yapılır
 (22 dosya); Modrinth'teki proje hâlâ incelemede olduğu için oraya yüklenmez.
@@ -123,6 +124,36 @@ Yapılacaklar:
 - Ayarlar: "Görünüm" sekmesine "Şarkı göstergesi" aç/kapa ve "Gösterge ayarları..." düğmesi. Alt ekran
   `SongPopupSettingsScreen` gibi çalışır, açıkken gösterge canlı önizleme olarak ekranda görünür.
 - İsteğe bağlı: göstergeyi açıp kapatan yeni bir tuş (`key.quietplease.hud`, varsayılan atanmamış).
+
+## 5. Şarkı bildirimi: hex renk ve kart üzerinde düzenleme
+
+Bugün: şarkı adı ve mod adı rengi 12 hazır renkten biri (`PopupColor`). Kart ayar ekranında sürüklenebiliyor
+(`SongPopupSettingsScreen.mouseDragged` → `SongPopup.placeAt`), boyut ise sadece kaydırıcıyla değişiyor.
+
+Yeni hali:
+- Renkler hex koduyla da girilebilir (`#FFC966`). Config'de `popupTitleColor` / `popupModColor` artık
+  `"#RRGGBB"` olarak yazılır. Eski dosyadaki `"gold"` gibi adlar okunurken hazır rengin hex karşılığına çevrilir.
+  2.3.1'den eski sürüme dönen oyuncuda eski kod tanımadığı değeri varsayılana (altın / bej) çevirir, dosya bozulmaz.
+- Karta tıklayınca kart seçilir: beyaz çerçeve ve dört köşede tutamak çıkar.
+  - Kartın gövdesinden sürüklemek kartı taşır (bugünkü gibi).
+  - Köşe tutamağından sürüklemek kartı büyütür ya da küçültür (`popupScale`, 50–200, 5'er adım). Karşı köşe
+    sabit kalır; sürüklerken üstünde "150%" gibi bir etiket görünür.
+- Seçili kartın yanında küçük bir renk paneli açılır (kart sağdaysa solunda, soldaysa sağında):
+  - "Şarkı adı" / "Mod adı" seçimi. Kartta şarkı adına ya da mod adına tıklamak da doğrudan o yazıyı seçer.
+  - Renk kutusu ve hex alanı (`EditBox`, en fazla 7 karakter). Geçersiz kodda kırmızı uyarı çıkar, renk değişmez.
+  - 12 hazır renk ve son kullanılan 6 renk. Son kullanılanlar config'de `popupRecentColors` olarak saklanır.
+- Kartın dışına tıklamak seçimi kaldırır. Ekrandaki düğmeler (konum, süre, yazı stili ...) aynen kalır;
+  "Şarkı rengi" ve "Mod adı rengi" düğmeleri kaldırılır, ipucu yazısı "Kartı sürükle, köşeden büyüt, rengi
+  değiştirmek için yazıya tıkla" olur.
+
+Yapılacaklar:
+- `ModOptions`: `PopupColor` enum'u hazır renk listesi olarak kalır; `popupTitleColor` / `popupModColor`
+  `int` (RGB) olur. `drawBackground` içindeki çerçeve rengi de bu `int`'ten okunur.
+- `SongPopupSettingsScreen`: seçim durumu, köşe tutamakları için `mouseClicked` / `mouseDragged` dalları,
+  renk paneli (konum karta göre hesaplanır, ekran dışına taşmaz).
+- `SongPopup`: ölçeği köşeye göre değiştirip karşı köşeyi sabit tutan `resizeFrom(corner, mouseX, ...)`.
+- Aynı hex seçici menü yazısı rengi (1. bölüm) ve şarkı göstergesi rengi (4. bölüm) için de kullanılır; bu yüzden
+  ortak bir `gui/ColorPicker` bileşeni olarak yazılır.
 
 ---
 
