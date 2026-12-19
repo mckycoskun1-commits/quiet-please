@@ -66,6 +66,7 @@ public class ListenHistoryScreen extends Screen {
 
     @Override
     protected void init() {
+        PanelTheme.apply();
         if (tracksById == null) {
             tracksById = MusicLibrary.scan().values().stream().flatMap(List::stream)
                     .collect(Collectors.toMap(MusicTrack::id, t -> t, (a, b) -> a));
@@ -202,7 +203,7 @@ public class ListenHistoryScreen extends Screen {
         GuiGraphics g = new GuiGraphics(pose);
         renderBackground(pose);
         super.render(pose, mouseX, mouseY, partialTick);
-        g.drawCenteredString(font, title, width / 2, 14, 0xFFFFC966);
+        g.drawCenteredString(font, title, width / 2, 14, QuietPleaseScreen.GOLD);
         if (rows.isEmpty()) {
             g.drawCenteredString(font, Lang.tr(tab == Tab.NEVER ? "history.never.empty" : "history.empty"),
                     width / 2, LIST_TOP + 20, 0xFFA0A0A0);
@@ -216,7 +217,7 @@ public class ListenHistoryScreen extends Screen {
             Row row = rows.get(offset + i);
             int y = LIST_TOP + i * ROW_H;
             if (i % 2 == 1) g.fill(left, y, left + rowW, y + ROW_H, 0x20FFFFFF);
-            if (row.track() != null) g.renderItem(QuietPleaseScreen.iconFor(row.track()), left + 2, y + 3);
+            if (row.track() != null) Icons.of(row.track()).draw(g, left + 2, y + 3);
             String name = com.quietplease.music.MusicTrack.title(row.id());
             boolean now = playing.contains(row.id());
             boolean off = MusicSettings.isDisabled(row.id());
@@ -227,7 +228,7 @@ public class ListenHistoryScreen extends Screen {
             String shown = font.plainSubstrByWidth((now ? "♪ " : "") + name, textRight - textX - infoW);
             g.drawString(font, shown, textX, y + 2, nameColor, false);
             String mod = font.plainSubstrByWidth(MusicLibrary.modName(row.id().getNamespace()), textRight - textX - infoW);
-            g.drawString(font, mod, textX, y + 12, 0xFF9A8C78, false);
+            g.drawString(font, mod, textX, y + 12, QuietPleaseScreen.MUTED, false);
             if (!infoText.isEmpty()) g.drawString(font, infoText, textRight - font.width(infoText), y + 7, 0xFFC0C0C0, false);
         }
         if (rows.size() > visibleRows) {
