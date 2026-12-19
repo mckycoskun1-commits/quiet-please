@@ -6,7 +6,7 @@ Bu belge 2.3.1'in planıdır, henüz kod yazılmadı. Beş yeni özelleştirme a
 2. Panel görünümü (tema, saydamlık, satır boyu)
 3. Ses seçeneklerinin kaydırıcı olması
 4. Oyun ekranında sürekli duran şarkı göstergesi
-5. Şarkı bildiriminde hex renk kodu, kartın üstünde büyütme ve renk ayarlama
+5. Şarkı bildiriminde renk çarkı ve hex kod, kartın sol üstünden büyütme, sağ üstünden renk paneli
 
 Önce `mc/26.4` dalında yapılıp test edilir, sonra diğer 7 dala taşınır. Yükleme sadece CurseForge'a yapılır
 (22 dosya); Modrinth'teki proje hâlâ incelemede olduğu için oraya yüklenmez.
@@ -134,25 +134,33 @@ Yeni hali:
 - Renkler hex koduyla da girilebilir (`#FFC966`). Config'de `popupTitleColor` / `popupModColor` artık
   `"#RRGGBB"` olarak yazılır. Eski dosyadaki `"gold"` gibi adlar okunurken hazır rengin hex karşılığına çevrilir.
   2.3.1'den eski sürüme dönen oyuncuda eski kod tanımadığı değeri varsayılana (altın / bej) çevirir, dosya bozulmaz.
-- Karta tıklayınca kart seçilir: beyaz çerçeve ve dört köşede tutamak çıkar.
+- Karta tıklayınca kart seçilir: beyaz çerçeve çıkar. Renk paneli bu tıklamayla açılmaz.
   - Kartın gövdesinden sürüklemek kartı taşır (bugünkü gibi).
-  - Köşe tutamağından sürüklemek kartı büyütür ya da küçültür (`popupScale`, 50–200, 5'er adım). Karşı köşe
-    sabit kalır; sürüklerken üstünde "150%" gibi bir etiket görünür.
-- Seçili kartın yanında küçük bir renk paneli açılır (kart sağdaysa solunda, soldaysa sağında):
-  - "Şarkı adı" / "Mod adı" seçimi. Kartta şarkı adına ya da mod adına tıklamak da doğrudan o yazıyı seçer.
-  - Renk kutusu ve hex alanı (`EditBox`, en fazla 7 karakter). Geçersiz kodda kırmızı uyarı çıkar, renk değişmez.
+  - Sol üst köşede tek bir büyütme tutamağı vardır. Oradan sürüklemek kartı büyütür ya da küçültür
+    (`popupScale`, 50–200, 5'er adım). Sağ alt köşe sabit kalır; sürüklerken üstünde "150%" gibi bir etiket görünür.
+  - Sağ üst köşede küçük bir renk düğmesi vardır (dört renkli kare). Renk paneli sadece bu düğmeyle açılıp kapanır.
+- Renk paneli kartın üstünde açılır, yer yoksa altında; ekran dışına taşmaz:
+  - "Şarkı adı" / "Mod adı" seçimi.
+  - Renk çarkı: açı ton (hue), merkeze uzaklık doygunluk. Yanında dikey parlaklık çubuğu.
+  - Renk kutusu ve hex alanı (`EditBox`, en fazla 7 karakter). Çark ile hex iki yönlü bağlı: çarkta seçilen renk
+    koda, yazılan kod çarka anında yansır. Geçersiz kodda kırmızı uyarı çıkar, renk değişmez.
   - 12 hazır renk ve son kullanılan 6 renk. Son kullanılanlar config'de `popupRecentColors` olarak saklanır.
-- Kartın dışına tıklamak seçimi kaldırır. Ekrandaki düğmeler (konum, süre, yazı stili ...) aynen kalır;
-  "Şarkı rengi" ve "Mod adı rengi" düğmeleri kaldırılır, ipucu yazısı "Kartı sürükle, köşeden büyüt, rengi
-  değiştirmek için yazıya tıkla" olur.
+- Kartın dışına tıklamak seçimi ve renk panelini kapatır. Ekrandaki düğmeler (konum, süre, yazı stili ...) aynen
+  kalır; "Şarkı rengi" ve "Mod adı rengi" düğmeleri kaldırılır. İpucu yazısı "Kartı sürükle, sol üst köşeden
+  büyüt, sağ üstteki düğmeyle rengini değiştir" olur.
 
 Yapılacaklar:
 - `ModOptions`: `PopupColor` enum'u hazır renk listesi olarak kalır; `popupTitleColor` / `popupModColor`
   `int` (RGB) olur. `drawBackground` içindeki çerçeve rengi de bu `int`'ten okunur.
-- `SongPopupSettingsScreen`: seçim durumu, köşe tutamakları için `mouseClicked` / `mouseDragged` dalları,
-  renk paneli (konum karta göre hesaplanır, ekran dışına taşmaz).
-- `SongPopup`: ölçeği köşeye göre değiştirip karşı köşeyi sabit tutan `resizeFrom(corner, mouseX, ...)`.
-- Aynı hex seçici menü yazısı rengi (1. bölüm) ve şarkı göstergesi rengi (4. bölüm) için de kullanılır; bu yüzden
+- `SongPopupSettingsScreen`: seçim durumu, sol üst tutamak ve sağ üst renk düğmesi için `mouseClicked` /
+  `mouseDragged` dalları, renk paneli (konum karta göre hesaplanır, ekran dışına taşmaz).
+- `SongPopup`: ölçeği sol üstten değiştirip sağ alt köşeyi sabit tutan `resizeFromTopLeft(mouseX, ...)`.
+- Renk çarkı dokusu: çark bir kez `NativeImage` üzerine piksel piksel çizilip `DynamicTexture` olarak kaydedilir,
+  her karede yeniden hesaplanmaz. Parlaklık değişince doku yeniden üretilir (104×104, ucuz). Parlaklık çubuğu
+  `fillGradient` ile çizilir. `NativeImage` / `DynamicTexture` 1.18.2'den 26.4'e kadar her dalda var, ancak
+  kayıt ve çizim çağrıları sürüme göre farklı.
+- HSV ↔ RGB dönüşümü küçük bir yardımcı sınıfta (`gui/ColorMath`).
+- Aynı renk seçici (çark + hex) menü yazısı rengi (1. bölüm) ve şarkı göstergesi rengi (4. bölüm) için de kullanılır; bu yüzden
   ortak bir `gui/ColorPicker` bileşeni olarak yazılır.
 
 ---
