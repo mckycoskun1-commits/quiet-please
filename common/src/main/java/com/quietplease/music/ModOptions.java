@@ -48,6 +48,11 @@ public final class ModOptions {
     public static final int GAP_SLIDER_MAX_SECONDS = 1200;
 
     public static boolean nowPlayingText = true;
+    /** Menu dugmesinin altindaki "calan sarki" yazisinin rengi (0xRRGGBB) ve yazida mod adi. */
+    public static int nowPlayingColor = 0x7EE08A;
+    public static boolean nowPlayingShowMod = true;
+    /** ESC menusu ve Ayarlar ekranlarindaki Quiet Please dugmesinin kosesi. */
+    public static MenuCorner menuCorner = MenuCorner.RIGHT_TOP;
     public static boolean pauseMenuButton = true;
     public static boolean optionsButton = true;
     public static boolean showAmbient = false;
@@ -99,6 +104,32 @@ public final class ModOptions {
     public static boolean customInBackground = true;
     /** Alt+Tab ile oyundan cikinca butun oyun sesleri (muzik, efektler, ortam) duyulmayacak kadar kisilir. */
     public static boolean muteAllUnfocused = false;
+
+    public enum MenuCorner {
+        RIGHT_TOP("right_top", true, true),
+        LEFT_TOP("left_top", false, true),
+        RIGHT_BOTTOM("right_bottom", true, false),
+        LEFT_BOTTOM("left_bottom", false, false);
+
+        public final String id;
+        public final boolean right;
+        public final boolean top;
+
+        MenuCorner(String id, boolean right, boolean top) {
+            this.id = id;
+            this.right = right;
+            this.top = top;
+        }
+
+        public Component displayName() {
+            return Lang.tr("settings.popup_position." + id);
+        }
+
+        static MenuCorner byId(String id) {
+            for (MenuCorner c : values()) if (c.id.equals(id)) return c;
+            return RIGHT_TOP;
+        }
+    }
 
     public enum PopupPosition {
         RIGHT_MIDDLE("right_middle", true, 1),
@@ -264,6 +295,9 @@ public final class ModOptions {
 
     static void reset() {
         nowPlayingText = true;
+        nowPlayingColor = 0x7EE08A;
+        nowPlayingShowMod = true;
+        menuCorner = MenuCorner.RIGHT_TOP;
         pauseMenuButton = true;
         optionsButton = true;
         showAmbient = false;
@@ -305,6 +339,9 @@ public final class ModOptions {
         reset();
         if (o == null) return;
         nowPlayingText = bool(o, "nowPlayingText", nowPlayingText);
+        nowPlayingColor = color(o, "nowPlayingColor", nowPlayingColor);
+        nowPlayingShowMod = bool(o, "nowPlayingShowMod", nowPlayingShowMod);
+        if (o.has("menuCorner")) menuCorner = MenuCorner.byId(string(o, "menuCorner"));
         pauseMenuButton = bool(o, "pauseMenuButton", pauseMenuButton);
         optionsButton = bool(o, "optionsButton", optionsButton);
         showAmbient = bool(o, "showAmbient", showAmbient);
@@ -350,6 +387,9 @@ public final class ModOptions {
     static JsonObject write() {
         JsonObject o = new JsonObject();
         o.addProperty("nowPlayingText", nowPlayingText);
+        o.addProperty("nowPlayingColor", hex(nowPlayingColor));
+        o.addProperty("nowPlayingShowMod", nowPlayingShowMod);
+        o.addProperty("menuCorner", menuCorner.id);
         o.addProperty("pauseMenuButton", pauseMenuButton);
         o.addProperty("optionsButton", optionsButton);
         o.addProperty("showAmbient", showAmbient);

@@ -127,18 +127,65 @@ final class DevCustomizeTest {
                 log("bos yere tiklama paneli kapatir", !hexBox(s).isVisible(), "");
             }
             case 64 -> shot(mc, "custom-popup-done.png");
-            case 70 -> {
+            // ---- Menu dugmesi: kose, renk, mod adi
+            case 66 -> {
+                ModOptions.menuCorner = ModOptions.MenuCorner.LEFT_BOTTOM;
+                ModOptions.nowPlayingColor = 0xFF8FD0;
+                ModOptions.nowPlayingShowMod = false;
+                mc.gui.setScreen(new net.minecraft.client.gui.screens.options.OptionsScreen(new net.minecraft.client.gui.screens.TitleScreen(), mc.options));
+            }
+            case 68 -> {
+                var b = menuButton(s);
+                log("menu dugmesi sol altta", b != null && b.getX() == 6 && b.getY() + b.getHeight() == s.height - 6,
+                        b == null ? "dugme yok" : b.getX() + "," + b.getY());
+            }
+            case 72 -> shot(mc, "custom-menu-left-bottom.png");
+            case 74 -> {
+                ModOptions.menuCorner = ModOptions.MenuCorner.LEFT_TOP;
+                ModOptions.nowPlayingShowMod = true;
+                mc.gui.setScreen(new net.minecraft.client.gui.screens.options.OptionsScreen(new net.minecraft.client.gui.screens.TitleScreen(), mc.options));
+            }
+            case 76 -> {
+                var b = menuButton(s);
+                log("menu dugmesi sol ustte", b != null && b.getX() == 6 && b.getY() == 6, b == null ? "dugme yok" : b.getX() + "," + b.getY());
+            }
+            case 80 -> shot(mc, "custom-menu-left-top.png");
+            case 82 -> mc.gui.setScreen(new com.quietplease.gui.QuietPleaseSettingsScreen(null, com.quietplease.gui.QuietPleaseSettingsScreen.Tab.DISPLAY));
+            case 84 -> {
+                var b = buttonWithText(s, Lang.tr("settings.now_playing_color").getString());
+                if (b != null) {
+                    click(s, b.getX() + 5, b.getY() + 5);
+                    release(s, b.getX() + 5, b.getY() + 5);
+                }
+                EditBox hex = hexBox(s);
+                boolean open = hex != null && hex.isVisible();
+                if (open) hex.setValue("#FFA040");
+                log("yazi rengi carki", open && ModOptions.nowPlayingColor == 0xFFA040, String.format("#%06X", ModOptions.nowPlayingColor));
+            }
+            case 88 -> shot(mc, "custom-settings-display.png");
+            case 100 -> {
                 mc.gui.setScreen(null);
                 com.quietplease.music.MusicSettings.restoreOptions(backup);
                 QuietPlease.LOGGER.info("CUSTOMTEST bitti");
             }
-            case 80 -> mc.stop();
+            case 110 -> mc.stop();
             default -> {}
         }
     }
 
     private static float brightness(int rgb) {
         return Math.max(rgb >> 16 & 0xFF, Math.max(rgb >> 8 & 0xFF, rgb & 0xFF));
+    }
+
+    private static net.minecraft.client.gui.components.Button menuButton(Screen s) {
+        return buttonWithText(s, Lang.tr("options.button").getString());
+    }
+
+    private static net.minecraft.client.gui.components.Button buttonWithText(Screen s, String text) {
+        for (var child : s.children()) {
+            if (child instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().equals(text)) return b;
+        }
+        return null;
     }
 
     private static EditBox hexBox(Screen s) {

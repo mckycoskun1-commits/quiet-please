@@ -59,6 +59,10 @@ public class QuietPleaseSettingsScreen extends Screen {
     private int gapHeaderY = -1;
     private int hintY = -1;
     private int statusY = -1;
+    @Nullable
+    private ColorPicker picker;
+    @Nullable
+    private Button nowPlayingColorButton;
 
     public QuietPleaseSettingsScreen(@Nullable Screen parent) {
         this(parent, lastTab);
@@ -78,6 +82,8 @@ public class QuietPleaseSettingsScreen extends Screen {
         gapHeaderY = -1;
         hintY = -1;
         statusY = -1;
+        nowPlayingColorButton = null;
+        if (picker == null) picker = new ColorPicker(font);
         boolean compact = height < 270;
         row = compact ? 22 : 24;
 
@@ -106,6 +112,7 @@ public class QuietPleaseSettingsScreen extends Screen {
     }
 
     private void switchTo(Tab t) {
+        if (picker != null) picker.close();
         tab = t;
         rebuildWidgets();
     }
@@ -199,10 +206,19 @@ public class QuietPleaseSettingsScreen extends Screen {
         addRenderableWidget(toggle("settings.options_button", ModOptions.optionsButton)
                 .create(right, y, BUTTON_W, 20, Lang.tr("settings.options_button"), (b, v) -> ModOptions.optionsButton = v));
         y += row;
+        addRenderableWidget(CycleButton.<ModOptions.MenuCorner>builder(ModOptions.MenuCorner::displayName, ModOptions.menuCorner)
+                .withValues(ModOptions.MenuCorner.values())
+                .withTooltip(v -> Tooltip.create(Lang.tr("settings.menu_corner.tooltip")))
+                .create(left, y, BUTTON_W, 20, Lang.tr("settings.menu_corner"), (b, v) -> ModOptions.menuCorner = v));
+        nowPlayingColorButton = addRenderableWidget(Button.builder(Lang.tr("settings.now_playing_color"), b -> toggleColorPicker())
+                .bounds(right, y, BUTTON_W, 20)
+                .tooltip(Tooltip.create(Lang.tr("settings.now_playing_color.tooltip")))
+                .build());
+        y += row;
         addRenderableWidget(toggle("settings.now_playing_text", ModOptions.nowPlayingText)
                 .create(left, y, BUTTON_W, 20, Lang.tr("settings.now_playing_text"), (b, v) -> ModOptions.nowPlayingText = v));
-        addRenderableWidget(toggle("settings.show_ambient", ModOptions.showAmbient)
-                .create(right, y, BUTTON_W, 20, Lang.tr("settings.show_ambient"), (b, v) -> ModOptions.showAmbient = v));
+        addRenderableWidget(toggle("settings.now_playing_mod", ModOptions.nowPlayingShowMod)
+                .create(right, y, BUTTON_W, 20, Lang.tr("settings.now_playing_mod"), (b, v) -> ModOptions.nowPlayingShowMod = v));
         y += row;
         addRenderableWidget(toggle("settings.song_popup", ModOptions.songPopup)
                 .create(left, y, BUTTON_W, 20, Lang.tr("settings.song_popup"), (b, v) -> {
@@ -216,6 +232,66 @@ public class QuietPleaseSettingsScreen extends Screen {
                 .bounds(right, y, BUTTON_W, 20)
                 .tooltip(Tooltip.create(Lang.tr("settings.popup_settings.tooltip")))
                 .build());
+        y += row;
+        addRenderableWidget(toggle("settings.show_ambient", ModOptions.showAmbient)
+                .create(left, y, BUTTON_W, 20, Lang.tr("settings.show_ambient"), (b, v) -> ModOptions.showAmbient = v));
+
+        addWidget(picker.hexBox());
+        layoutPicker();
+    }
+
+    // ---------------------------------------------------------------- yazi rengi (renk carki)
+
+    private void toggleColorPicker() {
+        if (picker.isOpen()) {
+            picker.close();
+            return;
+        }
+        layoutPicker();
+        picker.open(ModOptions.nowPlayingColor, rgb -> ModOptions.nowPlayingColor = rgb);
+    }
+
+    /** Renk paneli "Yazi rengi" dugmesinin altinda; altta yer yoksa ustunde. */
+    private void layoutPicker() {
+        if (picker == null || nowPlayingColorButton == null) return;
+        Button b = nowPlayingColorButton;
+        int px = Math.clamp(b.getX() + b.getWidth() - ColorPicker.WIDTH, 2, Math.max(2, width - ColorPicker.WIDTH - 2));
+        int py = b.getY() + b.getHeight() + 2;
+        if (py + ColorPicker.HEIGHT > height - 2) py = b.getY() - ColorPicker.HEIGHT - 2;
+        picker.setPosition(px, Math.max(2, py));
+    }
+
+    @Override
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+        if (picker != null && picker.isOpen()) {
+            layoutPicker();
+            if (picker.mouseClicked(event.x(), event.y())) return true;
+            if (picker.contains(event.x(), event.y())) return super.mouseClicked(event, doubleClick); // hex alani
+            boolean onToggle = nowPlayingColorButton != null && nowPlayingColorButton.isMouseOver(event.x(), event.y());
+            if (!onToggle) picker.close();
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double dx, double dy) {
+        if (picker != null && picker.mouseDragged(event.x(), event.y())) return true;
+        return super.mouseDragged(event, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
+        if (picker != null && picker.mouseReleased()) return true;
+        return super.mouseReleased(event);
+    }
+
+    @Override
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+        if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE && picker != null && picker.isOpen()) {
+            picker.close();
+            return true;
+        }
+        return super.keyPressed(event);
     }
 
     /** Acik/Kapali dugmesi, ipucu metni ceviriden ("...tooltip"). */
@@ -291,7 +367,21 @@ public class QuietPleaseSettingsScreen extends Screen {
         if (statusY >= 0 && ModOptions.normalize && Loudness.pending() > 0 && statusY + font.lineHeight <= height - 30) {
             g.centeredText(font, Lang.tr("behavior.normalize.measuring", Loudness.pending()), width / 2, statusY, 0xFFA0A0A0);
         }
+        if (nowPlayingColorButton != null) swatch(g, nowPlayingColorButton, ModOptions.nowPlayingColor);
         SongPopup.render(g);
+        if (picker != null && picker.isOpen()) {
+            layoutPicker();
+            picker.render(g);
+        }
+    }
+
+    /** Renk dugmesinin sag ucunda secili rengi gosteren kucuk kare. */
+    static void swatch(GuiGraphicsExtractor g, Button b, int rgb) {
+        int s = b.getHeight() - 8;
+        int x = b.getX() + b.getWidth() - s - 4;
+        int y = b.getY() + 4;
+        g.fill(x - 1, y - 1, x + s + 1, y + s + 1, 0xFF000000);
+        g.fill(x, y, x + s, y + s, 0xFF000000 | rgb);
     }
 
     @Override
@@ -301,6 +391,7 @@ public class QuietPleaseSettingsScreen extends Screen {
 
     @Override
     public void removed() {
+        if (picker != null) picker.dispose();
         MusicSettings.save();
     }
 
