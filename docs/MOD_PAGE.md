@@ -8,7 +8,7 @@
 |---|---|
 | Proje türü | Mod |
 | Yükleyici | Fabric, Forge, NeoForge |
-| Minecraft sürümü | 1.18.2, 1.19.2, 1.20.1 (Fabric, Forge); 1.21.1, 26.1.2, 26.2 ve 26.3 (Fabric, Forge, NeoForge); Fabric sürümleri Quilt ile de çalışır |
+| Minecraft sürümü | 1.18.2, 1.19.2, 1.20.1 (Fabric, Forge); 1.21.1, 26.1.2, 26.2, 26.3, 26.4 ve 26.4.1 (Fabric, Forge, NeoForge); 26.3 ve önceki Fabric sürümleri Quilt ile de çalışır |
 | Ortam (environment) | Client: **required** · Server: **unsupported** (sadece istemci) |
 | Kategoriler | **Utility**, **Management** |
 | Etiket önerileri | music, sound, volume, audio, modpack, client-side |
@@ -135,7 +135,8 @@ When a new song starts, a small card slides in with the song name and the mod it
 - **Minecraft 26.1.2** – Fabric, Forge, NeoForge
 - **Minecraft 26.2** – Fabric, Forge, NeoForge
 - **Minecraft 26.3** – Fabric, Forge, NeoForge
-- The Fabric versions need **Fabric API** and also run on **Quilt** (with Fabric API)
+- **Minecraft 26.4 and 26.4.1** – Fabric, Forge, NeoForge (Forge has one file for each, NeoForge is built on the 26.4 beta)
+- The Fabric versions need **Fabric API**. Up to Minecraft 26.3 they also run on **Quilt** (with Fabric API); from 26.4 on, Quilt is no longer supported
 
 ## Good to know
 - **Client-side only.** Install it on your own game; servers don't need it, and you can join any server.
@@ -184,7 +185,8 @@ Büyük mod paketleri bir sürü müzik getirir ve hepsi birbirine uymaz.
 - **Minecraft 26.1.2** – Fabric, Forge, NeoForge
 - **Minecraft 26.2** – Fabric, Forge, NeoForge
 - **Minecraft 26.3** – Fabric, Forge, NeoForge
-- Fabric sürümleri **Fabric API** ister ve **Quilt** üzerinde de çalışır (Fabric API ile)
+- **Minecraft 26.4 ve 26.4.1** – Fabric, Forge, NeoForge (Forge için her birine ayrı dosya, NeoForge 26.4 betası üzerinde)
+- Fabric sürümleri **Fabric API** ister. Minecraft 26.3 ve öncesinde **Quilt** üzerinde de çalışır (Fabric API ile); 26.4 ile birlikte Quilt desteği bitti
 
 ## Nasıl açılır
 **Ayarlar → ♪ Quiet Please** (sağ üst köşe), **Ayarlar → Müzik ve Sesler → ♪ Quiet Please**
@@ -194,6 +196,10 @@ ya da **Modlar → Quiet Please → Yapılandırma**. Sohbette `/quietplease` ko
 - **Sadece istemci tarafı.** Sunucuya kurulması gerekmez, her sunucuya girebilirsin.
 - Ayarlar `config/quietplease.json` dosyasında. Mod paketi yapanlar `config/quietplease-presets/default.json` ekleyebilir: yeni oyuncu bu ayarla başlar, paket güncellenince oyuncunun değişiklikleri korunur.
 ```
+
+## 2.3.0 sürüm notu (19.12.2026, Release)
+
+Metni ana klasördeki `dist/changelog-2.3.0.md` dosyasındadır: Minecraft 26.4 ve 26.4.1 desteği (Fabric ve NeoForge tek dosya, Forge 67 ve 68 için iki dosya, NeoForge betası), 26.4 ile Quilt desteğinin bitişi.
 
 ## 2.2.0 sürüm notu (20.11.2026, Release)
 
