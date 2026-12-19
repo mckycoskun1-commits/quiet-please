@@ -1,6 +1,7 @@
 package com.quietplease.gui;
 
 import com.quietplease.Lang;
+import com.quietplease.music.TrackIcons;
 import com.quietplease.mixin.MusicManagerAccessor;
 import com.quietplease.music.ModOptions;
 import com.quietplease.music.MusicControl;
@@ -46,21 +47,33 @@ public class QuietPleaseScreen extends Screen {
 
     // ------------------------------------------------------------------ gorunum ayarlari
 
-    /** Ikondaki sicak turuncu isiltiyla uyumlu vurgu rengi. */
-    static final int ACCENT = 0xFFE89A3C;
-    static final int ACCENT_SOFT = 0x80E89A3C;
-    static final int PANEL_BG = 0xB0100C08;
-    static final int HEADER_BG = 0x803A2210;
+    /** Tema renkleri: PanelTheme.apply() ekran acilirken secili temadan doldurur (varsayilan amber). */
+    static int ACCENT = 0xFFE89A3C;
+    static int ACCENT_SOFT = 0x80E89A3C;
+    static int ACCENT_GLOW = 0x30E89A3C;
+    static int ACCENT_CLEAR = 0x00E89A3C;
+    static int PANEL_BG = 0xB0100C08;
+    static int HEADER_BG = 0x803A2210;
     static final int ROW_ALT = 0x10FFFFFF;
-    static final int ROW_HOVER = 0x24FFD9A0;
-    static final int GOLD = 0xFFFFC966;
-    static final int TEXT = 0xFFF2E6C9;
-    static final int MUTED = 0xFF9A8C78;
+    static int ROW_HOVER = 0x24FFD9A0;
+    static int GOLD = 0xFFFFC966;
+    static int TEXT = 0xFFF2E6C9;
+    static int MUTED = 0xFF9A8C78;
+    static int DISABLED = 0xFF6A6058;
+    static int ICON_DIM = 0xA0100C08;
 
     static final int PLAYING = 0xFF7EE08A;      // oyunda su an calan parca (yesil)
     static final int PLAYING_BG = 0x2470D080;
 
-    private static final int ROW_HEIGHT = 24;
+    /** Satir yuksekligi ve satirdaki dugmelerin yuksekligi; kompakt satirda 20 / 16. */
+    static int rowHeight() {
+        return PanelTheme.compact() ? 20 : 24;
+    }
+
+    static int rowButton() {
+        return PanelTheme.compact() ? 16 : 20;
+    }
+
     private static final int NOW_PLAYING_Y = 56;
     private static final int NOW_PLAYING_H = 16;
     private static final int TOP = 78;
@@ -117,6 +130,7 @@ public class QuietPleaseScreen extends Screen {
 
     @Override
     protected void init() {
+        PanelTheme.apply();
         library = MusicLibrary.scan();
         allTracks = library.values().stream().flatMap(List::stream).toList();
         tracksById = allTracks.stream().collect(Collectors.toMap(MusicTrack::id, t -> t, (a, b) -> a));
@@ -418,7 +432,7 @@ public class QuietPleaseScreen extends Screen {
 
     private class TrackList extends ContainerObjectSelectionList<Row> {
         TrackList(Minecraft mc, int width, int height, int y) {
-            super(mc, width, height, y, ROW_HEIGHT);
+            super(mc, width, height, y, rowHeight());
         }
 
         void clear() {
@@ -449,7 +463,7 @@ public class QuietPleaseScreen extends Screen {
             g.fill(left, top, right, bottom, PANEL_BG);
             g.outline(left - 1, top - 1, right - left + 2, bottom - top + 2, ACCENT_SOFT);
             // ust kenarda hafif bir isilti
-            g.fillGradient(left, top, right, top + 6, 0x30E89A3C, 0x00E89A3C);
+            g.fillGradient(left, top, right, top + 6, ACCENT_GLOW, ACCENT_CLEAR);
         }
 
         @Override
@@ -488,7 +502,7 @@ public class QuietPleaseScreen extends Screen {
 
     /** Yazisi kadar genis, kucuk bir dugme (cevirilerde metin uzunlugu degisebilir). */
     private Button smallButton(Component message, Runnable action) {
-        return Button.builder(message, b -> action.run()).size(Math.max(60, font.width(message) + 12), 18).build();
+        return Button.builder(message, b -> action.run()).size(Math.max(60, font.width(message) + 12), rowButton() - 2).build();
     }
 
     private abstract static class Row extends ContainerObjectSelectionList.Entry<Row> {}
@@ -532,7 +546,7 @@ public class QuietPleaseScreen extends Screen {
             int midY = top + (height - 8) / 2;
             g.item(stack(favorites ? Items.NETHER_STAR : Items.JUKEBOX), left + 2, top + (height - 16) / 2);
 
-            allOff.setPosition(left + width - allOff.getWidth(), top + (height - 18) / 2);
+            allOff.setPosition(left + width - allOff.getWidth(), top + (height - allOff.getHeight()) / 2);
             allOn.setPosition(allOff.getX() - 4 - allOn.getWidth(), allOff.getY());
             int textEnd = allOn.getX() - 6;
             if (modVolume != null) {
@@ -583,7 +597,13 @@ public class QuietPleaseScreen extends Screen {
 
         private final MusicTrack track;
         private boolean alternate;
-        private final ItemStack icon;
+        @Nullable
+        private Icons.Icon icon;
+        @Nullable
+        private String iconSpec;
+        private boolean customIcon;
+        private int iconLeft;
+        private int iconTop;
         private final Button star;
         private final Button playNow;
         private final Button queue;
@@ -595,16 +615,16 @@ public class QuietPleaseScreen extends Screen {
 
         TrackEntry(MusicTrack track) {
             this.track = track;
-            this.icon = iconFor(track);
+            refreshIcon();
             this.playNow = Button.builder(Component.literal("▶"), b -> {
                 MusicPreview.stop();
                 MusicControl.playFromHistory(track.id(), false);
-            }).size(20, 20).tooltip(Tooltip.create(Lang.tr("screen.play_now.tooltip"))).build();
+            }).size(20, rowButton()).tooltip(Tooltip.create(Lang.tr("screen.play_now.tooltip"))).build();
             this.queue = Button.builder(Component.literal("+"), b -> {
                 if (Playlist.isActive() && Playlist.queuePosition(track.id()) > 0) Playlist.remove(track.id());
                 else Playlist.enqueue(track.id());
                 MusicSettings.save();
-            }).size(20, 20).build();
+            }).size(20, rowButton()).build();
             boolean song = track.kind() != MusicTrack.Kind.NOTE;
             this.playNow.active = song;
             this.queue.active = song;
@@ -615,12 +635,12 @@ public class QuietPleaseScreen extends Screen {
                 double scroll = QuietPleaseScreen.this.list.scrollAmount();
                 rebuildList();
                 QuietPleaseScreen.this.list.setScrollAmount(scroll);
-            }).size(20, 20).build();
+            }).size(20, rowButton()).build();
             this.slider = new VolumeSlider(track);
             this.toggle = Button.builder(Component.empty(), b -> {
                 MusicSettings.setEnabled(track.id(), MusicSettings.isDisabled(track.id()));
                 MusicSettings.applyToPlayingSounds();
-            }).size(TOGGLE_W, 20).build();
+            }).size(TOGGLE_W, rowButton()).build();
         }
 
         @Override
@@ -635,7 +655,7 @@ public class QuietPleaseScreen extends Screen {
 
             // satir zemini
             if (playing) {
-                g.fill(left - 3, top - 1, left + width + 3, top + height + 1, 0x30E89A3C);
+                g.fill(left - 3, top - 1, left + width + 3, top + height + 1, ACCENT_GLOW);
                 g.fill(left - 3, top - 1, left - 1, top + height + 1, ACCENT);
             } else if (inGame) {
                 g.fill(left - 3, top - 1, left + width + 3, top + height + 1, PLAYING_BG);
@@ -647,7 +667,7 @@ public class QuietPleaseScreen extends Screen {
             }
 
             // dugmeler
-            int by = top + (height - 20) / 2;
+            int by = top + (height - rowButton()) / 2;
             boolean starred = Playlist.isFavorite(track.id());
             star.setPosition(left, by);
             star.setMessage(starred
@@ -676,11 +696,16 @@ public class QuietPleaseScreen extends Screen {
             // ikon (kapaliysa karartilir)
             int iconX = left + 68;
             int iconY = top + (height - 16) / 2;
-            g.item(icon, iconX, iconY);
+            if (!java.util.Objects.equals(iconSpec, TrackIcons.get(track.id()))) refreshIcon();
+            iconLeft = iconX;
+            iconTop = iconY;
+            icon.draw(g, iconX, iconY);
+            boolean overIcon = overIcon(mouseX, mouseY);
+            if (overIcon) g.outline(iconX - 1, iconY - 1, 18, 18, 0xFFFFFFFF);
             if (!enabled) {
                 g.pose().pushMatrix();
                 g.pose().translate(0, 0);
-                g.fill(iconX, iconY, iconX + 16, iconY + 16, 0xA0100C08);
+                g.fill(iconX, iconY, iconX + 16, iconY + 16, ICON_DIM);
                 g.pose().popMatrix();
             }
 
@@ -695,7 +720,7 @@ public class QuietPleaseScreen extends Screen {
             if (enabled) {
                 g.text(font, name, nameX, textY, playing ? GOLD : inGame ? PLAYING : TEXT);
             } else {
-                g.text(font, Component.literal(name).withStyle(ChatFormatting.STRIKETHROUGH), nameX, textY, 0xFF6A6058);
+                g.text(font, Component.literal(name).withStyle(ChatFormatting.STRIKETHROUGH), nameX, textY, DISABLED);
             }
             int afterName = nameX + font.width(name) + 5;
             if (playing) {
@@ -703,6 +728,9 @@ public class QuietPleaseScreen extends Screen {
             } else if (inGame) {
                 drawEqualizer(g, afterName, top + height - 5, PLAYING);
                 g.text(font, playingTag, afterName + 12, textY, PLAYING);
+            } else if (customIcon) {
+                Component tag = Lang.tr("screen.icon.custom_tag");
+                if (afterName - 1 + font.width(tag) <= slider.getX() - 8) g.text(font, tag, afterName - 1, textY, MUTED);
             }
 
             star.extractRenderState(g, mouseX, mouseY, partialTick);
@@ -711,17 +739,34 @@ public class QuietPleaseScreen extends Screen {
             slider.extractRenderState(g, mouseX, mouseY, partialTick);
             toggle.extractRenderState(g, mouseX, mouseY, partialTick);
 
-            // ad/ikon: tiklayinca onizleme; uzerine gelince ad ve ipucu
-            previewLeft = iconX - 2;
+            // ikon: tiklayinca gorsel secici; ad: tiklayinca onizleme; uzerine gelince ad ve ipucu
+            previewLeft = nameX - 2;
             previewRight = slider.getX() - 4;
-            if (hovering && mouseX >= previewLeft && mouseX < previewRight) {
+            if (hovering && overIcon) {
+                g.setTooltipForNextFrame(font, Lang.tr("screen.icon.tooltip"), mouseX, mouseY);
+            } else if (hovering && mouseX >= previewLeft && mouseX < previewRight) {
                 g.setTooltipForNextFrame(font, details(playing), mouseX, mouseY);
             }
+        }
+
+        private void refreshIcon() {
+            iconSpec = TrackIcons.get(track.id());
+            icon = Icons.of(track);
+            customIcon = Icons.isCustom(track);
+        }
+
+        private boolean overIcon(double mx, double my) {
+            return mx >= iconLeft - 1 && mx < iconLeft + 17 && my >= iconTop - 1 && my < iconTop + 17;
         }
 
         @Override
         public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
             if (super.mouseClicked(event, doubleClick)) return true;
+            if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && overIcon(event.x(), event.y())) {
+                MusicPreview.stop();
+                Minecraft.getInstance().setScreen(new IconPickerScreen(QuietPleaseScreen.this, track));
+                return true;
+            }
             if (event.button() != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT
                     || event.x() < previewLeft || event.x() >= previewRight) {
                 return false;
@@ -787,7 +832,7 @@ public class QuietPleaseScreen extends Screen {
         private final String namespace;
 
         ModVolumeSlider(String namespace) {
-            super(0, 0, WIDTH, 18, Component.empty(), MusicSettings.modVolume(namespace) / 100.0);
+            super(0, 0, WIDTH, rowButton() - 2, Component.empty(), MusicSettings.modVolume(namespace) / 100.0);
             this.namespace = namespace;
             setTooltip(Tooltip.create(Lang.tr("screen.mod_volume.tooltip")));
             updateMessage();
@@ -815,7 +860,7 @@ public class QuietPleaseScreen extends Screen {
         private final MusicTrack track;
 
         VolumeSlider(MusicTrack track) {
-            super(0, 0, TrackEntry.SLIDER_W, 20, Component.empty(), MusicSettings.get(track.id()).volume() / 100.0);
+            super(0, 0, TrackEntry.SLIDER_W, rowButton(), Component.empty(), MusicSettings.get(track.id()).volume() / 100.0);
             this.track = track;
             updateMessage();
         }
