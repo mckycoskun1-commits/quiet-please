@@ -11,6 +11,9 @@ import static com.quietplease.gui.QuietPleaseScreen.PLAYING_BG;
 import static com.quietplease.gui.QuietPleaseScreen.ROW_ALT;
 import static com.quietplease.gui.QuietPleaseScreen.ROW_HOVER;
 import static com.quietplease.gui.QuietPleaseScreen.TEXT;
+import static com.quietplease.gui.QuietPleaseScreen.ACCENT_CLEAR;
+import static com.quietplease.gui.QuietPleaseScreen.ACCENT_GLOW;
+import static com.quietplease.gui.QuietPleaseScreen.DISABLED;
 
 import com.quietplease.Lang;
 import com.quietplease.music.ModOptions;
@@ -56,7 +59,14 @@ import net.minecraft.world.item.ItemStack;
  */
 public class QuietPlaylistScreen extends Screen {
 
-    private static final int ROW_HEIGHT = 22;
+    /** Satir yuksekligi ve satirdaki dugmeler; kompakt satirda 18 / 16. */
+    private static int rowHeight() {
+        return PanelTheme.compact() ? 18 : 22;
+    }
+
+    private static int rowButton() {
+        return PanelTheme.compact() ? 16 : 18;
+    }
     private static final int BAR_Y = 54;
     private static final int BAR_H = 20;
     private static final int TOP = 80;
@@ -196,6 +206,7 @@ public class QuietPlaylistScreen extends Screen {
 
     @Override
     protected void init() {
+        PanelTheme.apply();
         library = MusicLibrary.scan();
         tracksById = library.values().stream().flatMap(List::stream)
                 .collect(Collectors.toMap(MusicTrack::id, t -> t, (a, b) -> a));
@@ -434,7 +445,7 @@ public class QuietPlaylistScreen extends Screen {
         int bottom = list.getBottom() + 2;
         g.fill(left, top, right, bottom, PANEL_BG);
         g.outline(left - 1, top - 1, right - left + 2, bottom - top + 2, ACCENT_SOFT);
-        g.fillGradient(left, top, right, top + 6, 0x30E89A3C, 0x00E89A3C);
+        g.fillGradient(left, top, right, top + 6, ACCENT_GLOW, ACCENT_CLEAR);
         g.text(font, Lang.tr("playlist.suggest.title").withStyle(ChatFormatting.BOLD), sideX(), TOP + 2, GOLD);
         g.text(font, fit(Lang.tr("playlist.suggest.hint"), sideW()), sideX(), TOP + 12, MUTED);
         if (suggestionButtons.isEmpty()) g.text(font, fit(Lang.tr("playlist.suggest.empty"), sideW()), sideX(), TOP + 28, MUTED);
@@ -582,7 +593,7 @@ public class QuietPlaylistScreen extends Screen {
 
     private class RowList extends ContainerObjectSelectionList<Row> {
         RowList(Minecraft mc, int width, int height, int y) {
-            super(mc, width, height, y, ROW_HEIGHT);
+            super(mc, width, height, y, rowHeight());
         }
 
         void clear() {
@@ -611,7 +622,7 @@ public class QuietPlaylistScreen extends Screen {
             int bottom = getBottom() + 2;
             g.fill(left, top, right, bottom, PANEL_BG);
             g.outline(left - 1, top - 1, right - left + 2, bottom - top + 2, ACCENT_SOFT);
-            g.fillGradient(left, top, right, top + 6, 0x30E89A3C, 0x00E89A3C);
+            g.fillGradient(left, top, right, top + 6, ACCENT_GLOW, ACCENT_CLEAR);
         }
 
         @Override
@@ -621,7 +632,7 @@ public class QuietPlaylistScreen extends Screen {
     private abstract static class Row extends ContainerObjectSelectionList.Entry<Row> {}
 
     private static Button iconButton(String symbol, Component tooltip, Runnable action) {
-        return Button.builder(Component.literal(symbol), b -> action.run()).size(18, 18).tooltip(Tooltip.create(tooltip)).build();
+        return Button.builder(Component.literal(symbol), b -> action.run()).size(18, rowButton()).tooltip(Tooltip.create(tooltip)).build();
     }
 
     /** Listedeki bir sarki: numara, ad, mod, [▶] [▲] [▼] [∞] [✕]; kayitli listede dongu dugmesi yok. */
@@ -704,7 +715,7 @@ public class QuietPlaylistScreen extends Screen {
             int buttonsX = left + width - buttons.size() * 20 + 2;
             int x = buttonsX;
             for (Button b : buttons) {
-                b.setPosition(x, top + (height - 18) / 2);
+                b.setPosition(x, top + (height - rowButton()) / 2);
                 x += 20;
             }
 
@@ -714,7 +725,7 @@ public class QuietPlaylistScreen extends Screen {
             MutableComponent info = Component.literal("  " + MusicLibrary.modName(id.getNamespace()));
             if (missing) info = Component.literal("  ").append(Lang.tr("playlist.missing")).withStyle(ChatFormatting.RED);
             else if (disabled) info.append(" · ").append(Lang.tr("screen.off"));
-            MutableComponent line = name.withStyle(s -> s.withColor((disabled ? 0xFF6A6058 : color) & 0xFFFFFF))
+            MutableComponent line = name.withStyle(s -> s.withColor((disabled ? DISABLED : color) & 0xFFFFFF))
                     .append(info.withStyle(missing ? ChatFormatting.RED : ChatFormatting.DARK_GRAY));
             g.text(font, fit(line, buttonsX - 6 - nameX), nameX, textY, color);
 
@@ -771,15 +782,15 @@ public class QuietPlaylistScreen extends Screen {
     private class AddRow extends Row {
         private final MusicTrack track;
         private final boolean alternate;
-        private final ItemStack icon;
+        private final Icons.Icon icon;
         private final Button toggle;
 
         AddRow(MusicTrack track, boolean alternate) {
             this.track = track;
             this.alternate = alternate;
-            this.icon = QuietPleaseScreen.iconFor(track);
+            this.icon = Icons.of(track);
             this.toggle = Button.builder(Component.empty(), b -> toggleInView(track.id()))
-                    .size(70, 18).build();
+                    .size(70, rowButton()).build();
         }
 
         @Override
@@ -795,8 +806,8 @@ public class QuietPlaylistScreen extends Screen {
             } else if (alternate) {
                 g.fill(left - 3, top - 1, left + width + 3, top + height + 1, ROW_ALT);
             }
-            g.item(icon, left + 2, top + (height - 16) / 2);
-            toggle.setPosition(left + width - toggle.getWidth(), top + (height - 18) / 2);
+            icon.draw(g, left + 2, top + (height - 16) / 2);
+            toggle.setPosition(left + width - toggle.getWidth(), top + (height - rowButton()) / 2);
             toggle.setMessage(in ? Lang.tr("playlist.added").withStyle(ChatFormatting.GREEN) : Lang.tr("playlist.add"));
             String tip = in ? "added.tooltip" : "add.tooltip";
             toggle.setTooltip(Tooltip.create(Lang.tr(view == null ? "playlist." + tip : "playlist.list." + tip)));
