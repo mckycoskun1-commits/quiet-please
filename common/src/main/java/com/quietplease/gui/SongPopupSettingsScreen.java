@@ -25,6 +25,7 @@ import net.minecraft.network.chat.Component;
 public class SongPopupSettingsScreen extends Screen {
 
     private static final int BUTTON_W = 150;
+    private static final int FULL_W = BUTTON_W * 2 + 8;
     private static final int HANDLE = 7;
     private static final int COLOR_BUTTON = 12;
 
@@ -35,6 +36,7 @@ public class SongPopupSettingsScreen extends Screen {
     @Nullable
     private ColorPicker picker;
     private boolean selected;
+    private final int[] headerY = {-1, -1, -1};
     /** 0 = sarki adi, 1 = mod adi */
     private int target;
     private Drag drag = Drag.NONE;
@@ -56,9 +58,14 @@ public class SongPopupSettingsScreen extends Screen {
         if (picker == null) picker = new ColorPicker(font);
         int left = width / 2 - BUTTON_W - 4;
         int right = width / 2 + 4;
-        int row = height < 250 ? 22 : 24;
-        int y = height < 250 ? 30 : 34;
+        boolean compact = height < 270;
+        int row = compact ? 22 : 24;
+        int header = compact ? SectionHeader.HEIGHT_COMPACT : SectionHeader.HEIGHT;
+        int y = compact ? 28 : 32;
 
+        // Konum ve boyut
+        headerY[0] = y;
+        y += header;
         addRenderableWidget(CycleButton.<ModOptions.PopupPosition>builder(ModOptions.PopupPosition::displayName, ModOptions.popupPosition)
                 .withValues(ModOptions.PopupPosition.values())
                 .withTooltip(v -> Tooltip.create(Lang.tr("settings.popup_position.tooltip")))
@@ -66,17 +73,9 @@ public class SongPopupSettingsScreen extends Screen {
                     ModOptions.popupPosition = v;
                     SongPopup.replayPreview();
                 }));
-        addRenderableWidget(cycle(ModOptions.PopupBackground.values(), ModOptions.popupBackground, ModOptions.PopupBackground::displayName,
-                right, y, "popup.background", v -> ModOptions.popupBackground = v));
-        y += row;
-
-        addRenderableWidget(new IntSlider(left, y, BUTTON_W, ModOptions.POPUP_SCALE_MIN, ModOptions.POPUP_SCALE_MAX, 5, ModOptions.popupScale,
+        addRenderableWidget(new IntSlider(right, y, BUTTON_W, ModOptions.POPUP_SCALE_MIN, ModOptions.POPUP_SCALE_MAX, 5, ModOptions.popupScale,
                 v -> Lang.tr("popup.scale", v + "%"), v -> ModOptions.popupScale = v));
-        addRenderableWidget(new IntSlider(right, y, BUTTON_W, ModOptions.POPUP_DURATION_MIN, ModOptions.POPUP_DURATION_MAX, 1, ModOptions.popupDuration,
-                v -> Lang.tr("popup.duration", v + " s"), v -> ModOptions.popupDuration = v))
-                .setTooltip(Tooltip.create(Lang.tr("popup.duration.tooltip")));
         y += row;
-
         addRenderableWidget(new IntSlider(left, y, BUTTON_W, 0, ModOptions.POPUP_OFFSET_X_MAX, 2, ModOptions.popupOffsetX,
                 v -> Lang.tr("popup.offset_x", v), v -> ModOptions.popupOffsetX = v))
                 .setTooltip(Tooltip.create(Lang.tr("popup.offset_x.tooltip")));
@@ -85,48 +84,61 @@ public class SongPopupSettingsScreen extends Screen {
                 .setTooltip(Tooltip.create(Lang.tr("popup.offset_y.tooltip")));
         y += row;
 
+        // Gorunum
+        headerY[1] = y + 2;
+        y += header + 2;
+        addRenderableWidget(cycle(ModOptions.PopupBackground.values(), ModOptions.popupBackground, ModOptions.PopupBackground::displayName,
+                left, y, "popup.background", v -> ModOptions.popupBackground = v));
+        addRenderableWidget(new IntSlider(right, y, BUTTON_W, ModOptions.POPUP_DURATION_MIN, ModOptions.POPUP_DURATION_MAX, 1, ModOptions.popupDuration,
+                v -> Lang.tr("popup.duration", v + " s"), v -> ModOptions.popupDuration = v))
+                .setTooltip(Tooltip.create(Lang.tr("popup.duration.tooltip")));
+        y += row;
         addRenderableWidget(cycle(ModOptions.TextStyle.values(), ModOptions.popupTextStyle, ModOptions.TextStyle::displayName,
                 left, y, "popup.style", v -> ModOptions.popupTextStyle = v));
         addRenderableWidget(toggle(right, y, "popup.shadow", ModOptions.popupShadow, v -> ModOptions.popupShadow = v));
         y += row;
-
-        addRenderableWidget(toggle(left, y, "popup.show_icon", ModOptions.popupShowIcon, v -> ModOptions.popupShowIcon = v));
-        addRenderableWidget(toggle(right, y, "popup.show_mod", ModOptions.popupShowMod, v -> {
+        addRenderableWidget(toggle(left, y, "popup.show_mod", ModOptions.popupShowMod, v -> {
             ModOptions.popupShowMod = v;
             if (!v && target == 1) selectTarget(0);
         }));
+        addRenderableWidget(toggle(right, y, "popup.equalizer", ModOptions.popupEqualizer, v -> ModOptions.popupEqualizer = v));
         y += row;
 
-        addRenderableWidget(toggle(left, y, "popup.equalizer", ModOptions.popupEqualizer, v -> ModOptions.popupEqualizer = v));
-        addRenderableWidget(Button.builder(Lang.tr("popup.replay"), b -> SongPopup.replayPreview())
-                .bounds(right, y, BUTTON_W, 20)
-                .tooltip(Tooltip.create(Lang.tr("popup.replay.tooltip")))
-                .build());
-        y += row;
-
+        // Gorsel: Kapali / Sarkinin kendi gorseli / Tek gorsel; secici sadece tek gorselde
+        headerY[2] = y + 2;
+        y += header + 2;
         Button chooseIcon = Button.builder(Lang.tr("popup.icon_choose"), b -> minecraft.gui.setScreen(IconPickerScreen.forPopup(this)))
                 .bounds(right, y, BUTTON_W, 20)
                 .tooltip(Tooltip.create(Lang.tr("popup.icon_choose.tooltip")))
                 .build();
-        chooseIcon.active = ModOptions.popupIconSingle;
-        addRenderableWidget(CycleButton.<Boolean>builder(v -> Lang.tr(v ? "popup.icon_mode.single" : "popup.icon_mode.song"), ModOptions.popupIconSingle)
-                .withValues(false, true)
+        chooseIcon.active = ModOptions.popupShowIcon && ModOptions.popupIconSingle;
+        int iconMode = !ModOptions.popupShowIcon ? 0 : ModOptions.popupIconSingle ? 2 : 1;
+        addRenderableWidget(CycleButton.<Integer>builder(v -> v == 0 ? CommonComponents.OPTION_OFF
+                        : Lang.tr(v == 2 ? "popup.icon_mode.single" : "popup.icon_mode.song"), iconMode)
+                .withValues(0, 1, 2)
                 .withTooltip(v -> Tooltip.create(Lang.tr("popup.icon_mode.tooltip")))
                 .create(left, y, BUTTON_W, 20, Lang.tr("popup.icon_mode"), (b, v) -> {
-                    ModOptions.popupIconSingle = v;
-                    chooseIcon.active = v;
+                    ModOptions.popupShowIcon = v != 0;
+                    if (v != 0) ModOptions.popupIconSingle = v == 2;
+                    chooseIcon.active = v == 2;
                 }));
         addRenderableWidget(chooseIcon);
 
+        // Alt sira: sifirla, animasyonu oynat, bitti
+        int third = (FULL_W - 8) / 3;
         addRenderableWidget(Button.builder(Lang.tr("popup.reset"), b -> {
                     ModOptions.resetPopup();
                     SongPopup.replayPreview();
                     if (picker.isOpen()) picker.setColor(targetColor());
                     rebuildWidgets();
                 })
-                .bounds(left, height - 28, BUTTON_W, 20).build());
+                .bounds(left, height - 28, third, 20).build());
+        addRenderableWidget(Button.builder(Lang.tr("popup.replay"), b -> SongPopup.replayPreview())
+                .bounds(left + third + 4, height - 28, third, 20)
+                .tooltip(Tooltip.create(Lang.tr("popup.replay.tooltip")))
+                .build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
-                .bounds(right, height - 28, BUTTON_W, 20).build());
+                .bounds(left + FULL_W - third, height - 28, third, 20).build());
 
         // Hex alani: odak ve klavye ekranin kendi yolundan gelsin diye widget olarak eklenir, cizimi renk paneli yapar
         addWidget(picker.hexBox());
@@ -321,6 +333,10 @@ public class SongPopupSettingsScreen extends Screen {
         int mouseY = g.mouseY();
         super.extractRenderState(g);
         g.centeredText(font, title, width / 2, 12, 0xFFFFC966);
+        int hl = width / 2 - BUTTON_W - 4;
+        SectionHeader.draw(g, font, Lang.tr("popup.section.place"), SectionHeader.Icon.MOVE, hl, hl + FULL_W, headerY[0]);
+        SectionHeader.draw(g, font, Lang.tr("popup.section.look"), SectionHeader.Icon.TEXT, hl, hl + FULL_W, headerY[1]);
+        SectionHeader.draw(g, font, Lang.tr("popup.section.icon"), SectionHeader.Icon.PICTURE, hl, hl + FULL_W, headerY[2]);
         Component hint = picker.isOpen() ? Lang.tr("popup.color_hint") : Lang.tr("popup.drag_hint");
         var lines = font.split(hint, width - 20);
         int hintY = height - 42 - (lines.size() - 1) * (font.lineHeight + 1);

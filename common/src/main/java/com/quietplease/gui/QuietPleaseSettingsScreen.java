@@ -260,33 +260,6 @@ public class QuietPleaseSettingsScreen extends Screen {
         layoutPicker();
     }
 
-    /** Bolum basligi: ortada firca + yazi, iki yanda ince cizgi. */
-    private void sectionHeader(GuiGraphicsExtractor g, Component text, int y) {
-        int tw = font.width(text);
-        int iconW = 11;
-        int total = iconW + 4 + tw;
-        int x = width / 2 - total / 2;
-        int lineY = y + font.lineHeight / 2;
-        int left = width / 2 - BUTTON_W - 4;
-        int right = width / 2 + BUTTON_W + 4;
-        g.fill(left, lineY, x - 6, lineY + 1, 0x66FFC966);
-        g.fill(x + total + 6, lineY, right, lineY + 1, 0x66FFC966);
-        brush(g, x, y - 1);
-        g.text(font, text, x + iconW + 4, y, 0xFFFFC966, true);
-    }
-
-    /** 10x10 piksel boya fircasi: kahverengi sap, gri bilezik, renkli killar. */
-    static void brush(GuiGraphicsExtractor g, int x, int y) {
-        int[] colors = {0xFF6B4226, 0xFF8B5A2B, 0xFF8B5A2B, 0xFFA0703C, 0xFFB8B8B8, 0xFFE0E0E0, 0xFFFFC966, 0xFFFF8A5B, 0xFFE0507A};
-        for (int i = 0; i < 9; i++) {
-            int px = x + i;
-            int py = y + 9 - i;
-            g.fill(px, py, px + 2, py + 1, colors[i]);
-            if (i >= 6) g.fill(px, py - 1, px + 2, py, colors[i]); // killar daha kalin
-        }
-        g.fill(x + 9, y, x + 11, y + 2, 0xFFE0507A); // ucunda boya
-    }
-
     // ---------------------------------------------------------------- yazi rengi (renk carki)
 
     private void toggleColorPicker() {
@@ -452,7 +425,7 @@ public class QuietPleaseSettingsScreen extends Screen {
         g.centeredText(font, Lang.tr("settings.tab." + tab.id + ".description"), width / 2, descY, 0xFFB8AC98);
         int left = width / 2 - BUTTON_W - 4;
         if (gapHeaderY >= 0) {
-            g.text(font, Lang.tr("settings.gap.header"), left, gapHeaderY, 0xFFFFC966, false);
+            SectionHeader.draw(g, font, Lang.tr("settings.gap.header"), SectionHeader.Icon.CLOCK, left, left + FULL_W, gapHeaderY);
         }
         if (hintY >= 0) {
             // Aciklama ya tamamen sigar ya hic gosterilmez (yarim cumle kalmasin); ayni metin Sarki arasi ipucunda da var
@@ -472,7 +445,9 @@ public class QuietPleaseSettingsScreen extends Screen {
         if (statusY >= 0 && ModOptions.normalize && Loudness.pending() > 0 && statusY + font.lineHeight <= height - 30) {
             g.centeredText(font, Lang.tr("behavior.normalize.measuring", Loudness.pending()), width / 2, statusY, 0xFFA0A0A0);
         }
-        if (customHeaderY >= 0) sectionHeader(g, Lang.tr("settings.customization"), customHeaderY);
+        if (customHeaderY >= 0) {
+            SectionHeader.draw(g, font, Lang.tr("settings.customization"), SectionHeader.Icon.BRUSH, left, left + FULL_W, customHeaderY);
+        }
         if (nowPlayingColorButton != null) swatch(g, nowPlayingColorButton, ModOptions.nowPlayingColor);
         SongPopup.render(g);
         if (picker != null && picker.isOpen()) {
