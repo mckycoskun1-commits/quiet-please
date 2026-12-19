@@ -35,8 +35,10 @@ public class QuietPlease {
         com.quietplease.music.FocusMute.clientTick(mc);
         com.quietplease.music.ListenStats.clientTick();
         QuietPleaseKeys.tick(mc);
+        com.quietplease.gui.HudIndicator.tick(mc);
         if (guiTestTicks >= 0) guiTestTick(mc);
         DevAudioTest.tick(mc);
+        DevCustomizeTest.tick(mc);
         if (!autoDumpDone && mc.screen instanceof TitleScreen && mc.getOverlay() == null) onScreenInit(mc.screen);
         if (mc.screen instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen
                 && System.getenv("QUIETPLEASE_AUTODUMP") != null
@@ -195,6 +197,7 @@ public class QuietPlease {
                 }
                 int t = guiTestTicks - worldJoinTick;
                 if (t == 60) {
+                    com.quietplease.music.ModOptions.hudIndicator = true;
                     // Calma listesi modu acik: oyunun "oyun muzigi" yerine listedeki siradaki parca calmali
                     expectedTrack = nextUpcoming();
                     mc.getMusicManager().stopPlaying();
@@ -203,6 +206,11 @@ public class QuietPlease {
                     String shown = com.quietplease.gui.SongPopup.visibleTitle();
                     boolean ok = shown != null && expectedTrack != null && shown.equals(com.quietplease.music.MusicTrack.title(expectedTrack));
                     LOGGER.info("GUITEST sarki bildirimi: {} (kart: {})", ok ? "BASARILI" : "HATA", shown);
+                    com.quietplease.gui.HudIndicator.invalidate();
+                    com.quietplease.gui.HudIndicator.tick(mc);
+                    String hud = com.quietplease.gui.HudIndicator.currentText();
+                    LOGGER.info("GUITEST ekranda sarki gostergesi: {} ({})", hud != null && expectedTrack != null
+                            && hud.contains(com.quietplease.music.MusicTrack.title(expectedTrack)) ? "BASARILI" : "HATA", hud);
                     shot(mc, "quietplease-popup.png");
                 } else if (t == 70 || t == 115) {
                     var playing = com.quietplease.music.Playlist.playing();
@@ -213,6 +221,7 @@ public class QuietPlease {
                     LOGGER.info("GUITEST calma listesi {}: {} (beklenen {}, calan {})", t == 70 ? "oyun muzigi yerine" : "Atla sonrasi",
                             ok ? "BASARILI" : "HATA", expectedTrack, playing == null ? "yok" : playing.trackId);
                     if (t == 70) {
+                        com.quietplease.music.ModOptions.hudIndicator = false;
                         skippedTrack = expectedTrack;
                         expectedTrack = nextUpcoming();
                         popupPositionBackup = com.quietplease.music.ModOptions.popupPosition;
@@ -274,8 +283,8 @@ public class QuietPlease {
                     com.quietplease.music.ModOptions.popupOffsetX = 20;
                     com.quietplease.music.ModOptions.popupOffsetY = 30;
                     com.quietplease.music.ModOptions.popupBackground = com.quietplease.music.ModOptions.PopupBackground.FRAMED;
-                    com.quietplease.music.ModOptions.popupTitleColor = com.quietplease.music.ModOptions.PopupColor.AQUA;
-                    com.quietplease.music.ModOptions.popupModColor = com.quietplease.music.ModOptions.PopupColor.WHITE;
+                    com.quietplease.music.ModOptions.popupTitleColor = com.quietplease.music.ModOptions.PopupColor.AQUA.rgb;
+                    com.quietplease.music.ModOptions.popupModColor = com.quietplease.music.ModOptions.PopupColor.WHITE.rgb;
                     com.quietplease.music.ModOptions.popupTextStyle = com.quietplease.music.ModOptions.TextStyle.BOLD;
                     mc.setScreen(new com.quietplease.gui.SongPopupSettingsScreen(null));
                 } else if (t == 186) {
@@ -386,13 +395,17 @@ public class QuietPlease {
                     mc.setScreen(null);
                     DevSelfTest.removeTestSong();
                     if (customTrack != null) com.quietplease.music.ListenStats.forget(customTrack);
-                } else if (t == 260) {
+                } else if (t >= 260 && t < 282) {
+                    // Dunyada gorsel secici: esya aranip secilir, panelde gorunur (2.3.1)
+                    DevCustomizeTest.inWorldIconStep(mc, t - 260);
+                } else if (t == 282) {
                     // Ornek calma listesini geri al
                     if (playlistBackup != null) com.quietplease.music.Playlist.restore(playlistBackup);
                     com.quietplease.music.ModOptions.playlistMode = playlistModeBackup;
                     com.quietplease.music.ModOptions.normalize = normalizeBackup;
                     MusicSettings.save();
                     LOGGER.info("GUITEST bitti");
+                    if ("1".equals(System.getenv("QUIETPLEASE_AUTOSTOP"))) mc.stop(); // tools\customize-test.ps1 -Mode gui
                     guiTestTicks = -1;
                 }
             }
@@ -479,5 +492,6 @@ public class QuietPlease {
         }
         if (mode.equals("gui")) guiTestTicks = 0;
         if (mode.equals("audio")) DevAudioTest.start();
+        if (mode.equals("custom")) DevCustomizeTest.start();
     }
 }
