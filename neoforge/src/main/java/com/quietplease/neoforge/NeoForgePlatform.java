@@ -27,6 +27,16 @@ public final class NeoForgePlatform implements Platform {
     }
 
     @Override
+    public String loaderName() {
+        return "NeoForge";
+    }
+
+    @Override
+    public Optional<String> modVersion(String modId) {
+        return ModList.get().getModContainerById(modId).map(c -> c.getModInfo().getVersion().toString());
+    }
+
+    @Override
     public boolean isDevelopment() {
         return !FMLEnvironment.production;
     }
