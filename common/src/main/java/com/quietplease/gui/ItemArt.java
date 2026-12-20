@@ -25,7 +25,7 @@ import net.minecraft.world.item.Items;
  */
 public final class ItemArt {
 
-    private static final int CUBE = 32;
+    private static final int CUBE = 128;
     private static final double SQ = Math.sqrt(0.5);
     private static final double SIN = 0.5;
     private static final double COS = Math.sqrt(3) / 2;
