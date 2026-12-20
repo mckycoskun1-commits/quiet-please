@@ -418,14 +418,27 @@ final class DevCustomizeTest {
             }
             case 209 -> shot(mc, "custom-seek.png");
             case 210 -> mc.gui.setScreen(new com.quietplease.gui.QuietPleaseSettingsScreen(null, com.quietplease.gui.QuietPleaseSettingsScreen.Tab.BEHAVIOR));
-            case 213 -> shot(mc, "custom-settings-behavior.png");
-            case 215 -> {
+            case 213 -> {
+                shot(mc, "custom-settings-behavior.png");
+                boolean button = buttonWithText(s, Lang.tr("feedback.button").getString()) != null;
+                java.net.URI uri = com.quietplease.gui.FeedbackScreen.formUri("Merhaba & test: \u00e7al\u0131yor? 100%");
+                String u = uri.toString();
+                QuietPlease.LOGGER.info("CUSTOMTEST geri bildirim linki: {}", u);
+                log("geri bildirim dugmesi ve form linki", button && u.startsWith("https://docs.google.com/forms/") && u.contains("entry.2115497852=Merhaba%20%26%20test")
+                        && u.contains("Quiet%20Please%20") && !u.contains("+"), u.length() + " karakter");
+                mc.gui.setScreen(new com.quietplease.gui.FeedbackScreen(s));
+            }
+            case 214 -> {
+                for (var c : s.children()) if (c instanceof net.minecraft.client.gui.components.MultiLineEditBox b) b.setValue("The seek bar is great. Could it also show the next song?");
+            }
+            case 216 -> shot(mc, "custom-feedback.png");
+            case 218 -> {
                 if (track != null) com.quietplease.music.TrackIcons.set(track.id(), null);
                 mc.gui.setScreen(null);
                 finish();
                 QuietPlease.LOGGER.info("CUSTOMTEST bitti");
             }
-            case 223 -> mc.stop();
+            case 226 -> mc.stop();
             default -> {}
         }
     }

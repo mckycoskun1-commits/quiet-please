@@ -103,6 +103,15 @@ public class QuietPleaseSettingsScreen extends Screen {
 
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
                 .bounds(width / 2 - 100, height - 28, 200, 20).build());
+        // Sol alt: geri bildirim (Bitti dugmesine degmeyecek kadar dar ekranda gizli)
+        Component feedback = Lang.tr("feedback.button");
+        int feedbackW = font.width(feedback) + 12;
+        if (6 + feedbackW + 6 <= width / 2 - 100) {
+            addRenderableWidget(Button.builder(feedback, b -> minecraft.gui.setScreen(new FeedbackScreen(this)))
+                    .bounds(6, height - 26, feedbackW, 18)
+                    .tooltip(Tooltip.create(Lang.tr("feedback.button.tooltip")))
+                    .build());
+        }
     }
 
     private void switchTo(Tab t) {
