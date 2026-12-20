@@ -243,7 +243,7 @@ public class QuietPleaseSettingsScreen extends Screen {
     }
 
     private Button customize(int x, int y, String what, java.util.function.Supplier<Screen> screen) {
-        return Button.builder(Lang.tr("settings.customize"), b -> minecraft.gui.setScreen(screen.get()))
+        return Button.builder(Lang.tr("settings.customize." + what), b -> minecraft.gui.setScreen(screen.get()))
                 .bounds(x, y, BUTTON_W, 20)
                 .tooltip(Tooltip.create(Lang.tr("settings.customize." + what + ".tooltip")))
                 .build();

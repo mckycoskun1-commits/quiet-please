@@ -85,6 +85,11 @@ public final class ModOptions {
     public static com.quietplease.gui.PanelTheme panelTheme = com.quietplease.gui.PanelTheme.AMBER;
     public static int panelOpacity = 69;
     public static boolean panelCompact = false;
+    /** Ozel temanin dort rengi: cerceve, arka plan, yazi, baslik. Diger renkler bunlardan turetilir. */
+    public static int customAccent = 0xE89A3C;
+    public static int customBase = 0x100C08;
+    public static int customText = 0xF2E6C9;
+    public static int customHighlight = 0xFFC966;
     public static final int PANEL_OPACITY_MIN = 30;
 
     /** Oyun ekraninda surekli duran "calan sarki" gostergesi. */
@@ -369,6 +374,10 @@ public final class ModOptions {
         panelTheme = com.quietplease.gui.PanelTheme.AMBER;
         panelOpacity = 69;
         panelCompact = false;
+        customAccent = 0xE89A3C;
+        customBase = 0x100C08;
+        customText = 0xF2E6C9;
+        customHighlight = 0xFFC966;
     }
 
     public static void resetHud() {
@@ -416,6 +425,10 @@ public final class ModOptions {
         if (o.has("panelTheme")) panelTheme = com.quietplease.gui.PanelTheme.byId(string(o, "panelTheme"));
         panelOpacity = integer(o, "panelOpacity", panelOpacity, PANEL_OPACITY_MIN, 100);
         panelCompact = bool(o, "panelCompact", panelCompact);
+        customAccent = color(o, "customAccent", customAccent);
+        customBase = color(o, "customBase", customBase);
+        customText = color(o, "customText", customText);
+        customHighlight = color(o, "customHighlight", customHighlight);
         hudIndicator = bool(o, "hudIndicator", hudIndicator);
         if (o.has("hudPosition")) hudPosition = PopupPosition.byId(string(o, "hudPosition"));
         hudOffsetX = integer(o, "hudOffsetX", hudOffsetX, 0, POPUP_OFFSET_X_MAX);
@@ -478,6 +491,10 @@ public final class ModOptions {
         o.addProperty("panelTheme", panelTheme.id);
         o.addProperty("panelOpacity", panelOpacity);
         o.addProperty("panelCompact", panelCompact);
+        o.addProperty("customAccent", hex(customAccent));
+        o.addProperty("customBase", hex(customBase));
+        o.addProperty("customText", hex(customText));
+        o.addProperty("customHighlight", hex(customHighlight));
         o.addProperty("hudIndicator", hudIndicator);
         o.addProperty("hudPosition", hudPosition.id);
         o.addProperty("hudOffsetX", hudOffsetX);

@@ -215,7 +215,7 @@ final class DevCustomizeTest {
             case 87 -> shot(mc, "custom-menu-settings.png");
             case 88 -> mc.gui.setScreen(new com.quietplease.gui.QuietPleaseSettingsScreen(null, com.quietplease.gui.QuietPleaseSettingsScreen.Tab.DISPLAY));
             case 90 -> {
-                log("ekran sekmesinde 4 satir", buttonWithText(s, Lang.tr("settings.customize").getString()) != null
+                log("ekran sekmesinde 4 satir", buttonWithText(s, Lang.tr("settings.customize.hud").getString()) != null
                         && buttonWithText(s, Lang.tr("settings.panel_settings").getString()) != null, "");
                 shot(mc, "custom-settings-display.png");
             }
@@ -258,6 +258,13 @@ final class DevCustomizeTest {
                 if (open) hex.setValue("#C79BFF");
                 log("gosterge rengi", open && ModOptions.hudColor == 0xC79BFF, String.format("#%06X", ModOptions.hudColor));
             }
+            case 97 -> {
+                pressButton(s, Lang.tr("settings.now_playing_color").getString());
+                EditBox hex = hexBox(s);
+                boolean open = hex != null && hex.isVisible();
+                if (open) hex.setValue("#FFD060");
+                log("gosterge yazi rengi dugmesi", open && ModOptions.hudColor == 0xFFD060, String.format("#%06X", ModOptions.hudColor));
+            }
             case 99 -> shot(mc, "custom-hud-settings.png");
             // ---- Panel gorunumu
             case 101 -> {
@@ -266,8 +273,27 @@ final class DevCustomizeTest {
                 ModOptions.panelCompact = true;
                 mc.gui.setScreen(new com.quietplease.gui.PanelSettingsScreen(null));
             }
-            case 104 -> shot(mc, "custom-panel-settings.png");
-            case 106 -> mc.gui.setScreen(new com.quietplease.gui.QuietPleaseScreen(null));
+            case 102 -> pressButton(s, net.minecraft.network.chat.CommonComponents.optionNameValue(Lang.tr("panel.theme"), com.quietplease.gui.PanelTheme.OCEAN.displayName()).getString());
+            case 103 -> shot(mc, "custom-theme-list.png");
+            case 104 -> {
+                var b = buttonWithText(s, net.minecraft.network.chat.CommonComponents.optionNameValue(Lang.tr("panel.theme"), com.quietplease.gui.PanelTheme.OCEAN.displayName()).getString());
+                if (b != null) {
+                    double x = b.getX() + 40;
+                    double y = b.getY() + b.getHeight() + 2 + 2 + (com.quietplease.gui.PanelTheme.values().length - 1) * 14 + 7;
+                    click(s, x, y);
+                    release(s, x, y);
+                }
+                EditBox hex = hexBox(s);
+                boolean open = hex != null && hex.isVisible();
+                if (open) hex.setValue("#40E0A0");
+                log("tema listesinden ozel tema ve cerceve rengi", ModOptions.panelTheme == com.quietplease.gui.PanelTheme.CUSTOM && open && ModOptions.customAccent == 0x40E0A0,
+                        ModOptions.panelTheme.id + " " + String.format("#%06X", ModOptions.customAccent));
+            }
+            case 105 -> shot(mc, "custom-panel-settings.png");
+            case 106 -> {
+                ModOptions.panelTheme = com.quietplease.gui.PanelTheme.OCEAN;
+                mc.gui.setScreen(new com.quietplease.gui.QuietPleaseScreen(null));
+            }
             case 112 -> shot(mc, "custom-panel-ocean.png");
             case 113 -> {
                 ModOptions.panelTheme = com.quietplease.gui.PanelTheme.ROSE;

@@ -32,6 +32,9 @@ public class HudSettingsScreen extends Screen {
     private final Screen parent;
     @Nullable
     private ColorPicker picker;
+    @Nullable
+    private Button colorButton;
+    private boolean pickerFromButton;
     private boolean selected;
     private Drag drag = Drag.NONE;
     private double grabX;
@@ -74,6 +77,10 @@ public class HudSettingsScreen extends Screen {
         y += row;
         addRenderableWidget(toggle(left, y, "hud.show_idle", ModOptions.hudShowIdle, v -> ModOptions.hudShowIdle = v))
                 .setTooltip(Tooltip.create(Lang.tr("hud.show_idle.tooltip")));
+        colorButton = addRenderableWidget(Button.builder(Lang.tr("settings.now_playing_color"), b -> toggleColorsFromButton())
+                .bounds(right, y, BUTTON_W, 20)
+                .tooltip(Tooltip.create(Lang.tr("hud.color.tooltip")))
+                .build());
 
         addRenderableWidget(Button.builder(Lang.tr("popup.reset"), b -> {
                     ModOptions.resetHud();
@@ -98,9 +105,26 @@ public class HudSettingsScreen extends Screen {
         return HudIndicator.previewBounds(width, height);
     }
 
+    private void toggleColorsFromButton() {
+        if (picker.isOpen() && pickerFromButton) {
+            picker.close();
+            return;
+        }
+        pickerFromButton = true;
+        layoutPicker();
+        picker.open(ModOptions.hudColor, rgb -> ModOptions.hudColor = rgb);
+    }
+
     /** Renk paneli gostergenin altinda; altta yer yoksa ustunde. Ekrandan tasmaz. */
     private void layoutPicker() {
         if (picker == null) return;
+        if (pickerFromButton && colorButton != null) {
+            int px = Math.clamp(colorButton.getX() + colorButton.getWidth() - ColorPicker.WIDTH, 2, Math.max(2, width - ColorPicker.WIDTH - 2));
+            int py = colorButton.getY() + colorButton.getHeight() + 4;
+            if (py + ColorPicker.HEIGHT > height - 2) py = Math.max(2, colorButton.getY() - ColorPicker.HEIGHT - 4);
+            picker.setPosition(px, py);
+            return;
+        }
         int[] b = bounds();
         boolean right = b[0] + b[2] / 2 >= width / 2;
         int px = right ? b[0] + b[2] - ColorPicker.WIDTH : b[0];
@@ -163,6 +187,7 @@ public class HudSettingsScreen extends Screen {
             if (inside(mx, my, c[0], c[1], c[2], c[3])) {
                 if (picker.isOpen()) picker.close();
                 else {
+                    pickerFromButton = false;
                     layoutPicker();
                     picker.open(ModOptions.hudColor, rgb -> ModOptions.hudColor = rgb);
                 }
@@ -236,7 +261,7 @@ public class HudSettingsScreen extends Screen {
         int mouseY = g.mouseY();
         if (picker != null) {
             if (picker.isOpen()) layoutPicker();
-            picker.hideCovered(children(), null, null);
+            picker.hideCovered(children(), null, pickerFromButton ? colorButton : null);
         }
         super.extractRenderState(g);
         g.centeredText(font, title, width / 2, 12, 0xFFFFC966);
@@ -248,6 +273,7 @@ public class HudSettingsScreen extends Screen {
         }
 
         boolean hover = drag == Drag.NONE && overPreview(mouseX, mouseY);
+        if (colorButton != null && colorButton.isVisible()) QuietPleaseSettingsScreen.swatch(g, colorButton, ModOptions.hudColor);
         HudIndicator.renderPreview(g, selected || drag != Drag.NONE || hover);
 
         if (selected) {
