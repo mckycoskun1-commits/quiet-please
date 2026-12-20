@@ -390,6 +390,8 @@
   "quietplease.popup.picture": "Picture",
   "quietplease.popup.picture.own": "Song's own",
   "quietplease.popup.picture.tooltip": "The picture on the card",
+  "quietplease.popup.test": "Test",
+  "quietplease.popup.test.tooltip": "Play the popup once",
   "quietplease.icon.song_own": "Song's own",
   "quietplease.icon.song_own.tooltip": "Each song shows its own picture",
   "quietplease.icon.none": "No picture",

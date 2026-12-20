@@ -75,8 +75,10 @@ public class QuietPleaseScreen extends Screen {
     }
 
     private static final int NOW_PLAYING_Y = 56;
-    private static final int NOW_PLAYING_H = 16;
-    private static final int TOP = 78;
+    private static final int NOW_PLAYING_H = 26;
+    /** Su an calan cubugunda ust satir (ad) yuksekligi; alt satir ilerleme cubugu. */
+    private static final int NOW_PLAYING_LINE = 14;
+    private static final int TOP = 88;
     private static final int BOTTOM_MARGIN = 36;
     private static final int MAX_ROW_WIDTH = 420;
     /** Mod filtresindeki "★ Calma listesi" secenegi (bir mod kimligi olamaz). */
@@ -210,7 +212,7 @@ public class QuietPleaseScreen extends Screen {
         Component skipLabel = Lang.tr("screen.skip");
         int skipW = Math.max(46, font.width(skipLabel) + 10);
         skip = addRenderableWidget(Button.builder(skipLabel, b -> MusicControl.skip())
-                .bounds(barRight() - skipW, NOW_PLAYING_Y, skipW, NOW_PLAYING_H)
+                .bounds(barRight() - skipW, NOW_PLAYING_Y, skipW, NOW_PLAYING_LINE)
                 .tooltip(Tooltip.create(Lang.tr("screen.skip.tooltip")))
                 .build());
 
@@ -338,7 +340,7 @@ public class QuietPleaseScreen extends Screen {
 
     private boolean overNowPlaying(double mouseX, double mouseY) {
         return mouseX >= barLeft() && mouseX < barTextRight()
-                && mouseY >= NOW_PLAYING_Y && mouseY < NOW_PLAYING_Y + NOW_PLAYING_H;
+                && mouseY >= NOW_PLAYING_Y && mouseY < NOW_PLAYING_Y + NOW_PLAYING_LINE;
     }
 
     /** Listenin ustunde: oyunda su an hangi parca caliyor (oyuncu muzigin adini bilmese de bulabilsin diye). */
@@ -349,16 +351,19 @@ public class QuietPleaseScreen extends Screen {
         skip.active = ((MusicManagerAccessor) minecraft.getMusicManager()).quietplease$getCurrentMusic() != null;
         int top = NOW_PLAYING_Y;
         boolean hover = !nowPlaying.isEmpty() && overNowPlaying(mouseX, mouseY);
-        g.fill(left, top, right, top + NOW_PLAYING_H, hover ? 0x5070D080 : PLAYING_BG);
+        g.fill(left, top, barRight(), top + NOW_PLAYING_H, PLAYING_BG);
+        if (hover) g.fill(left, top, right, top + NOW_PLAYING_LINE, 0x3070D080);
         g.fill(left, top, left + 2, top + NOW_PLAYING_H, nowPlaying.isEmpty() ? MUTED : PLAYING);
-        int textY = top + (NOW_PLAYING_H - 8) / 2;
+        int textY = top + (NOW_PLAYING_LINE - 8) / 2 + 1;
 
         if (nowPlaying.isEmpty()) {
-            g.text(font, Lang.tr("screen.now_playing.none"), left + 8, textY, MUTED);
+            seekSound = null;
+            g.text(font, Lang.tr("screen.now_playing.none"), left + 8, top + (NOW_PLAYING_H - 8) / 2, MUTED);
             return;
         }
         MusicTrack shown = nowPlaying.get(Math.floorMod(nowPlayingIndex, nowPlaying.size()));
-        drawEqualizer(g, left + 7, top + NOW_PLAYING_H - 4, PLAYING);
+        drawEqualizer(g, left + 7, top + NOW_PLAYING_H - 5, PLAYING);
+        renderSeekBar(g, shown, mouseX, mouseY);
         MutableComponent line = Lang.tr("screen.now_playing").append(" ")
                 .append(Component.literal(shown.title()).withStyle(s -> s.withColor(PLAYING & 0xFFFFFF)))
                 .append(Component.literal("  " + MusicLibrary.modName(shown.namespace())).withStyle(ChatFormatting.GRAY));
@@ -371,6 +376,94 @@ public class QuietPleaseScreen extends Screen {
             g.text(font, line, left + 20, textY, TEXT);
         }
         if (hover) g.setTooltipForNextFrame(font, Lang.tr("screen.now_playing.tooltip"), mouseX, mouseY);
+    }
+
+    // ---------------------------------------------------------------- ilerleme cubugu
+
+    /** Ilerleme cubugunun sardigi ses; arka plan muzigi degilse (plak, ortam sesi) null. */
+    @Nullable
+    private net.minecraft.client.resources.sounds.SoundInstance seekSound;
+    private boolean seekDragging;
+    private double seekDragFraction;
+
+    /** Cubugun cizgisi: x0, x1, y (orta). */
+    private int[] seekLine() {
+        int top = NOW_PLAYING_Y + NOW_PLAYING_LINE;
+        int timeW = font.width("00:00");
+        int x0 = barLeft() + 20 + timeW + 6;
+        int x1 = barRight() - 6 - timeW - 6;
+        return new int[] {x0, x1, top + (NOW_PLAYING_H - NOW_PLAYING_LINE) / 2};
+    }
+
+    private boolean overSeekBar(double mx, double my) {
+        int[] l = seekLine();
+        return seekSound != null && mx >= l[0] - 3 && mx <= l[1] + 3 && my >= NOW_PLAYING_Y + NOW_PLAYING_LINE - 1
+                && my < NOW_PLAYING_Y + NOW_PLAYING_H;
+    }
+
+    private double fractionAt(double mx) {
+        int[] l = seekLine();
+        return Math.clamp((mx - l[0]) / Math.max(1, l[1] - l[0]), 0.0, 1.0);
+    }
+
+    /** Alt satir: gecen sure, cubuk, toplam sure. Cubuga tiklayip surukleyince sarkida o yere gidilir. */
+    private void renderSeekBar(GuiGraphicsExtractor g, MusicTrack shown, int mouseX, int mouseY) {
+        net.minecraft.client.resources.sounds.SoundInstance sound = com.quietplease.music.MusicSeek.instanceOf(shown);
+        if (sound != seekSound) seekDragging = false;
+        seekSound = sound;
+        int[] l = seekLine();
+        int y = l[2];
+        int pos = sound == null ? -1 : com.quietplease.music.MusicSeek.positionSeconds(sound);
+        int len = sound == null ? -1 : com.quietplease.music.MusicSeek.lengthSeconds(sound);
+        boolean canSeek = len > 0;
+        if (!canSeek) seekDragging = false;
+        double fraction = seekDragging ? seekDragFraction : len > 0 && pos >= 0 ? Math.min(1.0, pos / (double) len) : 0;
+        int shownPos = seekDragging ? (int) Math.round(seekDragFraction * len) : pos;
+
+        int timeY = y - 4;
+        String elapsed = shownPos >= 0 ? formatTime(shownPos) : "--:--";
+        String total = len > 0 ? formatTime(len) : "--:--";
+        g.text(font, elapsed, l[0] - 6 - font.width(elapsed), timeY, seekDragging ? PLAYING : MUTED);
+        g.text(font, total, l[1] + 6, timeY, MUTED);
+
+        boolean hover = canSeek && (seekDragging || overSeekBar(mouseX, mouseY));
+        int h = hover ? 2 : 1;
+        g.fill(l[0], y - h, l[1], y + h, 0x40FFFFFF);
+        int fill = l[0] + (int) Math.round((l[1] - l[0]) * fraction);
+        g.fill(l[0], y - h, fill, y + h, PLAYING);
+        if (hover) {
+            g.fill(fill - 2, y - 4, fill + 2, y + 4, 0xFFFFFFFF);
+            if (!seekDragging) {
+                int at = (int) Math.round(fractionAt(mouseX) * len);
+                g.setTooltipForNextFrame(font, Component.literal(formatTime(at)), mouseX, mouseY);
+            }
+        }
+    }
+
+    /** 75 -> "1:15" */
+    private static String formatTime(int seconds) {
+        return seconds / 60 + ":" + String.format("%02d", seconds % 60);
+    }
+
+    @Override
+    public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double dx, double dy) {
+        if (seekDragging) {
+            seekDragFraction = fractionAt(event.x());
+            return true;
+        }
+        return super.mouseDragged(event, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
+        if (seekDragging) {
+            seekDragging = false;
+            var sound = seekSound;
+            int len = sound == null ? -1 : com.quietplease.music.MusicSeek.lengthSeconds(sound);
+            if (sound != null && len > 0) com.quietplease.music.MusicSeek.seek(sound, (int) Math.round(fractionAt(event.x()) * len));
+            return true;
+        }
+        return super.mouseReleased(event);
     }
 
     @Override
@@ -386,6 +479,12 @@ public class QuietPleaseScreen extends Screen {
             modFilter = previous;
             rebuildList();
             modButton.playDownSound(minecraft.getSoundManager());
+            return true;
+        }
+        if (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && overSeekBar(mouseX, mouseY)
+                && com.quietplease.music.MusicSeek.lengthSeconds(seekSound) > 0) {
+            seekDragging = true;
+            seekDragFraction = fractionAt(mouseX);
             return true;
         }
         if (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && !nowPlaying.isEmpty() && overNowPlaying(mouseX, mouseY)) {

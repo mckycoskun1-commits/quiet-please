@@ -12,4 +12,7 @@ public interface SoundEngineAccessor {
 
     @Accessor("instanceToChannel")
     Map<SoundInstance, ChannelAccess.ChannelHandle> quietplease$getInstanceToChannel();
+
+    @Accessor("soundBuffers")
+    net.minecraft.client.sounds.SoundBufferLibrary quietplease$getSoundBuffers();
 }

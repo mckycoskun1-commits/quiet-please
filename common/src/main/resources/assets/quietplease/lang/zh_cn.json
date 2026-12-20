@@ -390,6 +390,8 @@
   "quietplease.popup.picture": "图片",
   "quietplease.popup.picture.own": "歌曲自带",
   "quietplease.popup.picture.tooltip": "卡片上的图片",
+  "quietplease.popup.test": "测试",
+  "quietplease.popup.test.tooltip": "播放一次提示",
   "quietplease.icon.song_own": "歌曲自带",
   "quietplease.icon.song_own.tooltip": "每首歌显示自己的图片",
   "quietplease.icon.none": "无图片",

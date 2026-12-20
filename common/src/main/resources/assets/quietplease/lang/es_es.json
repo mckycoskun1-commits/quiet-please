@@ -390,6 +390,8 @@
   "quietplease.popup.picture": "Imagen",
   "quietplease.popup.picture.own": "La de la canción",
   "quietplease.popup.picture.tooltip": "La imagen de la tarjeta",
+  "quietplease.popup.test": "Probar",
+  "quietplease.popup.test.tooltip": "Muestra el aviso una vez",
   "quietplease.icon.song_own": "La de la canción",
   "quietplease.icon.song_own.tooltip": "Cada canción muestra su propia imagen",
   "quietplease.icon.none": "Sin imagen",

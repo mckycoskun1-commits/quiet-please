@@ -71,6 +71,20 @@ public final class MusicMixer {
         return in * in * out * out;
     }
 
+    /** Sarkinin calan konumu (ms): baslangictan bu yana gecen sure, duraklatilmissa duraklatildigi an. Bilinmiyorsa -1. */
+    public static long positionMs(SoundInstance sound) {
+        Long start = STARTED.get(sound);
+        if (start == null) return -1;
+        long now = MusicControl.isPaused(sound) ? MusicControl.pausedAtMillis() : Util.getMillis();
+        return Math.max(0, now - start);
+    }
+
+    /** Sarildiktan sonra: konum ve yumusak giris/cikis zamanlari yeni yerden devam eder. */
+    public static void setPositionMs(SoundInstance sound, long ms) {
+        long now = MusicControl.isPaused(sound) ? MusicControl.pausedAtMillis() : Util.getMillis();
+        STARTED.put(sound, now - Math.max(0, ms));
+    }
+
     /** Duraklatilan sarki devam edince: baslangic zamani duraklatilan sure kadar ileri kayar. */
     public static void shiftStart(SoundInstance sound, long ms) {
         STARTED.computeIfPresent(sound, (k, start) -> start + ms);

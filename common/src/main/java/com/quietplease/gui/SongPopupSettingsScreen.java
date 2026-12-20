@@ -96,6 +96,11 @@ public class SongPopupSettingsScreen extends Screen {
                 .bounds(left, y, FULL_W, 20)
                 .tooltip(Tooltip.create(Lang.tr("popup.picture.tooltip")))
                 .build());
+        y += row;
+        addRenderableWidget(Button.builder(Lang.tr("popup.test"), b -> SongPopup.testPreview())
+                .bounds(width / 2 - BUTTON_W / 2, y, BUTTON_W, 20)
+                .tooltip(Tooltip.create(Lang.tr("popup.test.tooltip")))
+                .build());
 
         addRenderableWidget(Button.builder(Lang.tr("popup.reset"), b -> {
                     ModOptions.resetPopup();

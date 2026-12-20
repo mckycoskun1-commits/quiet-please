@@ -390,6 +390,8 @@
   "quietplease.popup.picture": "Bild",
   "quietplease.popup.picture.own": "Eigenes des Liedes",
   "quietplease.popup.picture.tooltip": "Das Bild auf der Karte",
+  "quietplease.popup.test": "Testen",
+  "quietplease.popup.test.tooltip": "Die Einblendung einmal abspielen",
   "quietplease.icon.song_own": "Eigenes des Liedes",
   "quietplease.icon.song_own.tooltip": "Jedes Lied zeigt sein eigenes Bild",
   "quietplease.icon.none": "Kein Bild",

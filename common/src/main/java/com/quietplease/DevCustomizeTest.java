@@ -387,12 +387,26 @@ final class DevCustomizeTest {
             }
             case 145 -> shot(mc, "custom-icon-panel.png");
             case 147 -> {
+                seekSound = anyMusic();
+                if (seekSound != null) com.quietplease.music.MusicSeek.seek(seekSound, 30);
+                else QuietPlease.LOGGER.warn("CUSTOMTEST sarma: calan muzik yok");
+            }
+            case 207 -> {
+                if (seekSound != null) {
+                    int pos = com.quietplease.music.MusicSeek.positionSeconds(seekSound);
+                    boolean alive = anyMusic() == seekSound;
+                    log("sarkida ileri sarma", alive && pos >= 30 && pos <= 36 && com.quietplease.music.MusicSeek.SWAPS.get() > 0,
+                            "konum " + pos + " sn, akis " + com.quietplease.music.MusicSeek.SWAPS.get() + ", caliyor " + alive);
+                }
+            }
+            case 209 -> shot(mc, "custom-seek.png");
+            case 211 -> {
                 if (track != null) com.quietplease.music.TrackIcons.set(track.id(), null);
                 mc.gui.setScreen(null);
                 finish();
                 QuietPlease.LOGGER.info("CUSTOMTEST bitti");
             }
-            case 155 -> mc.stop();
+            case 219 -> mc.stop();
             default -> {}
         }
     }
@@ -438,6 +452,18 @@ final class DevCustomizeTest {
     }
 
     /** Gorsel secicideki i. hucrenin ortasi (IconPickerScreen ile ayni yerlesim). */
+    private static net.minecraft.client.resources.sounds.SoundInstance seekSound;
+
+    /** Calan bir arka plan muzigi sesi (menu muzigi). */
+    private static net.minecraft.client.resources.sounds.SoundInstance anyMusic() {
+        var engine = ((com.quietplease.mixin.SoundManagerAccessor) Minecraft.getInstance().getSoundManager()).quietplease$getSoundEngine();
+        for (var e : ((com.quietplease.mixin.SoundEngineAccessor) engine).quietplease$getInstanceToChannel().entrySet()) {
+            if (e.getKey().getSource() == net.minecraft.sounds.SoundSource.MUSIC && !e.getValue().isStopped()
+                    && !(e.getKey() instanceof com.quietplease.music.MusicPreview.PreviewSound)) return e.getKey();
+        }
+        return null;
+    }
+
     private static double[] cell(Screen s, int i) {
         int w = Math.min(s.width - 40, 360);
         w -= w % 20;

@@ -390,6 +390,8 @@
   "quietplease.popup.picture": "Картинка",
   "quietplease.popup.picture.own": "Своя у песни",
   "quietplease.popup.picture.tooltip": "Картинка на плашке",
+  "quietplease.popup.test": "Проверить",
+  "quietplease.popup.test.tooltip": "Показать плашку один раз",
   "quietplease.icon.song_own": "Своя у песни",
   "quietplease.icon.song_own.tooltip": "Каждая песня показывает свою картинку",
   "quietplease.icon.none": "Без картинки",

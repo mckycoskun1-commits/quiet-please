@@ -390,6 +390,8 @@
   "quietplease.popup.picture": "Resim",
   "quietplease.popup.picture.own": "Şarkının kendi",
   "quietplease.popup.picture.tooltip": "Karttaki resim",
+  "quietplease.popup.test": "Test et",
+  "quietplease.popup.test.tooltip": "Bildirimi bir kez göster",
   "quietplease.icon.song_own": "Şarkının kendi",
   "quietplease.icon.song_own.tooltip": "Her şarkı kendi resmini gösterir",
   "quietplease.icon.none": "Resim yok",
