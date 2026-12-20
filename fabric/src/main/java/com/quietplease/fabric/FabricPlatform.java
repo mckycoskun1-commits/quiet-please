@@ -24,6 +24,16 @@ public final class FabricPlatform implements Platform {
     }
 
     @Override
+    public String loaderName() {
+        return "Fabric";
+    }
+
+    @Override
+    public Optional<String> modVersion(String modId) {
+        return FabricLoader.getInstance().getModContainer(modId).map(c -> c.getMetadata().getVersion().getFriendlyString());
+    }
+
+    @Override
     public boolean isDevelopment() {
         return FabricLoader.getInstance().isDevelopmentEnvironment();
     }
