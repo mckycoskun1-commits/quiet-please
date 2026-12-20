@@ -164,9 +164,17 @@ public class QuietPleaseSettingsScreen extends Screen {
         addRenderableWidget(volumeSlider(left, y, "behavior.jukebox", ModOptions.jukeboxVolume, v -> ModOptions.jukeboxVolume = v));
         addRenderableWidget(volumeSlider(right, y, "behavior.combat", ModOptions.combatVolume, v -> ModOptions.combatVolume = v));
         y += row;
-        addRenderableWidget(volumeSlider(left, y, "behavior.unfocused", ModOptions.unfocusedVolume, v -> ModOptions.unfocusedVolume = v));
-        addRenderableWidget(toggle("behavior.mute_all_unfocused", ModOptions.muteAllUnfocused)
-                .create(right, y, BUTTON_W, 20, Lang.tr("behavior.mute_all_unfocused"), (b, v) -> ModOptions.muteAllUnfocused = v));
+        // Alt+Tab: tek secim; "Muzigi kis" seciliyken yanindaki cubuk ne kadar kisilacagini ayarlar
+        IntSlider unfocusedLevel = volumeSlider(right, y, "behavior.unfocused", ModOptions.unfocusedVolume, v -> ModOptions.unfocusedVolume = v);
+        unfocusedLevel.active = ModOptions.unfocused == ModOptions.Unfocused.LOWER;
+        addRenderableWidget(CycleButton.<ModOptions.Unfocused>builder(ModOptions.Unfocused::displayName, ModOptions.unfocused)
+                .withValues(ModOptions.Unfocused.values())
+                .withTooltip(v -> Tooltip.create(Lang.tr("behavior.alt_tab." + v.id + ".tooltip")))
+                .create(left, y, BUTTON_W, 20, Lang.tr("behavior.alt_tab"), (b, v) -> {
+                    ModOptions.unfocused = v;
+                    unfocusedLevel.active = v == ModOptions.Unfocused.LOWER;
+                }));
+        addRenderableWidget(unfocusedLevel);
         y += row;
         IntSlider fade = new IntSlider(left, y, BUTTON_W, 0, ModOptions.FADE_MAX_SECONDS, 1, ModOptions.fadeSeconds,
                 v -> labeled("behavior.fade", v <= 0 ? Lang.tr("behavior.off") : Lang.tr("behavior.seconds", v)),

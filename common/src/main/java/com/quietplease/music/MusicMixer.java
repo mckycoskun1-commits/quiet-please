@@ -161,7 +161,7 @@ public final class MusicMixer {
     private static float targetDuck(Minecraft mc) {
         float t = 1.0F;
         if (jukeboxNear) t *= ModOptions.jukeboxVolume / 100.0F;
-        if (!mc.isWindowActive()) t *= ModOptions.unfocusedVolume / 100.0F;
+        if (!mc.isWindowActive() && ModOptions.unfocused == ModOptions.Unfocused.LOWER) t *= ModOptions.unfocusedVolume / 100.0F;
         if (inCombat()) t *= ModOptions.combatVolume / 100.0F;
         return t;
     }

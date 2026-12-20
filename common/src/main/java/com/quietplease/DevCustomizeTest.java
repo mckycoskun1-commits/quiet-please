@@ -391,6 +391,23 @@ final class DevCustomizeTest {
                 if (seekSound != null) com.quietplease.music.MusicSeek.seek(seekSound, 30);
                 else QuietPlease.LOGGER.warn("CUSTOMTEST sarma: calan muzik yok");
             }
+            case 149 -> {
+                var mode = ModOptions.unfocused;
+                int level = ModOptions.unfocusedVolume;
+                java.util.function.Function<String, String> conv = json -> {
+                    ModOptions.unfocusedVolume = 30;
+                    ModOptions.read(com.google.gson.JsonParser.parseString(json).getAsJsonObject());
+                    return ModOptions.unfocused.id + "/" + ModOptions.unfocusedVolume;
+                };
+                String a = conv.apply("{\"unfocusedVolume\":0,\"muteAllUnfocused\":false}");
+                String b = conv.apply("{\"unfocusedVolume\":100,\"muteAllUnfocused\":true}");
+                String c = conv.apply("{\"unfocusedVolume\":100,\"muteAllUnfocused\":false}");
+                String d = conv.apply("{\"unfocused\":\"lower\",\"unfocusedVolume\":40}");
+                log("eski alt+tab ayarlari tek ayara cevrilir", a.equals("lower/0") && b.equals("mute/30") && c.equals("off/30") && d.equals("lower/40"),
+                        a + " " + b + " " + c + " " + d);
+                ModOptions.unfocused = mode;
+                ModOptions.unfocusedVolume = level;
+            }
             case 207 -> {
                 if (seekSound != null) {
                     int pos = com.quietplease.music.MusicSeek.positionSeconds(seekSound);
@@ -400,13 +417,15 @@ final class DevCustomizeTest {
                 }
             }
             case 209 -> shot(mc, "custom-seek.png");
-            case 211 -> {
+            case 210 -> mc.gui.setScreen(new com.quietplease.gui.QuietPleaseSettingsScreen(null, com.quietplease.gui.QuietPleaseSettingsScreen.Tab.BEHAVIOR));
+            case 213 -> shot(mc, "custom-settings-behavior.png");
+            case 215 -> {
                 if (track != null) com.quietplease.music.TrackIcons.set(track.id(), null);
                 mc.gui.setScreen(null);
                 finish();
                 QuietPlease.LOGGER.info("CUSTOMTEST bitti");
             }
-            case 219 -> mc.stop();
+            case 223 -> mc.stop();
             default -> {}
         }
     }

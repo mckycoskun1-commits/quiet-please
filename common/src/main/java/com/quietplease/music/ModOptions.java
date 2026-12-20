@@ -45,6 +45,30 @@ public final class ModOptions {
         }
     }
 
+    /** Alt+Tab ile oyundan cikinca ne olur. */
+    public enum Unfocused {
+        OFF("off"),
+        /** Sadece muzik unfocusedVolume yuzdesine iner. */
+        LOWER("lower"),
+        /** Butun oyun sesleri duyulmayacak kadar kisilir. */
+        MUTE("mute");
+
+        public final String id;
+
+        Unfocused(String id) {
+            this.id = id;
+        }
+
+        public Component displayName() {
+            return Lang.tr("behavior.alt_tab." + id);
+        }
+
+        static Unfocused byId(String id) {
+            for (Unfocused u : values()) if (u.id.equals(id)) return u;
+            return OFF;
+        }
+    }
+
     public static final int GAP_SLIDER_MAX_SECONDS = 1200;
 
     public static boolean nowPlayingText = true;
@@ -118,7 +142,9 @@ public final class ModOptions {
     public static final int[] FAVORITE_VALUES = {1, 2, 3, 5};
 
     public static int jukeboxVolume = 0;
-    public static int unfocusedVolume = 100;
+    public static Unfocused unfocused = Unfocused.OFF;
+    /** "Muzigi kis" seciliyken muzigin indigi yuzde. */
+    public static int unfocusedVolume = 30;
     public static int combatVolume = 100;
     public static int fadeSeconds = 2;
     public static int noRepeat = 5;
@@ -127,8 +153,6 @@ public final class ModOptions {
     public static boolean normalize = false;
     /** Kendi muzik klasorundeki sarkilar oyunun arka plan muzigine karissin mi. */
     public static boolean customInBackground = true;
-    /** Alt+Tab ile oyundan cikinca butun oyun sesleri (muzik, efektler, ortam) duyulmayacak kadar kisilir. */
-    public static boolean muteAllUnfocused = false;
 
     public enum MenuCorner {
         RIGHT_TOP("right_top", true, true),
@@ -330,14 +354,14 @@ public final class ModOptions {
         songPopup = true;
         fadeOnSkip = true;
         jukeboxVolume = 0;
-        unfocusedVolume = 100;
+        unfocused = Unfocused.OFF;
+        unfocusedVolume = 30;
         combatVolume = 100;
         fadeSeconds = 2;
         noRepeat = 5;
         favoriteWeight = 2;
         normalize = false;
         customInBackground = true;
-        muteAllUnfocused = false;
         resetPopup();
         hudIndicator = false;
         resetHud();
@@ -391,7 +415,7 @@ public final class ModOptions {
         hudShowIdle = false;
     }
 
-    static void read(JsonObject o) {
+    public static void read(JsonObject o) {
         reset();
         if (o == null) return;
         nowPlayingText = bool(o, "nowPlayingText", nowPlayingText);
@@ -446,7 +470,11 @@ public final class ModOptions {
         favoriteWeight = choice(o, "favoriteWeight", favoriteWeight, FAVORITE_VALUES);
         normalize = bool(o, "normalize", normalize);
         customInBackground = bool(o, "customInBackground", customInBackground);
-        muteAllUnfocused = bool(o, "muteAllUnfocused", muteAllUnfocused);
+        if (o.has("unfocused")) unfocused = Unfocused.byId(string(o, "unfocused"));
+        else if (bool(o, "muteAllUnfocused", false)) unfocused = Unfocused.MUTE;
+        else if (o.has("unfocusedVolume") && unfocusedVolume < 100) unfocused = Unfocused.LOWER;
+        else unfocused = Unfocused.OFF;
+        if (unfocusedVolume >= 100) unfocusedVolume = 30;
         MusicMixer.optionsChanged();
     }
 
@@ -506,7 +534,7 @@ public final class ModOptions {
         o.addProperty("hudShowIdle", hudShowIdle);
         o.addProperty("jukeboxVolume", jukeboxVolume);
         o.addProperty("unfocusedVolume", unfocusedVolume);
-        o.addProperty("muteAllUnfocused", muteAllUnfocused);
+        o.addProperty("unfocused", unfocused.id);
         o.addProperty("combatVolume", combatVolume);
         o.addProperty("fadeSeconds", fadeSeconds);
         o.addProperty("noRepeat", noRepeat);
