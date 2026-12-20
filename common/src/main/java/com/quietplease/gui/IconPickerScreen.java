@@ -39,6 +39,10 @@ public class IconPickerScreen extends Screen {
 
     private record ItemEntry(ResourceLocation id, ItemStack stack) {}
 
+    /** Bildirim secicisinde ozel secimler: her sarkinin kendi resmi, resim yok. */
+    private static final String OWN = "own";
+    private static final String NONE = "none";
+
     private static List<ItemEntry> allItems;
 
     @Nullable
@@ -56,6 +60,8 @@ public class IconPickerScreen extends Screen {
     private List<String> files = List.of();
     @Nullable
     private EditBox search;
+    /** Bildirim karti icin acildi: alttaki dugmeler "Sarkinin kendi" ve "Resim yok". */
+    private boolean popup;
 
     private IconPickerScreen(@Nullable Screen parent, Component subject, @Nullable String current, Consumer<String> onDone) {
         super(Lang.tr("icon.title"));
@@ -76,13 +82,29 @@ public class IconPickerScreen extends Screen {
         });
     }
 
-    /** Bildirimde butun sarkilar icin kullanilacak tek gorsel. */
+    /**
+     * Bildirim karti icin: her sarkinin kendi resmi, hic resim yok ya da butun sarkilar icin ayni resim.
+     * Bu uc secenek ayri ayarlar yerine tek yerde secilir.
+     */
     public static IconPickerScreen forPopup(@Nullable Screen parent) {
-        return new IconPickerScreen(parent, Lang.tr("icon.popup_subject"), ModOptions.popupIcon, spec -> {
-            ModOptions.popupIcon = spec == null ? "item:minecraft:jukebox" : spec;
+        String current = !ModOptions.popupShowIcon ? NONE : !ModOptions.popupIconSingle ? OWN : ModOptions.popupIcon;
+        IconPickerScreen s = new IconPickerScreen(parent, Lang.tr("icon.popup_subject"), current, spec -> {
+            if (spec == null || OWN.equals(spec)) {
+                ModOptions.popupShowIcon = true;
+                ModOptions.popupIconSingle = false;
+            } else if (NONE.equals(spec)) {
+                ModOptions.popupShowIcon = false;
+            } else {
+                ModOptions.popupShowIcon = true;
+                ModOptions.popupIconSingle = true;
+                ModOptions.popupIcon = spec;
+            }
             MusicSettings.save();
         });
+        s.popup = true;
+        return s;
     }
+
 
     @Override
     protected void init() {
@@ -124,24 +146,40 @@ public class IconPickerScreen extends Screen {
                     .build());
         }
 
-        int bw = 100;
-        int bx = width / 2 - (bw * 3 + 8) / 2;
+        // Alt sira: sarki icin Varsayilan / Iptal / Bitti; bildirim icin Sarkinin kendi / Resim yok / Iptal / Bitti
+        int count = popup ? 4 : 3;
+        int bw = Math.min(100, (width - 20 - 4 * (count - 1)) / count);
+        int bx = width / 2 - (bw * count + 4 * (count - 1)) / 2;
         int by = height - 28;
-        addRenderableWidget(Button.builder(Lang.tr("icon.default"), b -> {
-                    onDone.accept(null);
-                    onClose();
-                })
-                .bounds(bx, by, bw, 20)
-                .tooltip(Tooltip.create(Lang.tr("icon.default.tooltip")))
-                .build());
-        addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, b -> onClose()).bounds(bx + bw + 4, by, bw, 20).build());
+        if (popup) {
+            addRenderableWidget(choiceButton(bx, by, bw, "icon.song_own", OWN));
+            bx += bw + 4;
+            addRenderableWidget(choiceButton(bx, by, bw, "icon.none", NONE));
+        } else {
+            addRenderableWidget(choiceButton(bx, by, bw, "icon.default", null));
+        }
+        bx += bw + 4;
+        addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, b -> onClose()).bounds(bx, by, bw, 20).build());
+        bx += bw + 4;
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> {
                     if (selected != null) onDone.accept(selected);
                     onClose();
                 })
-                .bounds(bx + 2 * (bw + 4), by, bw, 20).build());
+                .bounds(bx, by, bw, 20).build());
         filter();
     }
+
+    /** Hemen uygulayip kapanan secim dugmesi (Varsayilan, Sarkinin kendi, Resim yok). */
+    private Button choiceButton(int x, int y, int w, String key, @Nullable String spec) {
+        return Button.builder(Lang.tr(key), b -> {
+                    onDone.accept(spec);
+                    onClose();
+                })
+                .bounds(x, y, w, 20)
+                .tooltip(Tooltip.create(Lang.tr(key + ".tooltip")))
+                .build();
+    }
+
 
     private Component tabLabel(Tab t) {
         return Lang.tr(t == Tab.ITEMS ? "icon.tab.items" : "icon.tab.files");
@@ -315,7 +353,10 @@ public class IconPickerScreen extends Screen {
         }
 
         // Secili gorsel
-        Component sel = selected == null ? Lang.tr("icon.selected.auto") : Lang.tr("icon.selected", describe(selected));
+        Component sel = selected == null ? Lang.tr("icon.selected.auto")
+                : OWN.equals(selected) ? Lang.tr("icon.selected.own")
+                : NONE.equals(selected) ? Lang.tr("icon.selected.none")
+                : Lang.tr("icon.selected", describeSpec(selected));
         g.drawCenteredString(font, sel, width / 2, height - 42, QuietPleaseScreen.TEXT);
 
         if (hovered >= 0) {
@@ -338,6 +379,7 @@ public class IconPickerScreen extends Screen {
      * icin ad okunamaz; o zaman esya kimligi kullanilir.
      */
     private static Component itemName(ItemEntry e) {
+        if (e.stack().isEmpty()) return Component.literal(e.id().getPath());
         try {
             return e.stack().getHoverName();
         } catch (RuntimeException ex) {
@@ -350,7 +392,8 @@ public class IconPickerScreen extends Screen {
         return minecraft != null && minecraft.level != null;
     }
 
-    private Component describe(String spec) {
+    /** Gorsel taniminin okunur adi: esyanin adi ya da dosya adi. */
+    public static Component describeSpec(String spec) {
         if (spec.startsWith("item:")) {
             ResourceLocation id = ResourceLocation.tryParse(spec.substring(5));
             if (id != null && BuiltInRegistries.ITEM.containsKey(id)) return itemName(new ItemEntry(id, QuietPleaseScreen.stack(BuiltInRegistries.ITEM.get(id))));

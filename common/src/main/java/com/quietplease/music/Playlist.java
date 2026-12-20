@@ -769,6 +769,11 @@ public final class Playlist {
         return elapsedTicks / 20;
     }
 
+    /** Calan liste sarkisi sarilinca gecen sure de yeni yerden devam eder. */
+    public static void seeked(SoundInstance sound, int seconds) {
+        if (sound == current) elapsedTicks = Math.max(0, seconds) * 20;
+    }
+
     /** Parcanin suresi (sn). Ilk soruldugunda arka planda okunur; o zamana kadar ya da okunamazsa -1. */
     public static int durationSeconds(PlaylistSound sound) {
         return durationSeconds(sound.getSound());
