@@ -33,7 +33,6 @@ public class HudSettingsScreen extends Screen {
     @Nullable
     private ColorPicker picker;
     private boolean selected;
-    private final int[] headerY = {-1, -1};
     private Drag drag = Drag.NONE;
     private double grabX;
     private double grabY;
@@ -54,28 +53,20 @@ public class HudSettingsScreen extends Screen {
         int left = width / 2 - BUTTON_W - 4;
         int right = width / 2 + 4;
         int row = height < 250 ? 22 : 24;
-        int header = height < 250 ? SectionHeader.HEIGHT_COMPACT : SectionHeader.HEIGHT;
-        int y = height < 250 ? 28 : 32;
+        int y = height < 250 ? 30 : 36;
 
-        // Konum ve boyut
-        headerY[0] = y;
-        y += header;
+        // Yer ve boyut yazinin kendisinden de (surukle, kose tutamagi) degisir; dugmeler hizli secim icin
         addRenderableWidget(CycleButton.<ModOptions.PopupPosition>builder(ModOptions.PopupPosition::displayName, ModOptions.hudPosition)
                 .withValues(ModOptions.PopupPosition.values())
                 .withTooltip(v -> Tooltip.create(Lang.tr("hud.position.tooltip")))
-                .create(left, y, BUTTON_W, 20, Lang.tr("popup.position"), (b, v) -> ModOptions.hudPosition = v));
+                .create(left, y, BUTTON_W, 20, Lang.tr("popup.position"), (b, v) -> {
+                    ModOptions.hudPosition = v;
+                    ModOptions.hudOffsetX = 0;
+                    ModOptions.hudOffsetY = 0;
+                }));
         addRenderableWidget(new IntSlider(right, y, BUTTON_W, ModOptions.POPUP_SCALE_MIN, ModOptions.POPUP_SCALE_MAX, 5, ModOptions.hudScale,
                 v -> Lang.tr("popup.scale", v + "%"), v -> ModOptions.hudScale = v));
         y += row;
-        addRenderableWidget(new IntSlider(left, y, BUTTON_W, 0, ModOptions.POPUP_OFFSET_X_MAX, 2, ModOptions.hudOffsetX,
-                v -> Lang.tr("popup.offset_x", v), v -> ModOptions.hudOffsetX = v));
-        addRenderableWidget(new IntSlider(right, y, BUTTON_W, -ModOptions.POPUP_OFFSET_Y_MAX, ModOptions.POPUP_OFFSET_Y_MAX, 2, ModOptions.hudOffsetY,
-                v -> Lang.tr("popup.offset_y", v > 0 ? "+" + v : String.valueOf(v)), v -> ModOptions.hudOffsetY = v));
-        y += row;
-
-        // Gorunum
-        headerY[1] = y + 2;
-        y += header + 2;
         addRenderableWidget(CycleButton.<ModOptions.PopupBackground>builder(ModOptions.PopupBackground::displayName, ModOptions.hudBackground)
                 .withValues(ModOptions.PopupBackground.values())
                 .create(left, y, BUTTON_W, 20, Lang.tr("popup.background"), (b, v) -> ModOptions.hudBackground = v));
@@ -249,9 +240,6 @@ public class HudSettingsScreen extends Screen {
         }
         super.extractRenderState(g);
         g.centeredText(font, title, width / 2, 12, 0xFFFFC966);
-        int hl = width / 2 - BUTTON_W - 4;
-        SectionHeader.draw(g, font, Lang.tr("popup.section.place"), hl, hl + BUTTON_W * 2 + 8, headerY[0]);
-        SectionHeader.draw(g, font, Lang.tr("popup.section.look"), hl, hl + BUTTON_W * 2 + 8, headerY[1]);
         var lines = font.split(Lang.tr("hud.drag_hint"), width - 20);
         int hintY = height - 42 - (lines.size() - 1) * (font.lineHeight + 1);
         for (var line : lines) {

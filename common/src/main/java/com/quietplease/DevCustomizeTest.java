@@ -50,6 +50,14 @@ final class DevCustomizeTest {
     }
 
     private static void finish() {
+        // Deneme resimleri oyuncunun secicisinde kalmasin
+        try {
+            java.nio.file.Files.deleteIfExists(com.quietplease.gui.Icons.folder().resolve("qp-test.png"));
+            java.nio.file.Files.deleteIfExists(com.quietplease.gui.Icons.folder().resolve("qp-bad.png"));
+            com.quietplease.gui.Icons.reload();
+        } catch (java.io.IOException e) {
+            QuietPlease.LOGGER.warn("CUSTOMTEST deneme resimleri silinemedi", e);
+        }
         com.quietplease.music.MusicSettings.restoreOptions(backup);
         com.quietplease.music.MusicSettings.save();
         try {
@@ -192,7 +200,7 @@ final class DevCustomizeTest {
                 log("yeniden boyutlanmada tek menu dugmesi", count == 1 && b != null && b.getX() == 6 && b.getY() == 6, count + " dugme");
             }
             case 80 -> shot(mc, "custom-menu-left-top.png");
-            case 82 -> mc.gui.setScreen(new com.quietplease.gui.QuietPleaseSettingsScreen(null, com.quietplease.gui.QuietPleaseSettingsScreen.Tab.DISPLAY));
+            case 82 -> mc.gui.setScreen(new com.quietplease.gui.MenuButtonSettingsScreen(null));
             case 84 -> {
                 var b = buttonWithText(s, Lang.tr("settings.now_playing_color").getString());
                 if (b != null) {
@@ -204,9 +212,15 @@ final class DevCustomizeTest {
                 if (open) hex.setValue("#FFA040");
                 log("yazi rengi carki", open && ModOptions.nowPlayingColor == 0xFFA040, String.format("#%06X", ModOptions.nowPlayingColor));
             }
-            case 88 -> shot(mc, "custom-settings-display.png");
-            // ---- Oyun ekranindaki sarki gostergesi: ayar ekrani
+            case 87 -> shot(mc, "custom-menu-settings.png");
+            case 88 -> mc.gui.setScreen(new com.quietplease.gui.QuietPleaseSettingsScreen(null, com.quietplease.gui.QuietPleaseSettingsScreen.Tab.DISPLAY));
             case 90 -> {
+                log("ekran sekmesinde 4 satir", buttonWithText(s, Lang.tr("settings.customize").getString()) != null
+                        && buttonWithText(s, Lang.tr("settings.panel_settings").getString()) != null, "");
+                shot(mc, "custom-settings-display.png");
+            }
+            // ---- Oyun ekranindaki sarki gostergesi: ayar ekrani
+            case 91 -> {
                 ModOptions.resetHud();
                 mc.gui.setScreen(new com.quietplease.gui.HudSettingsScreen(null));
             }
@@ -330,6 +344,19 @@ final class DevCustomizeTest {
                 ModOptions.popupIconSingle = false;
                 log("bildirimde sarkinin kendi gorseli", track != null && com.quietplease.gui.Icons.forPopup(track) instanceof com.quietplease.gui.Icons.FileIcon, "");
                 ModOptions.popupIconSingle = false;
+                log("ana menude yedek esya resimleri", com.quietplease.gui.ItemArt.fallbackReady(net.minecraft.world.item.Items.JUKEBOX)
+                        && com.quietplease.gui.ItemArt.fallbackReady(net.minecraft.world.item.Items.MUSIC_DISC_CAT), "");
+                mc.gui.setScreen(com.quietplease.gui.IconPickerScreen.forPopup(null));
+            }
+            case 140 -> pressButton(s, Lang.tr("icon.none").getString());
+            case 141 -> {
+                boolean none = !ModOptions.popupShowIcon;
+                mc.gui.setScreen(com.quietplease.gui.IconPickerScreen.forPopup(null));
+                log("bildirim secicisi: resim yok", none, "");
+            }
+            case 142 -> pressButton(s, Lang.tr("icon.song_own").getString());
+            case 143 -> {
+                log("bildirim secicisi: sarkinin kendi", ModOptions.popupShowIcon && !ModOptions.popupIconSingle, "");
                 mc.gui.setScreen(new com.quietplease.gui.QuietPleaseScreen(null));
             }
             case 145 -> shot(mc, "custom-icon-panel.png");

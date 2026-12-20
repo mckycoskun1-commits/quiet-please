@@ -490,7 +490,7 @@ public class QuietPleaseScreen extends Screen {
         g.pose().pushMatrix();
         g.pose().translate(x + 2, y + 2);
         g.pose().scale(inner / 16.0F, inner / 16.0F);
-        g.item(stack(Items.JUKEBOX), 0, 0);
+        ItemArt.draw(g, Items.JUKEBOX, 0, 0);
         g.pose().popMatrix();
     }
 
@@ -550,7 +550,7 @@ public class QuietPleaseScreen extends Screen {
             g.fillGradient(left - 1, top + height, left + width + 3, top + height + 1, ACCENT_SOFT, ACCENT_SOFT);
 
             int midY = top + (height - 8) / 2;
-            g.item(stack(favorites ? Items.NETHER_STAR : Items.JUKEBOX), left + 2, top + (height - 16) / 2);
+            ItemArt.draw(g, favorites ? Items.NETHER_STAR : Items.JUKEBOX, left + 2, top + (height - 16) / 2);
 
             allOff.setPosition(left + width - allOff.getWidth(), top + (height - allOff.getHeight()) / 2);
             allOn.setPosition(allOff.getX() - 4 - allOn.getWidth(), allOff.getY());
@@ -816,7 +816,7 @@ public class QuietPleaseScreen extends Screen {
     }
 
     /** Satir ikonu: plaklar icin oyundaki plak esyasi, muzikler icin nota blogu, ortam sesleri icin yanki parcasi. */
-    static ItemStack iconFor(MusicTrack track) {
+    static net.minecraft.world.item.Item iconFor(MusicTrack track) {
         return switch (track.kind()) {
             case DISC -> {
                 // Plak esyasini bulmaya calis: "minecraft:records/cat" -> "minecraft:music_disc_cat";
@@ -826,13 +826,13 @@ public class QuietPleaseScreen extends Screen {
                 track.events().forEach(e -> candidates.add(e.getPath().replace('.', '_')));
                 for (String path : candidates) {
                     Identifier item = Identifier.tryBuild(track.namespace(), path);
-                    if (item != null && BuiltInRegistries.ITEM.containsKey(item)) yield stack(BuiltInRegistries.ITEM.getValue(item));
+                    if (item != null && BuiltInRegistries.ITEM.containsKey(item)) yield BuiltInRegistries.ITEM.getValue(item);
                 }
-                yield stack(Items.MUSIC_DISC_13);
+                yield Items.MUSIC_DISC_13;
             }
-            case MUSIC -> stack(Items.NOTE_BLOCK);
-            case NOTE -> stack(Items.BELL);
-            case OTHER -> stack(Items.ECHO_SHARD);
+            case MUSIC -> Items.NOTE_BLOCK;
+            case NOTE -> Items.BELL;
+            case OTHER -> Items.ECHO_SHARD;
         };
     }
 

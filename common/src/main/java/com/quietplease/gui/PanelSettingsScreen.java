@@ -55,6 +55,9 @@ public class PanelSettingsScreen extends Screen {
                 .withValues(false, true)
                 .withTooltip(v -> Tooltip.create(Lang.tr("panel.rows.tooltip")))
                 .create(left, y, BUTTON_W, 20, Lang.tr("panel.rows"), (b, v) -> ModOptions.panelCompact = v));
+        addRenderableWidget(CycleButton.onOffBuilder(ModOptions.showAmbient)
+                .withTooltip(v -> Tooltip.create(Lang.tr("settings.show_ambient.tooltip")))
+                .create(right, y, BUTTON_W, 20, Lang.tr("settings.show_ambient"), (b, v) -> ModOptions.showAmbient = v));
 
         addRenderableWidget(Button.builder(Lang.tr("popup.reset"), b -> {
                     ModOptions.resetPanel();
@@ -93,7 +96,7 @@ public class PanelSettingsScreen extends Screen {
         g.fill(left - 3, y - 1, left + rowW + 3, y + h + 1, QuietPleaseScreen.HEADER_BG);
         g.fill(left - 3, y - 1, left - 1, y + h + 1, QuietPleaseScreen.ACCENT);
         g.fill(left - 1, y + h, left + rowW + 3, y + h + 1, QuietPleaseScreen.ACCENT_SOFT);
-        g.item(QuietPleaseScreen.stack(Items.JUKEBOX), left + 2, y + (h - 16) / 2);
+        ItemArt.draw(g, Items.JUKEBOX, left + 2, y + (h - 16) / 2);
         g.text(font, Component.literal("Minecraft").withStyle(ChatFormatting.BOLD), left + 22, y + (h - 8) / 2, QuietPleaseScreen.GOLD);
         g.text(font, Lang.count("tracks", 2), left + 26 + font.width(Component.literal("Minecraft").withStyle(ChatFormatting.BOLD)),
                 y + (h - 8) / 2, QuietPleaseScreen.MUTED);
@@ -102,13 +105,13 @@ public class PanelSettingsScreen extends Screen {
         y += rowH;
         g.fill(left - 3, y - 1, left + rowW + 3, y + h + 1, QuietPleaseScreen.ACCENT_GLOW);
         g.fill(left - 3, y - 1, left - 1, y + h + 1, QuietPleaseScreen.ACCENT);
-        g.item(QuietPleaseScreen.stack(Items.MUSIC_DISC_CAT), left + 2, y + (h - 16) / 2);
+        ItemArt.draw(g, Items.MUSIC_DISC_CAT, left + 2, y + (h - 16) / 2);
         g.text(font, "cat", left + 22, y + (h - 8) / 2, QuietPleaseScreen.GOLD);
         QuietPleaseScreen.drawEqualizer(g, left + 22 + font.width("cat") + 5, y + h - 1, QuietPleaseScreen.ACCENT);
 
         y += rowH;
         g.fill(left - 3, y - 1, left + rowW + 3, y + h + 1, QuietPleaseScreen.ROW_HOVER);
-        g.item(QuietPleaseScreen.stack(Items.NOTE_BLOCK), left + 2, y + (h - 16) / 2);
+        ItemArt.draw(g, Items.NOTE_BLOCK, left + 2, y + (h - 16) / 2);
         g.text(font, "Sweden", left + 22, y + (h - 8) / 2, QuietPleaseScreen.TEXT);
         g.text(font, "Minecraft", left + rowW - font.width("Minecraft"), y + (h - 8) / 2, QuietPleaseScreen.MUTED);
     }

@@ -18,7 +18,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public final class SongPopup {
@@ -34,7 +33,7 @@ public final class SongPopup {
 
     private static String title = "";
     private static String subtitle = "";
-    private static Icons.Icon icon = new Icons.ItemIcon(ItemStack.EMPTY);
+    private static Icons.Icon icon = new Icons.ItemIcon(Items.AIR);
     private static long shownAt = -1;
     private static long previewAt = -1;
 
@@ -97,7 +96,7 @@ public final class SongPopup {
     /** Ornek kartin gorseli: "tek gorsel" seciliyse o, degilse muzik kutusu. */
     static Icons.Icon previewIcon() {
         Icons.Icon single = ModOptions.popupIconSingle ? Icons.resolve(ModOptions.popupIcon) : null;
-        return single != null ? single : new Icons.ItemIcon(QuietPleaseScreen.stack(Items.JUKEBOX));
+        return single != null ? single : new Icons.ItemIcon(Items.JUKEBOX);
     }
 
     public static void finishPreviewAnimation() {

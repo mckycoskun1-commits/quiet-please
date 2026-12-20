@@ -314,10 +314,7 @@ public final class ModOptions {
     // ---------------------------------------------------------------- dosya (MusicSettings okur/yazar)
 
     static void reset() {
-        nowPlayingText = true;
-        nowPlayingColor = 0x7EE08A;
-        nowPlayingShowMod = true;
-        menuCorner = MenuCorner.RIGHT_TOP;
+        resetMenu();
         pauseMenuButton = true;
         optionsButton = true;
         showAmbient = false;
@@ -340,6 +337,14 @@ public final class ModOptions {
         hudIndicator = false;
         resetHud();
         resetPanel();
+    }
+
+    /** Menu dugmesi ekranindaki ayarlar: kose, yanindaki sarki yazisi ve rengi. */
+    public static void resetMenu() {
+        nowPlayingText = true;
+        nowPlayingColor = 0x7EE08A;
+        nowPlayingShowMod = true;
+        menuCorner = MenuCorner.RIGHT_TOP;
     }
 
     public static void resetPopup() {
