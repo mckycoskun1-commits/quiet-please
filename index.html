@@ -462,6 +462,10 @@ section { padding: 96px 0; }
 .stage { margin: 0; background: #000000; border: 2px solid #0c0c0f; box-shadow: 0 0 0 2px var(--line-2); }
 .stage img { width: 100%; height: auto; aspect-ratio: 854 / 480; object-fit: contain; background: #000; }
 .stage figcaption { font-size: 18px; color: #d6d5dc; padding: 14px 20px; background: var(--surface); }
+.cu-banner { display: block; width: 100%; height: auto; margin: 0 0 28px; border: 2px solid #0c0c0f; box-shadow: 0 0 0 2px var(--line-2); }
+.cu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; }
+.cu-grid .stage img { aspect-ratio: auto; }
+.cu-grid h3 { margin: 0 0 6px; font-size: 22px; color: #ffc966; }
 .thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
 .thumbs button { padding: 0; border: 2px solid var(--line-2); background: #000; cursor: pointer; }
 .thumbs button img { aspect-ratio: 854 / 480; width: 100%; height: auto; object-fit: contain; opacity: 0.6; transition: opacity 0.15s; }
@@ -652,6 +656,7 @@ code {
     </a>
     <nav class="links" aria-label="Sections">
       <a href="#try">Try it</a>
+      <a href="#customize">Customize</a>
       <a href="#gap">Pauses</a>
       <a href="#download">Download</a>
       <a href="#faq">FAQ</a>
@@ -792,6 +797,32 @@ code {
     </div>
   </section>
 
+  <section id="customize">
+    <div class="sec-head">
+      <h2 class="shadow">Customization update</h2>
+      <p>Version 2.3.1 lets you make Quiet Please look the way you want: colors, themes, pictures and where everything sits.</p>
+    </div>
+    <img class="cu-banner" src="img/customization-banner.png" alt="Quiet Please 2.3.1 Customization Update banner with the panel in the Ocean and Rose themes and the song popup editor with its color wheel" width="1200" height="440">
+    <div class="cu-grid">
+      <figure class="stage">
+        <img src="img/popup-editor.gif" alt="Song popup settings: the example card is selected, resized from its top-left corner and recolored with the color wheel" width="854" height="480">
+        <figcaption><h3>Song popup editor</h3>Click the card, drag it, pull its top-left corner to resize it and open the color wheel from its top-right corner. Type a hex code if you like.</figcaption>
+      </figure>
+      <figure class="stage">
+        <img src="img/themes.gif" alt="The panel cycling through the Amber, Slate, Forest, Ocean, Rose and Mono themes" width="854" height="480">
+        <figcaption><h3>Six panel themes</h3>Amber, Slate, Forest, Ocean, Rose and Mono, plus background darkness and compact rows.</figcaption>
+      </figure>
+      <figure class="stage">
+        <img src="img/song-pictures.png" alt="The picture chooser with diamond items, and the panel showing a song with its own picture" width="1328" height="392">
+        <figcaption><h3>Song pictures</h3>Give any song an item from the game or your mods, or your own PNG from config/quietplease/icons.</figcaption>
+      </figure>
+      <figure class="stage">
+        <img src="img/customization-settings.png" alt="The Display tab with its Customization section and color wheel, and the Panel Look screen with a live preview" width="1328" height="392">
+        <figcaption><h3>Menu button, song on screen and more</h3>Put the menu button in any corner, color the now playing text, and turn on a small song text in the game HUD.</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section id="screenshots">
     <div class="sec-head">
       <h2 class="shadow">Screenshots</h2>
@@ -821,7 +852,7 @@ code {
   <section id="download">
     <div class="sec-head">
       <h2 class="shadow">Versions</h2>
-      <p>Version 2.3.0, client side only.</p>
+      <p>Version 2.3.1, client side only.</p>
     </div>
     <div class="vgrid" id="vgrid"></div>
     <p class="vnote">Click a loader to open its download page on CurseForge. The Fabric files need Fabric API. Up to Minecraft 26.3 they also run on Quilt; from 26.4 on, Quilt is no longer supported.</p>
@@ -907,6 +938,18 @@ code {
       <h2 class="shadow">What's new</h2>
     </div>
     <div class="changes">
+      <div class="rel">
+        <div class="rel-h"><span class="tag">2.3.1</span><h3>Customization update</h3></div>
+        <ul>
+          <li>Song popup editor: click the card to select it, drag it, pull its top-left corner to resize it and open the colors from its top-right corner. Pick a color on the color wheel and brightness bar or type a hex code</li>
+          <li>Song pictures: give any song an item from the game or your mods, or your own PNG from <code>config/quietplease/icons</code>. The popup can also show one picture for every song</li>
+          <li>Song on screen: a small always-on song text in the game HUD, off by default, that you can move, resize and color. It hides with F1 and F3 and has its own key</li>
+          <li>Panel look: six themes (Amber, Slate, Forest, Ocean, Rose and Mono), background darkness and compact rows, with a live preview</li>
+          <li>Menu button in any corner of the ESC and Options screens, with its own now playing text color</li>
+          <li>Jukebox, combat and Alt+Tab music volume are 0-100% sliders, and the fade time goes from 0 to 10 seconds</li>
+          <li>Minecraft 1.18.2 to 26.3 get their first update since 2.2.0</li>
+        </ul>
+      </div>
       <div class="rel">
         <div class="rel-h"><span class="tag">2.3.0</span><h3>Minecraft 26.4</h3></div>
         <ul>
@@ -2000,15 +2043,15 @@ code {
 
   var CF_FILES = "https://www.curseforge.com/minecraft/mc-mods/quiet-please/files/";
   var VERS = [
-    ["26.4.1", { f: 10444463, o: 10444590, n: 10444634, v: "2.3.0", nq: 1 }],
-    ["26.4", { f: 10444463, o: 10444546, n: 10444634, v: "2.3.0", nq: 1 }],
-    ["26.3", { f: 9707088, o: 9707073, n: 9707017 }],
-    ["26.2", { f: 9707096, o: 9707065, n: 9707029 }],
-    ["26.1.2", { f: 9707099, o: 9707058, n: 9707032 }],
-    ["1.21.1", { f: 9707103, o: 9707044, n: 9707039 }],
-    ["1.20.1", { f: 9707112, o: 9707047 }],
-    ["1.19.2", { f: 9707119, o: 9707050 }],
-    ["1.18.2", { f: 9707124, o: 9707056 }]
+    ["26.4.1", { f: 10461084, o: 10461094, n: 10461112, v: "2.3.1", nq: 1 }],
+    ["26.4", { f: 10461084, o: 10461097, n: 10461112, v: "2.3.1", nq: 1 }],
+    ["26.3", { f: 10461070, o: 10461079, n: 10461082, v: "2.3.1" }],
+    ["26.2", { f: 10461061, o: 10461064, n: 10461067, v: "2.3.1" }],
+    ["26.1.2", { f: 10461047, o: 10461048, n: 10461054, v: "2.3.1" }],
+    ["1.21.1", { f: 10461044, o: 10461045, n: 10461046, v: "2.3.1" }],
+    ["1.20.1", { f: 10461022, o: 10461039, v: "2.3.1" }],
+    ["1.19.2", { f: 10461015, o: 10461038, v: "2.3.1" }],
+    ["1.18.2", { f: 10461000, o: 10461037, v: "2.3.1" }]
   ];
   var LOADERS = [["f", "lf", "Fabric"], ["o", "lo", "Forge"], ["n", "ln2", "NeoForge"], ["f", "lq", "Quilt"]];
   VERS.forEach(function (v) {
@@ -2019,7 +2062,7 @@ code {
       var id = v[1][ld[0]];
       if (!id) return;
       if (ld[1] === "lq" && v[1].nq) return;
-      l += '<a class="' + ld[1] + '" href="' + CF_FILES + id + '" title="Download Quiet Please ' + (v[1].v || "2.2.0") + ' for ' + ld[2] + ' ' + v[0] + '">' + ld[2] + '</a>';
+      l += '<a class="' + ld[1] + '" href="' + CF_FILES + id + '" title="Download Quiet Please ' + (v[1].v || "2.3.1") + ' for ' + ld[2] + ' ' + v[0] + '">' + ld[2] + '</a>';
     });
     el.innerHTML = '<div class="v">' + v[0] + '</div><div class="l">' + l + '</div>';
     $("vgrid").appendChild(el);
