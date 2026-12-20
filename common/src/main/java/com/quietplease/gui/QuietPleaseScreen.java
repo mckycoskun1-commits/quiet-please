@@ -73,8 +73,10 @@ public class QuietPleaseScreen extends Screen {
     }
 
     private static final int NOW_PLAYING_Y = 56;
-    private static final int NOW_PLAYING_H = 16;
-    private static final int TOP = 78;
+    private static final int NOW_PLAYING_H = 26;
+    /** Su an calan cubugunda ust satir (ad) yuksekligi; alt satir ilerleme cubugu. */
+    private static final int NOW_PLAYING_LINE = 14;
+    private static final int TOP = 88;
     private static final int BOTTOM_MARGIN = 36;
     private static final int MAX_ROW_WIDTH = 420;
     /** Mod filtresindeki "★ Calma listesi" secenegi (bir mod kimligi olamaz). */
@@ -210,7 +212,7 @@ public class QuietPleaseScreen extends Screen {
         Component skipLabel = Lang.tr("screen.skip");
         int skipW = Math.max(46, font.width(skipLabel) + 10);
         skip = addRenderableWidget(Btn.builder(skipLabel, b -> MusicControl.skip())
-                .bounds(barRight() - skipW, NOW_PLAYING_Y, skipW, NOW_PLAYING_H)
+                .bounds(barRight() - skipW, NOW_PLAYING_Y, skipW, NOW_PLAYING_LINE)
                 .tooltip(Tooltip.create(Lang.tr("screen.skip.tooltip")))
                 .build());
 
@@ -338,7 +340,7 @@ public class QuietPleaseScreen extends Screen {
 
     private boolean overNowPlaying(double mouseX, double mouseY) {
         return mouseX >= barLeft() && mouseX < barTextRight()
-                && mouseY >= NOW_PLAYING_Y && mouseY < NOW_PLAYING_Y + NOW_PLAYING_H;
+                && mouseY >= NOW_PLAYING_Y && mouseY < NOW_PLAYING_Y + NOW_PLAYING_LINE;
     }
 
     /** Listenin ustunde: oyunda su an hangi parca caliyor (oyuncu muzigin adini bilmese de bulabilsin diye). */
@@ -349,16 +351,19 @@ public class QuietPleaseScreen extends Screen {
         skip.active = ((MusicManagerAccessor) minecraft.getMusicManager()).quietplease$getCurrentMusic() != null;
         int top = NOW_PLAYING_Y;
         boolean hover = !nowPlaying.isEmpty() && overNowPlaying(mouseX, mouseY);
-        g.fill(left, top, right, top + NOW_PLAYING_H, hover ? 0x5070D080 : PLAYING_BG);
+        g.fill(left, top, barRight(), top + NOW_PLAYING_H, PLAYING_BG);
+        if (hover) g.fill(left, top, right, top + NOW_PLAYING_LINE, 0x3070D080);
         g.fill(left, top, left + 2, top + NOW_PLAYING_H, nowPlaying.isEmpty() ? MUTED : PLAYING);
-        int textY = top + (NOW_PLAYING_H - 8) / 2;
+        int textY = top + (NOW_PLAYING_LINE - 8) / 2 + 1;
 
         if (nowPlaying.isEmpty()) {
-            g.drawString(font, Lang.tr("screen.now_playing.none"), left + 8, textY, MUTED);
+            seekSound = null;
+            g.drawString(font, Lang.tr("screen.now_playing.none"), left + 8, top + (NOW_PLAYING_H - 8) / 2, MUTED);
             return;
         }
         MusicTrack shown = nowPlaying.get(Math.floorMod(nowPlayingIndex, nowPlaying.size()));
-        drawEqualizer(g, left + 7, top + NOW_PLAYING_H - 4, PLAYING);
+        drawEqualizer(g, left + 7, top + NOW_PLAYING_H - 5, PLAYING);
+        renderSeekBar(g, shown, mouseX, mouseY);
         MutableComponent line = Lang.tr("screen.now_playing").append(" ")
                 .append(com.quietplease.Txt.literal(shown.title()).withStyle(s -> s.withColor(PLAYING & 0xFFFFFF)))
                 .append(com.quietplease.Txt.literal("  " + MusicLibrary.modName(shown.namespace())).withStyle(ChatFormatting.GRAY));
@@ -373,6 +378,94 @@ public class QuietPleaseScreen extends Screen {
         if (hover) Tooltip.next(Lang.tr("screen.now_playing.tooltip"));
     }
 
+    // ---------------------------------------------------------------- ilerleme cubugu
+
+    /** Ilerleme cubugunun sardigi ses; arka plan muzigi degilse (plak, ortam sesi) null. */
+    @Nullable
+    private net.minecraft.client.resources.sounds.SoundInstance seekSound;
+    private boolean seekDragging;
+    private double seekDragFraction;
+
+    /** Cubugun cizgisi: x0, x1, y (orta). */
+    private int[] seekLine() {
+        int top = NOW_PLAYING_Y + NOW_PLAYING_LINE;
+        int timeW = font.width("00:00");
+        int x0 = barLeft() + 20 + timeW + 6;
+        int x1 = barRight() - 6 - timeW - 6;
+        return new int[] {x0, x1, top + (NOW_PLAYING_H - NOW_PLAYING_LINE) / 2};
+    }
+
+    private boolean overSeekBar(double mx, double my) {
+        int[] l = seekLine();
+        return seekSound != null && mx >= l[0] - 3 && mx <= l[1] + 3 && my >= NOW_PLAYING_Y + NOW_PLAYING_LINE - 1
+                && my < NOW_PLAYING_Y + NOW_PLAYING_H;
+    }
+
+    private double fractionAt(double mx) {
+        int[] l = seekLine();
+        return net.minecraft.util.Mth.clamp((mx - l[0]) / Math.max(1, l[1] - l[0]), 0.0, 1.0);
+    }
+
+    /** Alt satir: gecen sure, cubuk, toplam sure. Cubuga tiklayip surukleyince sarkida o yere gidilir. */
+    private void renderSeekBar(GuiGraphics g, MusicTrack shown, int mouseX, int mouseY) {
+        net.minecraft.client.resources.sounds.SoundInstance sound = com.quietplease.music.MusicSeek.instanceOf(shown);
+        if (sound != seekSound) seekDragging = false;
+        seekSound = sound;
+        int[] l = seekLine();
+        int y = l[2];
+        int pos = sound == null ? -1 : com.quietplease.music.MusicSeek.positionSeconds(sound);
+        int len = sound == null ? -1 : com.quietplease.music.MusicSeek.lengthSeconds(sound);
+        boolean canSeek = len > 0;
+        if (!canSeek) seekDragging = false;
+        double fraction = seekDragging ? seekDragFraction : len > 0 && pos >= 0 ? Math.min(1.0, pos / (double) len) : 0;
+        int shownPos = seekDragging ? (int) Math.round(seekDragFraction * len) : pos;
+
+        int timeY = y - 4;
+        String elapsed = shownPos >= 0 ? formatTime(shownPos) : "--:--";
+        String total = len > 0 ? formatTime(len) : "--:--";
+        g.drawString(font, elapsed, l[0] - 6 - font.width(elapsed), timeY, seekDragging ? PLAYING : MUTED);
+        g.drawString(font, total, l[1] + 6, timeY, MUTED);
+
+        boolean hover = canSeek && (seekDragging || overSeekBar(mouseX, mouseY));
+        int h = hover ? 2 : 1;
+        g.fill(l[0], y - h, l[1], y + h, 0x40FFFFFF);
+        int fill = l[0] + (int) Math.round((l[1] - l[0]) * fraction);
+        g.fill(l[0], y - h, fill, y + h, PLAYING);
+        if (hover) {
+            g.fill(fill - 2, y - 4, fill + 2, y + 4, 0xFFFFFFFF);
+            if (!seekDragging) {
+                int at = (int) Math.round(fractionAt(mouseX) * len);
+                Tooltip.next(com.quietplease.Txt.literal(formatTime(at)));
+            }
+        }
+    }
+
+    /** 75 -> "1:15" */
+    private static String formatTime(int seconds) {
+        return seconds / 60 + ":" + String.format("%02d", seconds % 60);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
+        if (seekDragging) {
+            seekDragFraction = fractionAt(mouseX);
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (seekDragging) {
+            seekDragging = false;
+            var sound = seekSound;
+            int len = sound == null ? -1 : com.quietplease.music.MusicSeek.lengthSeconds(sound);
+            if (sound != null && len > 0) com.quietplease.music.MusicSeek.seek(sound, (int) Math.round(fractionAt(mouseX) * len));
+            return true;
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         // Mod filtresi: sol tik bir sonraki moda gecer (Minecraft'in kendi davranisi), sag tik bir oncekine doner.
@@ -383,6 +476,12 @@ public class QuietPleaseScreen extends Screen {
             modFilter = previous;
             rebuildList();
             modButton.playDownSound(minecraft.getSoundManager());
+            return true;
+        }
+        if (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && overSeekBar(mouseX, mouseY)
+                && com.quietplease.music.MusicSeek.lengthSeconds(seekSound) > 0) {
+            seekDragging = true;
+            seekDragFraction = fractionAt(mouseX);
             return true;
         }
         if (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && !nowPlaying.isEmpty() && overNowPlaying(mouseX, mouseY)) {
@@ -491,7 +590,7 @@ public class QuietPleaseScreen extends Screen {
         g.pose().pushPose();
         g.pose().translate(x + 2, y + 2, 0);
         g.pose().scale(inner / 16.0F, inner / 16.0F, 1.0F);
-        g.renderItem(LOGO_ITEM, 0, 0);
+        ItemArt.draw(g, Items.JUKEBOX, 0, 0);
         g.pose().popPose();
     }
 
@@ -548,7 +647,7 @@ public class QuietPleaseScreen extends Screen {
             g.fillGradient(left - 1, top + height, left + width + 3, top + height + 1, ACCENT_SOFT, ACCENT_SOFT);
 
             int midY = top + (height - 8) / 2;
-            g.renderItem(favorites ? STAR_ICON : ICON, left + 2, top + (height - 16) / 2);
+            ItemArt.draw(g, favorites ? Items.NETHER_STAR : Items.JUKEBOX, left + 2, top + (height - 16) / 2);
 
             allOff.setPosition(left + width - allOff.getWidth(), top + (height - allOff.getHeight()) / 2);
             allOn.setPosition(allOff.getX() - 4 - allOn.getWidth(), allOff.getY());
@@ -817,7 +916,7 @@ public class QuietPleaseScreen extends Screen {
         return new ItemStack(item);
     }
 
-    static ItemStack iconFor(MusicTrack track) {
+    static net.minecraft.world.item.Item iconFor(MusicTrack track) {
         return switch (track.kind()) {
             case DISC -> {
                 // Plak esyasini bulmaya calis: "minecraft:records/cat" -> "minecraft:music_disc_cat";
@@ -827,13 +926,13 @@ public class QuietPleaseScreen extends Screen {
                 track.events().forEach(e -> candidates.add(e.getPath().replace('.', '_')));
                 for (String path : candidates) {
                     ResourceLocation item = net.minecraft.resources.ResourceLocation.isValidResourceLocation(track.namespace() + ":" + path) ? new ResourceLocation(track.namespace(), path) : null;
-                    if (item != null && net.minecraft.core.Registry.ITEM.containsKey(item)) yield new ItemStack(net.minecraft.core.Registry.ITEM.get(item));
+                    if (item != null && net.minecraft.core.Registry.ITEM.containsKey(item)) yield net.minecraft.core.Registry.ITEM.get(item);
                 }
-                yield new ItemStack(Items.MUSIC_DISC_13);
+                yield Items.MUSIC_DISC_13;
             }
-            case MUSIC -> new ItemStack(Items.NOTE_BLOCK);
-            case OTHER -> new ItemStack(Items.AMETHYST_SHARD);
-            case NOTE -> new ItemStack(Items.BELL);
+            case MUSIC -> Items.NOTE_BLOCK;
+            case NOTE -> Items.BELL;
+            case OTHER -> Items.AMETHYST_SHARD;
         };
     }
 

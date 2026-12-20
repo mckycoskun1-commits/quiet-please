@@ -228,6 +228,10 @@ public final class MusicControl {
         MusicSettings.applyToPlayingSounds();
     }
 
+    public static long pausedAtMillis() {
+        return pausedAt;
+    }
+
     /** Duraklatilmis bir arka plan sarkisi var mi? */
     public static boolean isPaused() {
         return paused != null;

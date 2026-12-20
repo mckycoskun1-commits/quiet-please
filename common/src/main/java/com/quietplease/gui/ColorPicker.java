@@ -229,6 +229,9 @@ public final class ColorPicker {
 
     public void render(GuiGraphics g) {
         if (!open) return;
+        // 1.21.1: alttaki esya ve yazilar daha yuksek derinlikte; panel onlarin ustunde kalsin
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 400);
         g.fill(x, y, x + WIDTH, y + HEIGHT, BACKGROUND);
 
         ensureWheel();
@@ -249,6 +252,7 @@ public final class ColorPicker {
         g.fill(bx - 1, knob, bx + BAR_W + 1, knob + 1, 0xFFFFFFFF);
 
         hex.render(g.pose(), -1, -1, 0);
+        g.pose().popPose();
     }
 
     /** Cark dokusu sadece parlaklik degisince yeniden uretilir (ton ve doygunluk dokuda sabit). */
