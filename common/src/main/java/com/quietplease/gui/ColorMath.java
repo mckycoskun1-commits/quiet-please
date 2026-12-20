@@ -46,6 +46,14 @@ public final class ColorMath {
         return new float[] {h, max == 0 ? 0 : d / max, max};
     }
 
+    /** a'dan b'ye t oraninda karisim (t = 0 ise a, 1 ise b). */
+    public static int mix(int a, int b, float t) {
+        int r = Math.round((a >> 16 & 0xFF) + ((b >> 16 & 0xFF) - (a >> 16 & 0xFF)) * t);
+        int g = Math.round((a >> 8 & 0xFF) + ((b >> 8 & 0xFF) - (a >> 8 & 0xFF)) * t);
+        int bl = Math.round((a & 0xFF) + ((b & 0xFF) - (a & 0xFF)) * t);
+        return r << 16 | g << 8 | bl;
+    }
+
     public static String toHex(int rgb) {
         return String.format(Locale.ROOT, "#%06X", rgb & 0xFFFFFF);
     }

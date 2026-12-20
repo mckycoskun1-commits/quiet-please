@@ -13,4 +13,9 @@ public interface Platform {
     Music selectMusic(Music situational);
 
     boolean isDevelopment();
+
+    /** Geri bildirime eklenen bilgi: "Fabric", "Forge" ya da "NeoForge". */
+    String loaderName();
+
+    Optional<String> modVersion(String modId);
 }
