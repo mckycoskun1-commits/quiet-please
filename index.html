@@ -852,7 +852,7 @@ code {
   <section id="download">
     <div class="sec-head">
       <h2 class="shadow">Versions</h2>
-      <p>Version 2.3.1, client side only.</p>
+      <p>Version 2.4.0, client side only.</p>
     </div>
     <div class="vgrid" id="vgrid"></div>
     <p class="vnote">Click a loader to open its download page on CurseForge. The Fabric files need Fabric API. Up to Minecraft 26.3 they also run on Quilt; from 26.4 on, Quilt is no longer supported.</p>
@@ -898,7 +898,7 @@ code {
       <div class="qa"><h3>Where are my settings saved?</h3><p>In <code>config/quietplease.json</code>. Modpack makers can ship <code>config/quietplease-presets/default.json</code>: a new player starts with it, and their own changes are kept when the pack updates. <code>/quietplease export</code> and <code>import</code> save and load presets.</p></div>
       <div class="qa"><h3>Which languages are there?</h3><p>English, Turkish, German, Spanish, Russian, Brazilian Portuguese and Simplified Chinese. Other languages show the English text.</p></div>
       <div class="qa"><h3>Can I skip or pause a song with a key?</h3><p>Yes. Open the panel, Skip the current song, Previous song, Pause / resume the music, Favorite the current song, Never play the current song, Toggle playlist mode and Switch playlist all have key binds. They start unbound, so pick your own keys.</p></div>
-      <div class="qa"><h3>Can the music get quieter by itself?</h3><p>Yes. In the Behavior tab of Settings, it can turn down or mute while a jukebox plays nearby, while you Alt+Tab out of the game or during a fight. Songs can also fade in and out, and Alt+Tab silence mutes every game sound while you are tabbed out.</p></div>
+      <div class="qa"><h3>Can the music get quieter by itself?</h3><p>Yes. In the Behavior tab of Settings, it can turn down or mute while a jukebox plays nearby, while you Alt+Tab out of the game or during a fight. Songs can also fade in and out. The Alt+Tab option can lower only the music or mute every game sound while you are tabbed out.</p></div>
       <div class="qa"><h3>Some mod music is much louder than the rest. Can it match?</h3><p>Yes. Turn on Even out volume in the Behavior tab of Settings. Each song is measured once in the background, then every song plays at the level of Minecraft's own music.</p></div>
       <div class="qa"><h3>Can I turn off the song popup?</h3><p>Yes. Song popup in Settings turns it off. Popup settings changes its place, size, colors and text, and you can drag the example card where you want it.</p></div>
     </div>
@@ -938,6 +938,18 @@ code {
       <h2 class="shadow">What's new</h2>
     </div>
     <div class="changes">
+      <div class="rel">
+        <div class="rel-h"><span class="tag">2.4.0</span><h3>Player update</h3></div>
+        <ul>
+          <li>Seek bar: under Now playing in the panel there is a bar with the elapsed and total time. Click or drag it to jump anywhere in the song</li>
+          <li>Theme list: the Theme button opens every panel theme with its colors, hover one to preview it. Custom at the bottom lets you pick your own frame, panel, text and title colors</li>
+          <li>Simpler Display tab with four rows: Menu button, Song popup, Song on screen and Panel look. Each has its own settings button, and the menu button has a settings screen with a live preview</li>
+          <li>Song popup settings have a Test button that plays the popup once, and Song on screen has a text color button</li>
+          <li>One Alt+Tab option: Nothing, Lower music or Mute all</li>
+          <li>Feedback button at the bottom left of the settings: write a bug or an idea and send it through a form in your browser</li>
+          <li>Shorter texts in all seven languages, and on Minecraft 26.4 the jukebox logo and song icons show on the title screen again</li>
+        </ul>
+      </div>
       <div class="rel">
         <div class="rel-h"><span class="tag">2.3.1</span><h3>Customization update</h3></div>
         <ul>
@@ -2043,15 +2055,15 @@ code {
 
   var CF_FILES = "https://www.curseforge.com/minecraft/mc-mods/quiet-please/files/";
   var VERS = [
-    ["26.4.1", { f: 10461084, o: 10461094, n: 10461112, v: "2.3.1", nq: 1 }],
-    ["26.4", { f: 10461084, o: 10461097, n: 10461112, v: "2.3.1", nq: 1 }],
-    ["26.3", { f: 10461070, o: 10461079, n: 10461082, v: "2.3.1" }],
-    ["26.2", { f: 10461061, o: 10461064, n: 10461067, v: "2.3.1" }],
-    ["26.1.2", { f: 10461047, o: 10461048, n: 10461054, v: "2.3.1" }],
-    ["1.21.1", { f: 10461044, o: 10461045, n: 10461046, v: "2.3.1" }],
-    ["1.20.1", { f: 10461022, o: 10461039, v: "2.3.1" }],
-    ["1.19.2", { f: 10461015, o: 10461038, v: "2.3.1" }],
-    ["1.18.2", { f: 10461000, o: 10461037, v: "2.3.1" }]
+    ["26.4.1", { f: 10482455, o: 10482578, n: 10482681, v: "2.4.0", nq: 1 }],
+    ["26.4", { f: 10482455, o: 10482592, n: 10482681, v: "2.4.0", nq: 1 }],
+    ["26.3", { f: 10482443, o: 10482561, n: 10482661, v: "2.4.0" }],
+    ["26.2", { f: 10482413, o: 10482546, n: 10482638, v: "2.4.0" }],
+    ["26.1.2", { f: 10482392, o: 10482530, n: 10482620, v: "2.4.0" }],
+    ["1.21.1", { f: 10482375, o: 10482515, n: 10482606, v: "2.4.0" }],
+    ["1.20.1", { f: 10482357, o: 10482500, v: "2.4.0" }],
+    ["1.19.2", { f: 10482346, o: 10482482, v: "2.4.0" }],
+    ["1.18.2", { f: 10482303, o: 10482468, v: "2.4.0" }]
   ];
   var LOADERS = [["f", "lf", "Fabric"], ["o", "lo", "Forge"], ["n", "ln2", "NeoForge"], ["f", "lq", "Quilt"]];
   VERS.forEach(function (v) {
@@ -2062,7 +2074,7 @@ code {
       var id = v[1][ld[0]];
       if (!id) return;
       if (ld[1] === "lq" && v[1].nq) return;
-      l += '<a class="' + ld[1] + '" href="' + CF_FILES + id + '" title="Download Quiet Please ' + (v[1].v || "2.3.1") + ' for ' + ld[2] + ' ' + v[0] + '">' + ld[2] + '</a>';
+      l += '<a class="' + ld[1] + '" href="' + CF_FILES + id + '" title="Download Quiet Please ' + (v[1].v || "2.4.0") + ' for ' + ld[2] + ' ' + v[0] + '">' + ld[2] + '</a>';
     });
     el.innerHTML = '<div class="v">' + v[0] + '</div><div class="l">' + l + '</div>';
     $("vgrid").appendChild(el);
