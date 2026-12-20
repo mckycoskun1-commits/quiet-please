@@ -50,6 +50,14 @@ final class DevCustomizeTest {
     }
 
     private static void finish() {
+        // Deneme resimleri oyuncunun secicisinde kalmasin
+        try {
+            java.nio.file.Files.deleteIfExists(com.quietplease.gui.Icons.folder().resolve("qp-test.png"));
+            java.nio.file.Files.deleteIfExists(com.quietplease.gui.Icons.folder().resolve("qp-bad.png"));
+            com.quietplease.gui.Icons.reload();
+        } catch (java.io.IOException e) {
+            QuietPlease.LOGGER.warn("CUSTOMTEST deneme resimleri silinemedi", e);
+        }
         com.quietplease.music.MusicSettings.restoreOptions(backup);
         com.quietplease.music.MusicSettings.save();
         try {
@@ -192,7 +200,7 @@ final class DevCustomizeTest {
                 log("yeniden boyutlanmada tek menu dugmesi", count == 1 && b != null && b.getX() == 6 && b.getY() == 6, count + " dugme");
             }
             case 80 -> shot(mc, "custom-menu-left-top.png");
-            case 82 -> mc.gui.setScreen(new com.quietplease.gui.QuietPleaseSettingsScreen(null, com.quietplease.gui.QuietPleaseSettingsScreen.Tab.DISPLAY));
+            case 82 -> mc.gui.setScreen(new com.quietplease.gui.MenuButtonSettingsScreen(null));
             case 84 -> {
                 var b = buttonWithText(s, Lang.tr("settings.now_playing_color").getString());
                 if (b != null) {
@@ -204,9 +212,15 @@ final class DevCustomizeTest {
                 if (open) hex.setValue("#FFA040");
                 log("yazi rengi carki", open && ModOptions.nowPlayingColor == 0xFFA040, String.format("#%06X", ModOptions.nowPlayingColor));
             }
-            case 88 -> shot(mc, "custom-settings-display.png");
-            // ---- Oyun ekranindaki sarki gostergesi: ayar ekrani
+            case 87 -> shot(mc, "custom-menu-settings.png");
+            case 88 -> mc.gui.setScreen(new com.quietplease.gui.QuietPleaseSettingsScreen(null, com.quietplease.gui.QuietPleaseSettingsScreen.Tab.DISPLAY));
             case 90 -> {
+                log("ekran sekmesinde 4 satir", buttonWithText(s, Lang.tr("settings.customize.hud").getString()) != null
+                        && buttonWithText(s, Lang.tr("settings.panel_settings").getString()) != null, "");
+                shot(mc, "custom-settings-display.png");
+            }
+            // ---- Oyun ekranindaki sarki gostergesi: ayar ekrani
+            case 91 -> {
                 ModOptions.resetHud();
                 mc.gui.setScreen(new com.quietplease.gui.HudSettingsScreen(null));
             }
@@ -244,6 +258,13 @@ final class DevCustomizeTest {
                 if (open) hex.setValue("#C79BFF");
                 log("gosterge rengi", open && ModOptions.hudColor == 0xC79BFF, String.format("#%06X", ModOptions.hudColor));
             }
+            case 97 -> {
+                pressButton(s, Lang.tr("settings.now_playing_color").getString());
+                EditBox hex = hexBox(s);
+                boolean open = hex != null && hex.isVisible();
+                if (open) hex.setValue("#FFD060");
+                log("gosterge yazi rengi dugmesi", open && ModOptions.hudColor == 0xFFD060, String.format("#%06X", ModOptions.hudColor));
+            }
             case 99 -> shot(mc, "custom-hud-settings.png");
             // ---- Panel gorunumu
             case 101 -> {
@@ -252,8 +273,27 @@ final class DevCustomizeTest {
                 ModOptions.panelCompact = true;
                 mc.gui.setScreen(new com.quietplease.gui.PanelSettingsScreen(null));
             }
-            case 104 -> shot(mc, "custom-panel-settings.png");
-            case 106 -> mc.gui.setScreen(new com.quietplease.gui.QuietPleaseScreen(null));
+            case 102 -> pressButton(s, net.minecraft.network.chat.CommonComponents.optionNameValue(Lang.tr("panel.theme"), com.quietplease.gui.PanelTheme.OCEAN.displayName()).getString());
+            case 103 -> shot(mc, "custom-theme-list.png");
+            case 104 -> {
+                var b = buttonWithText(s, net.minecraft.network.chat.CommonComponents.optionNameValue(Lang.tr("panel.theme"), com.quietplease.gui.PanelTheme.OCEAN.displayName()).getString());
+                if (b != null) {
+                    double x = b.getX() + 40;
+                    double y = b.getY() + b.getHeight() + 2 + 2 + (com.quietplease.gui.PanelTheme.values().length - 1) * 14 + 7;
+                    click(s, x, y);
+                    release(s, x, y);
+                }
+                EditBox hex = hexBox(s);
+                boolean open = hex != null && hex.isVisible();
+                if (open) hex.setValue("#40E0A0");
+                log("tema listesinden ozel tema ve cerceve rengi", ModOptions.panelTheme == com.quietplease.gui.PanelTheme.CUSTOM && open && ModOptions.customAccent == 0x40E0A0,
+                        ModOptions.panelTheme.id + " " + String.format("#%06X", ModOptions.customAccent));
+            }
+            case 105 -> shot(mc, "custom-panel-settings.png");
+            case 106 -> {
+                ModOptions.panelTheme = com.quietplease.gui.PanelTheme.OCEAN;
+                mc.gui.setScreen(new com.quietplease.gui.QuietPleaseScreen(null));
+            }
             case 112 -> shot(mc, "custom-panel-ocean.png");
             case 113 -> {
                 ModOptions.panelTheme = com.quietplease.gui.PanelTheme.ROSE;
@@ -330,16 +370,75 @@ final class DevCustomizeTest {
                 ModOptions.popupIconSingle = false;
                 log("bildirimde sarkinin kendi gorseli", track != null && com.quietplease.gui.Icons.forPopup(track) instanceof com.quietplease.gui.Icons.FileIcon, "");
                 ModOptions.popupIconSingle = false;
+                log("ana menude yedek esya resimleri", com.quietplease.gui.ItemArt.fallbackReady(net.minecraft.world.item.Items.JUKEBOX)
+                        && com.quietplease.gui.ItemArt.fallbackReady(net.minecraft.world.item.Items.MUSIC_DISC_CAT), "");
+                mc.gui.setScreen(com.quietplease.gui.IconPickerScreen.forPopup(null));
+            }
+            case 140 -> pressButton(s, Lang.tr("icon.none").getString());
+            case 141 -> {
+                boolean none = !ModOptions.popupShowIcon;
+                mc.gui.setScreen(com.quietplease.gui.IconPickerScreen.forPopup(null));
+                log("bildirim secicisi: resim yok", none, "");
+            }
+            case 142 -> pressButton(s, Lang.tr("icon.song_own").getString());
+            case 143 -> {
+                log("bildirim secicisi: sarkinin kendi", ModOptions.popupShowIcon && !ModOptions.popupIconSingle, "");
                 mc.gui.setScreen(new com.quietplease.gui.QuietPleaseScreen(null));
             }
             case 145 -> shot(mc, "custom-icon-panel.png");
             case 147 -> {
+                seekSound = anyMusic();
+                if (seekSound != null) com.quietplease.music.MusicSeek.seek(seekSound, 30);
+                else QuietPlease.LOGGER.warn("CUSTOMTEST sarma: calan muzik yok");
+            }
+            case 149 -> {
+                var mode = ModOptions.unfocused;
+                int level = ModOptions.unfocusedVolume;
+                java.util.function.Function<String, String> conv = json -> {
+                    ModOptions.unfocusedVolume = 30;
+                    ModOptions.read(com.google.gson.JsonParser.parseString(json).getAsJsonObject());
+                    return ModOptions.unfocused.id + "/" + ModOptions.unfocusedVolume;
+                };
+                String a = conv.apply("{\"unfocusedVolume\":0,\"muteAllUnfocused\":false}");
+                String b = conv.apply("{\"unfocusedVolume\":100,\"muteAllUnfocused\":true}");
+                String c = conv.apply("{\"unfocusedVolume\":100,\"muteAllUnfocused\":false}");
+                String d = conv.apply("{\"unfocused\":\"lower\",\"unfocusedVolume\":40}");
+                log("eski alt+tab ayarlari tek ayara cevrilir", a.equals("lower/0") && b.equals("mute/30") && c.equals("off/30") && d.equals("lower/40"),
+                        a + " " + b + " " + c + " " + d);
+                ModOptions.unfocused = mode;
+                ModOptions.unfocusedVolume = level;
+            }
+            case 207 -> {
+                if (seekSound != null) {
+                    int pos = com.quietplease.music.MusicSeek.positionSeconds(seekSound);
+                    boolean alive = anyMusic() == seekSound;
+                    log("sarkida ileri sarma", alive && pos >= 30 && pos <= 36 && com.quietplease.music.MusicSeek.SWAPS.get() > 0,
+                            "konum " + pos + " sn, akis " + com.quietplease.music.MusicSeek.SWAPS.get() + ", caliyor " + alive);
+                }
+            }
+            case 209 -> shot(mc, "custom-seek.png");
+            case 210 -> mc.gui.setScreen(new com.quietplease.gui.QuietPleaseSettingsScreen(null, com.quietplease.gui.QuietPleaseSettingsScreen.Tab.BEHAVIOR));
+            case 213 -> {
+                shot(mc, "custom-settings-behavior.png");
+                boolean button = buttonWithText(s, Lang.tr("feedback.button").getString()) != null;
+                java.net.URI uri = com.quietplease.gui.FeedbackScreen.formUri("Merhaba & test: \u00e7al\u0131yor? 100%");
+                String u = uri.toString();
+                QuietPlease.LOGGER.info("CUSTOMTEST geri bildirim linki: {}", u);
+                log("geri bildirim dugmesi ve form linki", button && u.startsWith("https://docs.google.com/forms/") && u.contains("entry.2115497852=Merhaba%20%26%20test")
+                        && u.contains("Quiet%20Please%20") && !u.contains("+"), u.length() + " karakter");
+                mc.gui.setScreen(new com.quietplease.gui.FeedbackScreen(s));
+            }
+            case 214 -> {
+                for (var c : s.children()) if (c instanceof net.minecraft.client.gui.components.MultiLineEditBox b) b.setValue("The seek bar is great. Could it also show the next song?");
+            }
+            case 216 -> shot(mc, "custom-feedback.png");
+            case 218 -> {
                 if (track != null) com.quietplease.music.TrackIcons.set(track.id(), null);
                 mc.gui.setScreen(null);
                 finish();
                 QuietPlease.LOGGER.info("CUSTOMTEST bitti");
             }
-            case 155 -> mc.stop();
+            case 226 -> mc.stop();
             default -> {}
         }
     }
@@ -385,6 +484,18 @@ final class DevCustomizeTest {
     }
 
     /** Gorsel secicideki i. hucrenin ortasi (IconPickerScreen ile ayni yerlesim). */
+    private static net.minecraft.client.resources.sounds.SoundInstance seekSound;
+
+    /** Calan bir arka plan muzigi sesi (menu muzigi). */
+    private static net.minecraft.client.resources.sounds.SoundInstance anyMusic() {
+        var engine = ((com.quietplease.mixin.SoundManagerAccessor) Minecraft.getInstance().getSoundManager()).quietplease$getSoundEngine();
+        for (var e : ((com.quietplease.mixin.SoundEngineAccessor) engine).quietplease$getInstanceToChannel().entrySet()) {
+            if (e.getKey().getSource() == net.minecraft.sounds.SoundSource.MUSIC && !e.getValue().isStopped()
+                    && !(e.getKey() instanceof com.quietplease.music.MusicPreview.PreviewSound)) return e.getKey();
+        }
+        return null;
+    }
+
     private static double[] cell(Screen s, int i) {
         int w = Math.min(s.width - 40, 360);
         w -= w % 20;
