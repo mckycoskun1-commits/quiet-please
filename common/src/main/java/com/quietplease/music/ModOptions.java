@@ -45,6 +45,30 @@ public final class ModOptions {
         }
     }
 
+    /** Alt+Tab ile oyundan cikinca ne olur. */
+    public enum Unfocused {
+        OFF("off"),
+        /** Sadece muzik unfocusedVolume yuzdesine iner. */
+        LOWER("lower"),
+        /** Butun oyun sesleri duyulmayacak kadar kisilir. */
+        MUTE("mute");
+
+        public final String id;
+
+        Unfocused(String id) {
+            this.id = id;
+        }
+
+        public Component displayName() {
+            return Lang.tr("behavior.alt_tab." + id);
+        }
+
+        static Unfocused byId(String id) {
+            for (Unfocused u : values()) if (u.id.equals(id)) return u;
+            return OFF;
+        }
+    }
+
     public static final int GAP_SLIDER_MAX_SECONDS = 1200;
 
     public static boolean nowPlayingText = true;
@@ -85,6 +109,11 @@ public final class ModOptions {
     public static com.quietplease.gui.PanelTheme panelTheme = com.quietplease.gui.PanelTheme.AMBER;
     public static int panelOpacity = 69;
     public static boolean panelCompact = false;
+    /** Ozel temanin dort rengi: cerceve, arka plan, yazi, baslik. Diger renkler bunlardan turetilir. */
+    public static int customAccent = 0xE89A3C;
+    public static int customBase = 0x100C08;
+    public static int customText = 0xF2E6C9;
+    public static int customHighlight = 0xFFC966;
     public static final int PANEL_OPACITY_MIN = 30;
 
     /** Oyun ekraninda surekli duran "calan sarki" gostergesi. */
@@ -113,7 +142,9 @@ public final class ModOptions {
     public static final int[] FAVORITE_VALUES = {1, 2, 3, 5};
 
     public static int jukeboxVolume = 0;
-    public static int unfocusedVolume = 100;
+    public static Unfocused unfocused = Unfocused.OFF;
+    /** "Muzigi kis" seciliyken muzigin indigi yuzde. */
+    public static int unfocusedVolume = 30;
     public static int combatVolume = 100;
     public static int fadeSeconds = 2;
     public static int noRepeat = 5;
@@ -122,8 +153,6 @@ public final class ModOptions {
     public static boolean normalize = false;
     /** Kendi muzik klasorundeki sarkilar oyunun arka plan muzigine karissin mi. */
     public static boolean customInBackground = true;
-    /** Alt+Tab ile oyundan cikinca butun oyun sesleri (muzik, efektler, ortam) duyulmayacak kadar kisilir. */
-    public static boolean muteAllUnfocused = false;
 
     public enum MenuCorner {
         RIGHT_TOP("right_top", true, true),
@@ -314,10 +343,7 @@ public final class ModOptions {
     // ---------------------------------------------------------------- dosya (MusicSettings okur/yazar)
 
     static void reset() {
-        nowPlayingText = true;
-        nowPlayingColor = 0x7EE08A;
-        nowPlayingShowMod = true;
-        menuCorner = MenuCorner.RIGHT_TOP;
+        resetMenu();
         pauseMenuButton = true;
         optionsButton = true;
         showAmbient = false;
@@ -328,18 +354,26 @@ public final class ModOptions {
         songPopup = true;
         fadeOnSkip = true;
         jukeboxVolume = 0;
-        unfocusedVolume = 100;
+        unfocused = Unfocused.OFF;
+        unfocusedVolume = 30;
         combatVolume = 100;
         fadeSeconds = 2;
         noRepeat = 5;
         favoriteWeight = 2;
         normalize = false;
         customInBackground = true;
-        muteAllUnfocused = false;
         resetPopup();
         hudIndicator = false;
         resetHud();
         resetPanel();
+    }
+
+    /** Menu dugmesi ekranindaki ayarlar: kose, yanindaki sarki yazisi ve rengi. */
+    public static void resetMenu() {
+        nowPlayingText = true;
+        nowPlayingColor = 0x7EE08A;
+        nowPlayingShowMod = true;
+        menuCorner = MenuCorner.RIGHT_TOP;
     }
 
     public static void resetPopup() {
@@ -364,6 +398,10 @@ public final class ModOptions {
         panelTheme = com.quietplease.gui.PanelTheme.AMBER;
         panelOpacity = 69;
         panelCompact = false;
+        customAccent = 0xE89A3C;
+        customBase = 0x100C08;
+        customText = 0xF2E6C9;
+        customHighlight = 0xFFC966;
     }
 
     public static void resetHud() {
@@ -377,7 +415,7 @@ public final class ModOptions {
         hudShowIdle = false;
     }
 
-    static void read(JsonObject o) {
+    public static void read(JsonObject o) {
         reset();
         if (o == null) return;
         nowPlayingText = bool(o, "nowPlayingText", nowPlayingText);
@@ -411,6 +449,10 @@ public final class ModOptions {
         if (o.has("panelTheme")) panelTheme = com.quietplease.gui.PanelTheme.byId(string(o, "panelTheme"));
         panelOpacity = integer(o, "panelOpacity", panelOpacity, PANEL_OPACITY_MIN, 100);
         panelCompact = bool(o, "panelCompact", panelCompact);
+        customAccent = color(o, "customAccent", customAccent);
+        customBase = color(o, "customBase", customBase);
+        customText = color(o, "customText", customText);
+        customHighlight = color(o, "customHighlight", customHighlight);
         hudIndicator = bool(o, "hudIndicator", hudIndicator);
         if (o.has("hudPosition")) hudPosition = PopupPosition.byId(string(o, "hudPosition"));
         hudOffsetX = integer(o, "hudOffsetX", hudOffsetX, 0, POPUP_OFFSET_X_MAX);
@@ -428,7 +470,11 @@ public final class ModOptions {
         favoriteWeight = choice(o, "favoriteWeight", favoriteWeight, FAVORITE_VALUES);
         normalize = bool(o, "normalize", normalize);
         customInBackground = bool(o, "customInBackground", customInBackground);
-        muteAllUnfocused = bool(o, "muteAllUnfocused", muteAllUnfocused);
+        if (o.has("unfocused")) unfocused = Unfocused.byId(string(o, "unfocused"));
+        else if (bool(o, "muteAllUnfocused", false)) unfocused = Unfocused.MUTE;
+        else if (o.has("unfocusedVolume") && unfocusedVolume < 100) unfocused = Unfocused.LOWER;
+        else unfocused = Unfocused.OFF;
+        if (unfocusedVolume >= 100) unfocusedVolume = 30;
         MusicMixer.optionsChanged();
     }
 
@@ -473,6 +519,10 @@ public final class ModOptions {
         o.addProperty("panelTheme", panelTheme.id);
         o.addProperty("panelOpacity", panelOpacity);
         o.addProperty("panelCompact", panelCompact);
+        o.addProperty("customAccent", hex(customAccent));
+        o.addProperty("customBase", hex(customBase));
+        o.addProperty("customText", hex(customText));
+        o.addProperty("customHighlight", hex(customHighlight));
         o.addProperty("hudIndicator", hudIndicator);
         o.addProperty("hudPosition", hudPosition.id);
         o.addProperty("hudOffsetX", hudOffsetX);
@@ -484,7 +534,7 @@ public final class ModOptions {
         o.addProperty("hudShowIdle", hudShowIdle);
         o.addProperty("jukeboxVolume", jukeboxVolume);
         o.addProperty("unfocusedVolume", unfocusedVolume);
-        o.addProperty("muteAllUnfocused", muteAllUnfocused);
+        o.addProperty("unfocused", unfocused.id);
         o.addProperty("combatVolume", combatVolume);
         o.addProperty("fadeSeconds", fadeSeconds);
         o.addProperty("noRepeat", noRepeat);

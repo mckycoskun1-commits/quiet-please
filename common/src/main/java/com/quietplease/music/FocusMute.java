@@ -26,7 +26,7 @@ public final class FocusMute {
 
     /** Her tick: odak ya da ayar degisince calan butun seslerin seviyesi yeniden hesaplanir. */
     public static void clientTick(Minecraft mc) {
-        boolean shouldMute = ModOptions.muteAllUnfocused && !mc.isWindowActive();
+        boolean shouldMute = ModOptions.unfocused == ModOptions.Unfocused.MUTE && !mc.isWindowActive();
         if (shouldMute == muted) return;
         muted = shouldMute;
         refreshAll(mc);

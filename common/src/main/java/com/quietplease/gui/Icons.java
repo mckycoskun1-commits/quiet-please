@@ -19,7 +19,7 @@ import javax.annotation.Nullable;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
 
 /**
  * Sarki gorselleri: otomatik gorsel (plak / nota blogu / can), oyuncunun sectigi esya ya da
@@ -36,10 +36,10 @@ public final class Icons {
         void draw(GuiGraphicsExtractor g, int x, int y);
     }
 
-    public record ItemIcon(ItemStack stack) implements Icon {
+    public record ItemIcon(Item item) implements Icon {
         @Override
         public void draw(GuiGraphicsExtractor g, int x, int y) {
-            g.item(stack, x, y);
+            ItemArt.draw(g, item, x, y);
         }
     }
 
@@ -84,7 +84,7 @@ public final class Icons {
         if (spec.startsWith("item:")) {
             Identifier id = Identifier.tryParse(spec.substring(5));
             if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) return null;
-            return new ItemIcon(QuietPleaseScreen.stack(BuiltInRegistries.ITEM.getValue(id)));
+            return new ItemIcon(BuiltInRegistries.ITEM.getValue(id));
         }
         String name = spec.substring(5);
         return texture(name) != null ? new FileIcon(name) : null;

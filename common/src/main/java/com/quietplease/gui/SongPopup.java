@@ -18,7 +18,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public final class SongPopup {
@@ -34,9 +33,11 @@ public final class SongPopup {
 
     private static String title = "";
     private static String subtitle = "";
-    private static Icons.Icon icon = new Icons.ItemIcon(ItemStack.EMPTY);
+    private static Icons.Icon icon = new Icons.ItemIcon(Items.AIR);
     private static long shownAt = -1;
     private static long previewAt = -1;
+    /** Test dugmesiyle: ornek kart oyundaki gibi girer, bekler, cikar, sonra yine gelir. */
+    private static boolean previewFullCycle;
 
     private SongPopup() {}
 
@@ -97,7 +98,7 @@ public final class SongPopup {
     /** Ornek kartin gorseli: "tek gorsel" seciliyse o, degilse muzik kutusu. */
     static Icons.Icon previewIcon() {
         Icons.Icon single = ModOptions.popupIconSingle ? Icons.resolve(ModOptions.popupIcon) : null;
-        return single != null ? single : new Icons.ItemIcon(QuietPleaseScreen.stack(Items.JUKEBOX));
+        return single != null ? single : new Icons.ItemIcon(Items.JUKEBOX);
     }
 
     public static void finishPreviewAnimation() {
@@ -106,6 +107,12 @@ public final class SongPopup {
 
     public static void replayPreview() {
         previewAt = Util.getMillis();
+        previewFullCycle = false;
+    }
+
+    public static void testPreview() {
+        previewAt = Util.getMillis();
+        previewFullCycle = true;
     }
 
     public static void renderHud(GuiGraphicsExtractor g) {
@@ -147,6 +154,12 @@ public final class SongPopup {
     public static void renderPreview(GuiGraphicsExtractor g, boolean highlight) {
         long age = previewAt < 0 ? SLIDE_IN_MS : Util.getMillis() - previewAt;
         double visible = age < SLIDE_IN_MS ? easeOut(age / (double) SLIDE_IN_MS) : 1;
+        if (previewFullCycle) {
+            long outAt = SLIDE_IN_MS + holdMs();
+            if (age >= outAt + SLIDE_OUT_MS + 300) replayPreview();
+            else if (age >= outAt + SLIDE_OUT_MS) return;
+            else if (age >= outAt) visible = 1 - easeOut((age - outAt) / (double) SLIDE_OUT_MS);
+        }
         Layout l = draw(g, exampleTitle(), "Quiet Please", previewIcon(), visible);
         if (highlight) g.outline(l.x - 2, l.y - 2, l.outerW + 4, l.outerH + 4, 0xFFFFFFFF);
     }
