@@ -53,4 +53,5 @@ promo/voice/.venv/
 promo/voice/models/
 promo/videos/voice-*/
 promo/sfx/files/
+promo/music/
 promo/voice/takes/
