@@ -45,14 +45,24 @@ public final class PromoDirector {
     private static final boolean SCOUT = System.getenv("PROMO_SCOUT") != null;
     private static final boolean AUDIO_ONLY = System.getenv("PROMO_AUDIO_ONLY") != null;
     private static final boolean MANNEQUIN = System.getenv("PROMO_MANNEQUIN") != null;
+    private static final boolean V24 = System.getenv("PROMO_V24") != null;
+    private static final boolean SNOW_SCOUT = System.getenv("PROMO_SNOWSCOUT") != null;
 
     private static final long SEED = 1152036L;
-    private static final double SHOT_X = -2768.5;
-    private static final double SHOT_Y = 98.0;
-    private static final double SHOT_Z = 2934.5;
-    private static final float SHOT_YAW = 90.0F;
-    private static final float SHOT_PITCH = 6.0F;
-    private static final int SHOT_TIME = 12250;
+    private static double SHOT_X = -2768.5;
+    private static double SHOT_Y = 98.0;
+    private static double SHOT_Z = 2934.5;
+    private static float SHOT_YAW = 90.0F;
+    private static float SHOT_PITCH = 6.0F;
+    private static int SHOT_TIME = 12250;
+
+    private static final double SNOW_X = 0;
+    private static final double SNOW_Y = 0;
+    private static final double SNOW_Z = 0;
+    private static final float SNOW_YAW = -90.0F;
+    private static final float SNOW_PITCH = 0.0F;
+    private static final int SNOW_TIME = 300;
+    private static final Identifier CLUB = Identifier.fromNamespaceAndPath("quietplease_music", "club_love");
 
     private static int[] SCOUT_TIMES = {12000, 12400, 12650};
 
@@ -146,6 +156,10 @@ public final class PromoDirector {
     private static void run(Minecraft mc) throws Exception {
         switch (phase) {
             case 0 -> {
+                if (V24 && phaseStart == 0) {
+                    phaseStart = 1;
+                    useSnowShot();
+                }
                 if (mc.screen instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen) {
                     mc.options.onboardAccessibility = false;
                     mc.setScreen(new TitleScreen(true));
@@ -161,6 +175,7 @@ public final class PromoDirector {
                 mc.options.exclusiveFullscreen().set(false);
                 mc.options.renderDistance().set(RENDER_DISTANCE);
                 setupWindow(mc);
+                if (V24) mc.resizeGui();
                 mc.options.pauseOnLostFocus = false;
                 mc.options.tutorialStep = net.minecraft.client.tutorial.TutorialSteps.NONE;
                 mc.options.joinedFirstServer = true;
@@ -192,6 +207,7 @@ public final class PromoDirector {
                     BlockPos origin = mc.player.blockPosition();
                     String fixed = System.getenv("PROMO_SHOTS");
                     String times = System.getenv("PROMO_TIMES");
+                    if (SNOW_SCOUT) SCOUT_TIMES = new int[]{23500, 300, 1200};
                     if (times != null) SCOUT_TIMES = java.util.Arrays.stream(times.split(",")).mapToInt(s -> Integer.parseInt(s.trim())).toArray();
                     server.execute(() -> {
                         worldRules(server, SCOUT_TIMES[0]);
@@ -200,7 +216,9 @@ public final class PromoDirector {
                                 String[] v = part.trim().split(" ");
                                 shots.add(new Shot(Double.parseDouble(v[0]), Double.parseDouble(v[1]), Double.parseDouble(v[2]),
                                         Float.parseFloat(v[3]), Float.parseFloat(v[4]), 0));
-                            }                        } else {
+                            }                        } else if (SNOW_SCOUT) {
+                            findSnowShots(server.overworld(), origin);
+                        } else {
                             findShots(server.overworld(), origin);
                         }
                         scoutReady = true;
@@ -249,14 +267,18 @@ public final class PromoDirector {
                     return;
                 }
                 mc.getMusicManager().stopPlaying();
-                preparePlaylist();
-                Playlist.playNow(Playlist.tracks().indexOf(SWEDEN));
+                if (V24) {
+                    preparePlaylist24();
+                } else {
+                    preparePlaylist();
+                    Playlist.playNow(Playlist.tracks().indexOf(SWEDEN));
+                }
                 phase = 3;
                 phaseStart = now();
             }
             case 3 -> {
                 applyCamera(mc);
-                if (now() - phaseStart < SWEDEN_LEAD_MS) return;
+                if (now() - phaseStart < (V24 ? 4000 : SWEDEN_LEAD_MS)) return;
                 mc.getToastManager().clear();
                 if (!AUDIO_ONLY) startFfmpeg();
                 phase = 4;
@@ -270,7 +292,8 @@ public final class PromoDirector {
                 mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 2.0F, 1.0F));
                 mc.setScreen(new FlashScreen());
                 mark("cue1");
-                buildTimeline(mc);
+                if (V24) buildTimeline24(mc);
+                else buildTimeline(mc);
                 phase = 5;
             }
             case 5 -> {
@@ -880,6 +903,481 @@ public final class PromoDirector {
         at(d + 31200, () -> cue(mc, "cue4", true));
         at(d + 31300, () -> mc.setScreen(null));
         at(d + 32200, () -> mark("stop"));
+    }
+
+    private static void useSnowShot() {
+        String shot = System.getenv("PROMO_SHOT");
+        String time = System.getenv("PROMO_TIME");
+        SHOT_X = SNOW_X;
+        SHOT_Y = SNOW_Y;
+        SHOT_Z = SNOW_Z;
+        SHOT_YAW = SNOW_YAW;
+        SHOT_PITCH = SNOW_PITCH;
+        SHOT_TIME = SNOW_TIME;
+        if (shot != null) {
+            String[] v = shot.trim().split(" ");
+            SHOT_X = Double.parseDouble(v[0]);
+            SHOT_Y = Double.parseDouble(v[1]);
+            SHOT_Z = Double.parseDouble(v[2]);
+            SHOT_YAW = Float.parseFloat(v[3]);
+            SHOT_PITCH = Float.parseFloat(v[4]);
+        }
+        if (time != null) SHOT_TIME = Integer.parseInt(time.trim());
+        camYaw = SHOT_YAW;
+        camPitch = SHOT_PITCH;
+    }
+
+    private static void findSnowShots(ServerLevel level, BlockPos origin) {
+        List<BlockPos> seen = new ArrayList<>();
+        int[][] starts = {{0, 0}, {1500, 0}, {-1500, 0}, {0, 1500}, {0, -1500}};
+        for (int[] st : starts) {
+            BlockPos from = origin.offset(st[0], 0, st[1]);
+            for (var key : List.of(Biomes.SNOWY_SLOPES, Biomes.GROVE)) {
+                var found = level.findClosestBiome3d(h -> h.is(key), from, 2400, 32, 64);
+                if (found == null) continue;
+                BlockPos p = found.getFirst();
+                if (seen.stream().anyMatch(q -> Math.hypot(q.getX() - p.getX(), q.getZ() - p.getZ()) < 300)) continue;
+                seen.add(p);
+                Shot s = snowCamera(level, p.getX(), p.getZ());
+                QuietPlease.LOGGER.info("PROMO snow candidate {} {} {} -> {}", key, p.getX(), p.getZ(), s);
+                if (s != null) shots.add(s);
+                if (shots.size() >= 5) return;
+            }
+        }
+    }
+
+    private static Shot snowCamera(ServerLevel level, int x, int z) {
+        Shot best = null;
+        for (int dx = -24; dx <= 24; dx += 24) {
+            for (int dz = -24; dz <= 24; dz += 24) {
+                int cx = x + dx;
+                int cz = z + dz;
+                int g = topY(level, cx, cz);
+                if (!level.getBlockState(new BlockPos(cx, g - 1, cz)).getFluidState().isEmpty()) continue;
+                double ex = cx + 0.5;
+                double ey = g + 3 + 1.62;
+                double ez = cz + 0.5;
+                for (float yaw = -180.0F; yaw < 180.0F; yaw += 30.0F) {
+                    if (!clear(level, ex, ey, ez, yaw, 0, 28)) continue;
+                    if (!clear(level, ex, ey, ez, yaw, 6, 14)) continue;
+                    double[] d = dir(yaw, 0);
+                    int rise = -999;
+                    int riseAt = 100;
+                    for (int k = 60; k <= 320; k += 20) {
+                        int h = topY(level, (int) Math.floor(ex + d[0] * k), (int) Math.floor(ez + d[2] * k)) - g;
+                        if (h > rise) {
+                            rise = h;
+                            riseAt = k;
+                        }
+                    }
+                    double east = Math.abs(Math.floorMod((int) yaw + 90 + 180, 360) - 180);
+                    int score = Math.min(rise, 140) + (east <= 30 ? 30 : east <= 60 ? 15 : 0);
+                    float pitch = (float) Math.clamp(-Math.toDegrees(Math.atan2(rise * 0.45, riseAt)), -12.0, 3.0);
+                    if (best == null || score > best.score()) best = new Shot(ex, ey - 1.62, ez, yaw, pitch, score);
+                }
+            }
+        }
+        return best;
+    }
+
+    private static final String[] CALM = {"comforting_memories", "floating_dream", "left_to_bloom", "an_ordinary_day"};
+    private static final String[] BUILDING = {"wending", "stand_tall", "one_more_day"};
+    private static final String[] COMBAT = {"echo_in_the_wind", "crescent_dunes", "ancestry", "infinite_amethyst"};
+
+    private static Identifier game(String name) {
+        return Identifier.withDefaultNamespace("music/game/" + name);
+    }
+
+    private static void preparePlaylist24() {
+        ModOptions.playlistMode = true;
+        ModOptions.gap = ModOptions.Gap.NONE;
+        ModOptions.fadeOnSkip = true;
+        ModOptions.normalize = false;
+        ModOptions.popupPosition = ModOptions.PopupPosition.RIGHT_MIDDLE;
+        ModOptions.songPopup = true;
+        ModOptions.popupScale = 150;
+        ModOptions.popupDuration = 6;
+        ModOptions.popupBackground = ModOptions.PopupBackground.DARK;
+        ModOptions.popupOffsetX = 0;
+        ModOptions.popupOffsetY = 0;
+        ModOptions.popupShowIcon = true;
+        ModOptions.popupShowMod = true;
+        ModOptions.popupEqualizer = true;
+        ModOptions.panelTheme = com.quietplease.gui.PanelTheme.AMBER;
+        ModOptions.hudIndicator = false;
+        ModOptions.resetHud();
+        com.quietplease.music.MusicSettings.resetAll();
+        com.quietplease.music.ListenStats.clear();
+        for (Identifier fav : new ArrayList<>(Playlist.favorites())) Playlist.toggleFavorite(fav);
+        for (var l : new ArrayList<>(Playlist.lists())) Playlist.deleteList(l);
+        Playlist.clear();
+        com.quietplease.music.CustomMusic.refresh();
+        com.quietplease.music.TrackIcons.set(CLUB, null);
+        Playlist.add(CLUB);
+        for (String s : List.of("featherfall", "aria_math", "left_to_bloom")) Playlist.add(game(s));
+        var calm = Playlist.createList("Calm");
+        for (String s : CALM) Playlist.listAdd(calm, game(s));
+        var building = Playlist.createList("Building");
+        Playlist.listAdd(building, CLUB);
+        for (String s : BUILDING) Playlist.listAdd(building, game(s));
+        var combat = Playlist.createList("Combat");
+        for (String s : COMBAT) Playlist.listAdd(combat, game(s));
+        com.quietplease.music.MusicSettings.save();
+    }
+
+    private static Object call(Object o, String method) {
+        try {
+            var m = o.getClass().getDeclaredMethod(method);
+            m.setAccessible(true);
+            return m.invoke(o);
+        } catch (ReflectiveOperationException e) {
+            QuietPlease.LOGGER.error("PROMO call {} failed", method, e);
+            return null;
+        }
+    }
+
+    private static Object field(Object o, String name) {
+        try {
+            var f = o.getClass().getDeclaredField(name);
+            f.setAccessible(true);
+            return f.get(o);
+        } catch (ReflectiveOperationException e) {
+            QuietPlease.LOGGER.error("PROMO field {} failed", name, e);
+            return null;
+        }
+    }
+
+    private static com.quietplease.music.MusicTrack clubTrack() {
+        return com.quietplease.music.MusicLibrary.scan().values().stream().flatMap(List::stream)
+                .filter(t -> t.id().equals(CLUB)).findFirst().orElse(null);
+    }
+
+    private static net.minecraft.client.resources.sounds.SoundInstance clubSound() {
+        var t = clubTrack();
+        return t == null ? null : com.quietplease.music.MusicSeek.instanceOf(t);
+    }
+
+    private static double seekX(int seconds) {
+        Minecraft mc = Minecraft.getInstance();
+        var sound = clubSound();
+        int[] l = mc.screen == null ? null : (int[]) call(mc.screen, "seekLine");
+        if (sound == null || l == null) return 200;
+        int len = com.quietplease.music.MusicSeek.lengthSeconds(sound);
+        return l[0] + (l[1] - l[0]) * Math.min(1.0, seconds / (double) Math.max(1, len));
+    }
+
+    private static double seekY() {
+        Minecraft mc = Minecraft.getInstance();
+        int[] l = mc.screen == null ? null : (int[]) call(mc.screen, "seekLine");
+        return l == null ? 76 : l[2];
+    }
+
+    private static void dragTo(Minecraft mc, long start, double[] from, double[][] path, long each) {
+        at(start, () -> glidePoint(mc, from[0], from[1], 350));
+        at(start + 450, () -> button(mc, 1));
+        for (int i = 0; i < path.length; i++) {
+            double[] p = path[i];
+            at(start + 500 + i * each, () -> {
+                dragging = true;
+                glidePoint(mc, p[0], p[1], each);
+            });
+        }
+        at(start + 500 + path.length * each + 60, () -> {
+            dragging = false;
+            button(mc, 0);
+        });
+    }
+
+    private static double[] wheelPoint(Object picker, double angle, double radius) {
+        if (picker == null) return new double[]{200, 120};
+        int px = (int) call(picker, "x");
+        int py = (int) call(picker, "y");
+        double cx = px + 4 + com.quietplease.gui.ColorPicker.WHEEL / 2.0;
+        double cy = py + 4 + com.quietplease.gui.ColorPicker.WHEEL / 2.0;
+        return new double[]{cx + Math.cos(Math.toRadians(angle)) * radius, cy + Math.sin(Math.toRadians(angle)) * radius};
+    }
+
+    private static void wheelDrag(Minecraft mc, long start, double a0, double a1, double radius, int steps, long each) {
+        at(start, () -> {
+            Object picker = mc.screen == null ? null : field(mc.screen, "picker");
+            double[] p = wheelPoint(picker, a0, radius);
+            glidePoint(mc, p[0], p[1], 350);
+        });
+        at(start + 450, () -> button(mc, 1));
+        for (int i = 1; i <= steps; i++) {
+            double a = a0 + (a1 - a0) * i / steps;
+            at(start + 450 + i * each, () -> {
+                Object picker = mc.screen == null ? null : field(mc.screen, "picker");
+                double[] p = wheelPoint(picker, a, radius);
+                dragging = true;
+                glidePoint(mc, p[0], p[1], each);
+            });
+        }
+        at(start + 450 + (steps + 1) * each, () -> {
+            dragging = false;
+            button(mc, 0);
+        });
+    }
+
+    private static AbstractWidget findLabel(Minecraft mc, String key) {
+        String label = Lang.tr(key).getString();
+        return find(mc, w -> w.getMessage().getString().equals(label));
+    }
+
+    private static void openPanel(Minecraft mc, Screen screen, String mark) {
+        mark(mark);
+        mc.options.hideGui = false;
+        mc.setScreen(screen);
+        warp(mc, mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() - 6);
+    }
+
+    private static void buildTimeline24(Minecraft mc) {
+        at(80, () -> mc.setScreen(null));
+        at(100, () -> {
+            mc.options.hideGui = true;
+            mark("land");
+        });
+        at(4000, () -> {
+            mc.options.hideGui = false;
+            Playlist.playNow(Playlist.tracks().indexOf(CLUB));
+            mark("popup");
+        });
+
+        long t = 11500;
+        com.quietplease.gui.PanelTheme[] cards = {com.quietplease.gui.PanelTheme.AMBER, com.quietplease.gui.PanelTheme.OCEAN,
+                com.quietplease.gui.PanelTheme.ROSE, com.quietplease.gui.PanelTheme.FOREST};
+        for (int i = 0; i < cards.length; i++) {
+            var theme = cards[i];
+            at(t + i * 1500L, () -> {
+                ModOptions.panelTheme = theme;
+                openPanel(mc, new QuietPleaseScreen(null), "theme_" + theme.name().toLowerCase(java.util.Locale.ROOT));
+            });
+        }
+
+        t = 17500;
+        at(t, () -> {
+            ModOptions.panelTheme = com.quietplease.gui.PanelTheme.AMBER;
+            var sound = clubSound();
+            if (sound != null) com.quietplease.music.MusicSeek.seek(sound, 120);
+            mc.setScreen(null);
+        });
+        at(t + 300, () -> openPanel(mc, new QuietPleaseScreen(null), "seek"));
+        at(t + 700, () -> {
+            glidePoint(mc, seekX(122), seekY(), 600);
+            int[] l = (int[]) call(mc.screen, "seekLine");
+            if (l != null) markRect(mc, "zoomSeek", l[0] - 60, l[2] - 22, l[1] - l[0] + 120, 30);
+        });
+        at(t + 1900, () -> button(mc, 1));
+        at(t + 1950, () -> {
+            dragging = true;
+            glidePoint(mc, seekX(151), seekY(), 700);
+        });
+        at(t + 2750, () -> {
+            dragging = false;
+            button(mc, 0);
+            mark("seekFwd");
+        });
+        at(t + 4800, () -> button(mc, 1));
+        at(t + 4850, () -> {
+            dragging = true;
+            glidePoint(mc, seekX(128), seekY(), 600);
+        });
+        at(t + 5550, () -> {
+            dragging = false;
+            button(mc, 0);
+            mark("seekBack");
+        });
+        at(t + 7500, () -> mark("seekEnd"));
+
+        t = 25500;
+        at(t, () -> openPanel(mc, new com.quietplease.gui.PanelSettingsScreen(null), "panelLook"));
+        at(t + 300, () -> glideTo(mc, findLabel(mc, "panel.theme") != null ? findLabel(mc, "panel.theme")
+                : find(mc, w -> w.getMessage().getString().startsWith(Lang.tr("panel.theme").getString())), 500));
+        at(t + 900, () -> {
+            clickHere(mc);
+            mark("listOpen");
+        });
+        int themes = com.quietplease.gui.PanelTheme.values().length;
+        for (int i = 1; i < themes; i++) {
+            int index = i;
+            at(t + 1200 + (i - 1) * 550L, () -> {
+                int[] r = (int[]) call(mc.screen, "listRect");
+                if (r != null) glidePoint(mc, r[0] + r[2] / 2.0, r[1] + 2 + index * 14 + 7, 350);
+            });
+        }
+        long custom = t + 1200 + (themes - 1) * 550L;
+        at(custom + 200, () -> {
+            clickHere(mc);
+            mark("custom");
+        });
+        at(custom + 1250, () -> mark("pickerOpen"));
+        wheelDrag(mc, custom + 1600, 200, 520, 26, 12, 110);
+        at(custom + 4200, () -> mark("themesEnd"));
+
+        t = custom + 4600;
+        at(t, () -> openPanel(mc, new com.quietplease.gui.SongPopupSettingsScreen(null), "popupEditor"));
+        at(t + 300, () -> {
+            int[] b = com.quietplease.gui.SongPopup.previewBounds(mc.screen.width, mc.screen.height);
+            glidePoint(mc, b[0] + b[2] / 2.0, b[1] + b[3] / 2.0, 500);
+        });
+        at(t + 950, () -> button(mc, 1));
+        at(t + 1000, () -> {
+            dragging = true;
+            glidePoint(mc, curX - 70, curY + 10, 650);
+        });
+        at(t + 1700, () -> {
+            dragging = false;
+            button(mc, 0);
+            mark("moved");
+        });
+        at(t + 2000, () -> {
+            int[] h = (int[]) call(mc.screen, "handleRect");
+            if (h != null) glidePoint(mc, h[0] + h[2] / 2.0, h[1] + h[3] / 2.0, 450);
+        });
+        at(t + 2550, () -> button(mc, 1));
+        at(t + 2600, () -> {
+            dragging = true;
+            glidePoint(mc, curX - 45, curY - 12, 650);
+        });
+        at(t + 3300, () -> {
+            dragging = false;
+            button(mc, 0);
+            mark("resized");
+        });
+        at(t + 3600, () -> {
+            int[] c = (int[]) call(mc.screen, "colorButtonRect");
+            if (c != null) glidePoint(mc, c[0] + c[2] / 2.0, c[1] + c[3] / 2.0, 450);
+        });
+        at(t + 4150, () -> {
+            clickHere(mc);
+            mark("colors");
+        });
+        at(t + 4500, () -> {
+            int[] s = com.quietplease.gui.SongPopup.previewTextBounds(0, mc.screen.width, mc.screen.height);
+            if (s != null) glidePoint(mc, s[0] + s[2] / 2.0, s[1] + s[3] / 2.0, 450);
+        });
+        at(t + 5050, () -> clickHere(mc));
+        wheelDrag(mc, t + 5400, 160, 400, 28, 10, 110);
+        at(t + 7400, () -> glideTo(mc, findLabel(mc, "popup.test"), 450));
+        at(t + 8000, () -> {
+            clickHere(mc);
+            mark("test");
+        });
+        at(t + 8100, () -> glidePoint(mc, curX, curY + 30, 300));
+        at(t + 12000, () -> mark("popupEnd"));
+
+        t = t + 12500;
+        at(t, () -> openPanel(mc, new QuietPleaseScreen(null), "pictures"));
+        at(t + 300, () -> glideTo(mc, find(mc, w -> w instanceof EditBox), 400));
+        at(t + 800, () -> clickHere(mc));
+        typeAt(t + 900, mc, "club", 90);
+        at(t + 1700, () -> {
+            AbstractWidget star = find(mc, w -> {
+                String m = w.getMessage().getString();
+                return (m.equals("☆") || m.equals("★")) && w.getY() > 80;
+            });
+            if (star == null) return;
+            int bh = star.getHeight();
+            double ix = star.getX() + 68 + 8;
+            double iy = star.getY() + (bh - 16) / 2.0 + 8;
+            glidePoint(mc, ix, iy, 500);
+            markRect(mc, "iconRect", (int) ix - 12, (int) iy - 12, 24, 24);
+        });
+        at(t + 2500, () -> {
+            clickHere(mc);
+            mark("iconPicker");
+        });
+        at(t + 2900, () -> glideTo(mc, find(mc, w -> w instanceof EditBox), 400));
+        typeAt(t + 3400, mc, "disc", 90);
+        at(t + 4200, () -> {
+            int gw = (int) call(mc.screen, "gridWidth");
+            int cols = (int) call(mc.screen, "columns");
+            int left = (mc.screen.width - gw) / 2;
+            int i = Math.min(3, cols - 1);
+            glidePoint(mc, left + i * 20 + 10, 78 + 10, 500);
+        });
+        at(t + 4900, () -> {
+            clickHere(mc);
+            mark("pickItem");
+        });
+        at(t + 5300, () -> glideTo(mc, find(mc, w -> w.getMessage().getString().equals(net.minecraft.network.chat.CommonComponents.GUI_DONE.getString())), 450));
+        at(t + 5900, () -> {
+            clickHere(mc);
+            mark("iconDone");
+        });
+        at(t + 6100, () -> glidePoint(mc, mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() - 6, 400));
+        at(t + 8500, () -> mark("picturesEnd"));
+
+        t = t + 9000;
+        at(t, () -> {
+            mc.setScreen(null);
+            mc.options.hideGui = false;
+            ModOptions.hudIndicator = true;
+            ModOptions.hudScale = 150;
+            ModOptions.hudOffsetX = 6;
+            ModOptions.hudOffsetY = 6;
+            mark("hud");
+        });
+        int[] colors = {0x7EE08A, 0x7FE0FF, 0xFFB0C8, 0xFFC966, 0xFFFFFF};
+        for (int i = 0; i < colors.length; i++) {
+            int c = colors[i];
+            at(t + 1500 + i * 800L, () -> {
+                ModOptions.hudColor = c;
+                mark("hudColor");
+            });
+        }
+        at(t + 6000, () -> {
+            ModOptions.hudColor = 0x7EE08A;
+            mark("hudEnd");
+        });
+
+        t = t + 6500;
+        at(t, () -> {
+            ModOptions.hudIndicator = false;
+            openPanel(mc, new com.quietplease.gui.QuietPlaylistScreen(null), "lists");
+        });
+        at(t + 300, () -> glideTo(mc, find(mc, w -> w.getMessage().getString().equals("▶")), 450));
+        for (int i = 0; i < 3; i++) {
+            int n = i;
+            at(t + 900 + i * 1000L, () -> {
+                clickHere(mc);
+                mark("list" + n);
+            });
+        }
+        at(t + 3700, () -> glideTo(mc, find(mc, w -> w.getMessage().getString().equals("◀")), 450));
+        at(t + 4300, () -> {
+            clickHere(mc);
+            mark("building");
+        });
+        at(t + 4700, () -> glideTo(mc, findLabel(mc, "playlist.list.play"), 450));
+        at(t + 5300, () -> {
+            clickHere(mc);
+            mark("listPlay");
+        });
+        at(t + 5500, () -> glidePoint(mc, curX, curY - 40, 300));
+        at(t + 7500, () -> mark("listsEnd"));
+
+        t = t + 8000;
+        at(t, () -> openPanel(mc, new com.quietplease.gui.QuietPleaseSettingsScreen(null,
+                com.quietplease.gui.QuietPleaseSettingsScreen.Tab.BEHAVIOR), "alttab"));
+        at(t + 300, () -> glideTo(mc, find(mc, w -> w.getMessage().getString().startsWith(Lang.tr("behavior.alt_tab").getString())), 500));
+        at(t + 1000, () -> {
+            clickHere(mc);
+            mark("lower");
+        });
+        at(t + 1200, () -> glidePoint(mc, mc.getWindow().getGuiScaledWidth() * 0.82, mc.getWindow().getGuiScaledHeight() * 0.62, 400));
+        at(t + 3500, () -> mark("alttabEnd"));
+
+        t = t + 4000;
+        at(t, () -> {
+            mc.setScreen(null);
+            mc.options.hideGui = true;
+            mark("end");
+        });
+        at(t + 6000, () -> mute(mc));
+        at(t + 7000, () -> cue(mc, "cue2", true));
+        at(t + 7100, () -> mc.setScreen(null));
+        at(t + 8000, () -> mark("stop"));
     }
 
     private static void typeAt(long start, Minecraft mc, String text, long perChar) {

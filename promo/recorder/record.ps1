@@ -1,4 +1,4 @@
-param([switch]$Scout, [switch]$SeedScan, [switch]$Mannequin, [switch]$NoShaders, [switch]$AudioOnly, [string]$Seed, [string]$Shots, [string]$Times)
+param([switch]$V24, [switch]$SnowScout, [switch]$Scout, [switch]$SeedScan, [switch]$Mannequin, [switch]$NoShaders, [switch]$AudioOnly, [string]$Seed, [string]$Shots, [string]$Times, [string]$Shot, [string]$Time)
 $ErrorActionPreference = 'Stop'
 $repo = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 $here = $PSScriptRoot
@@ -6,6 +6,7 @@ $src = Join-Path $repo 'common\src\main\java\com\quietplease'
 $mixins = Join-Path $repo 'common\src\main\resources\quietplease.mixins.json'
 $run = Join-Path $repo 'fabric\run'
 $stamp = Get-Date -Format 'yyyy-MM-dd-HHmm'
+if ($SnowScout) { $Scout = [switch]$true; $V24 = [switch]$true }
 $kind = if ($Scout -or $SeedScan) { 'scout' } elseif ($AudioOnly) { 'audio' } elseif ($Mannequin) { 'raw-mannequin' } else { 'raw' }
 $out = Join-Path $repo "promo\videos\$kind-$stamp"
 $backup = Join-Path $out 'backup'
@@ -38,6 +39,14 @@ $songs = @(
     @{ Name = 'Rainy Day'; P = '3.0'; K = '0.8909' }
 )
 $songFiles = @()
+if ($V24) {
+    $club = Join-Path $repo 'promo\music\Club Love - Everet Almond.mp3'
+    if (-not (Test-Path $club)) { throw 'Club Love missing in promo/music' }
+    $file = Join-Path $musicDir 'Club Love.mp3'
+    Copy-Item $club $file -Force
+    $songFiles += $file
+    $songs = @()
+}
 foreach ($s in $songs) {
     $P = $s.P
     $K = $s.K
@@ -50,15 +59,17 @@ aevalsrc=exprs='st(0,mod(floor(t/$P),4));st(1,$K*if(eq(ld(0),0),261.63,if(eq(ld(
     if ($LASTEXITCODE -ne 0) { throw "Demo song failed: $($s.Name)" }
     $songFiles += $file
 }
-$python = Join-Path $repo 'promo\voice\.venv\Scripts\python.exe'
-if (-not (Test-Path $python)) { throw 'Python venv missing, see promo/voice/README.md' }
-$badWav = Join-Path $out 'bad-song.wav'
-& $python -I (Join-Path $here 'bad-song.py') $badWav --seconds 90
-if ($LASTEXITCODE -ne 0) { throw 'Bad song failed' }
-$file = Join-Path $musicDir 'Kazoo Disaster.ogg'
-& $ffmpeg -hide_banner -loglevel error -y -i $badWav -c:a libvorbis -q:a 5 $file
-if ($LASTEXITCODE -ne 0) { throw 'Bad song encode failed' }
-$songFiles += $file
+if (-not $V24) {
+    $python = Join-Path $repo 'promo\voice\.venv\Scripts\python.exe'
+    if (-not (Test-Path $python)) { throw 'Python venv missing, see promo/voice/README.md' }
+    $badWav = Join-Path $out 'bad-song.wav'
+    & $python -I (Join-Path $here 'bad-song.py') $badWav --seconds 90
+    if ($LASTEXITCODE -ne 0) { throw 'Bad song failed' }
+    $file = Join-Path $musicDir 'Kazoo Disaster.ogg'
+    & $ffmpeg -hide_banner -loglevel error -y -i $badWav -c:a libvorbis -q:a 5 $file
+    if ($LASTEXITCODE -ne 0) { throw 'Bad song encode failed' }
+    $songFiles += $file
+}
 
 $wav = (Join-Path $out 'audio.wav') -replace '\\', '/'
 @"
@@ -104,6 +115,10 @@ shaderPack=$packName
     $env:PROMO_FFMPEG = $ffmpeg
     $env:ALSOFT_CONF = Join-Path $out 'alsoft.ini'
     if ($Scout) { $env:PROMO_SCOUT = '1' }
+    if ($V24) { $env:PROMO_V24 = '1' }
+    if ($SnowScout) { $env:PROMO_SNOWSCOUT = '1' }
+    if ($Shot) { $env:PROMO_SHOT = $Shot }
+    if ($Time) { $env:PROMO_TIME = $Time }
     if ($SeedScan) { $env:PROMO_SEEDSCAN = '1' }
     if ($AudioOnly) { $env:PROMO_AUDIO_ONLY = '1' }
     if ($Mannequin) { $env:PROMO_MANNEQUIN = '1' }
@@ -126,7 +141,7 @@ finally {
     foreach ($j in $shaderJars) { Remove-Item (Join-Path $runMods $j.Name) -ErrorAction SilentlyContinue }
     Remove-Item $runPacks -Recurse -Force -ErrorAction SilentlyContinue
     foreach ($c in $shaderConfigs) { Remove-Item (Join-Path $run "config\$c") -ErrorAction SilentlyContinue }
-    Remove-Item Env:QUIETPLEASE_PROMO, Env:PROMO_OUT, Env:PROMO_FFMPEG, Env:ALSOFT_CONF, Env:PROMO_SCOUT, Env:PROMO_SEEDSCAN, Env:PROMO_AUDIO_ONLY, Env:PROMO_MANNEQUIN, Env:PROMO_SEED, Env:PROMO_SHOTS, Env:PROMO_TIMES -ErrorAction SilentlyContinue
+    Remove-Item Env:QUIETPLEASE_PROMO, Env:PROMO_OUT, Env:PROMO_FFMPEG, Env:ALSOFT_CONF, Env:PROMO_SCOUT, Env:PROMO_SEEDSCAN, Env:PROMO_AUDIO_ONLY, Env:PROMO_MANNEQUIN, Env:PROMO_SEED, Env:PROMO_SHOTS, Env:PROMO_TIMES, Env:PROMO_V24, Env:PROMO_SNOWSCOUT, Env:PROMO_SHOT, Env:PROMO_TIME -ErrorAction SilentlyContinue
     Push-Location $repo
     & .\gradlew.bat --stop | Out-Null
     Pop-Location
