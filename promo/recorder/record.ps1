@@ -39,14 +39,7 @@ $songs = @(
     @{ Name = 'Rainy Day'; P = '3.0'; K = '0.8909' }
 )
 $songFiles = @()
-if ($V24) {
-    $club = Join-Path $repo 'promo\music\Club Love - Everet Almond.mp3'
-    if (-not (Test-Path $club)) { throw 'Club Love missing in promo/music' }
-    $file = Join-Path $musicDir 'Club Love.mp3'
-    Copy-Item $club $file -Force
-    $songFiles += $file
-    $songs = @()
-}
+if ($V24) { $songs = @() }
 foreach ($s in $songs) {
     $P = $s.P
     $K = $s.K

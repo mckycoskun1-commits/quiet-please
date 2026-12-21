@@ -62,7 +62,7 @@ public final class PromoDirector {
     private static final float SNOW_YAW = -90.0F;
     private static final float SNOW_PITCH = 0.0F;
     private static final int SNOW_TIME = 300;
-    private static final Identifier CLUB = Identifier.fromNamespaceAndPath("quietplease_music", "club_love");
+    private static final Identifier CLUB = Identifier.withDefaultNamespace("music/game/creative/aria_math");
 
     private static int[] SCOUT_TIMES = {12000, 12400, 12650};
 
@@ -1014,7 +1014,7 @@ public final class PromoDirector {
         com.quietplease.music.CustomMusic.refresh();
         com.quietplease.music.TrackIcons.set(CLUB, null);
         Playlist.add(CLUB);
-        for (String s : List.of("featherfall", "aria_math", "left_to_bloom")) Playlist.add(game(s));
+        for (String s : List.of("featherfall", "wending", "left_to_bloom")) Playlist.add(game(s));
         var calm = Playlist.createList("Calm");
         for (String s : CALM) Playlist.listAdd(calm, game(s));
         var building = Playlist.createList("Building");
@@ -1270,7 +1270,7 @@ public final class PromoDirector {
         at(t, () -> openPanel(mc, new QuietPleaseScreen(null), "pictures"));
         at(t + 300, () -> glideTo(mc, find(mc, w -> w instanceof EditBox), 400));
         at(t + 800, () -> clickHere(mc));
-        typeAt(t + 900, mc, "club", 90);
+        typeAt(t + 900, mc, "aria", 90);
         at(t + 1700, () -> {
             AbstractWidget star = find(mc, w -> {
                 String m = w.getMessage().getString();
