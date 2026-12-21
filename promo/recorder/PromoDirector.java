@@ -56,12 +56,12 @@ public final class PromoDirector {
     private static float SHOT_PITCH = 6.0F;
     private static int SHOT_TIME = 12250;
 
-    private static final double SNOW_X = 0;
-    private static final double SNOW_Y = 0;
-    private static final double SNOW_Z = 0;
-    private static final float SNOW_YAW = -90.0F;
-    private static final float SNOW_PITCH = 0.0F;
-    private static final int SNOW_TIME = 300;
+    private static final double SNOW_X = -934.5;
+    private static final double SNOW_Y = 176.0;
+    private static final double SNOW_Z = 2113.5;
+    private static final float SNOW_YAW = -75.0F;
+    private static final float SNOW_PITCH = -2.0F;
+    private static final int SNOW_TIME = 23700;
     private static final Identifier CLUB = Identifier.withDefaultNamespace("music/game/creative/aria_math");
 
     private static int[] SCOUT_TIMES = {12000, 12400, 12650};
