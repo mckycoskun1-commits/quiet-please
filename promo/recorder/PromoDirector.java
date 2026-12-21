@@ -207,7 +207,7 @@ public final class PromoDirector {
                     BlockPos origin = mc.player.blockPosition();
                     String fixed = System.getenv("PROMO_SHOTS");
                     String times = System.getenv("PROMO_TIMES");
-                    if (SNOW_SCOUT) SCOUT_TIMES = new int[]{23500, 300, 1200};
+                    if (SNOW_SCOUT) SCOUT_TIMES = new int[]{23300, 23700, 200, 800};
                     if (times != null) SCOUT_TIMES = java.util.Arrays.stream(times.split(",")).mapToInt(s -> Integer.parseInt(s.trim())).toArray();
                     server.execute(() -> {
                         worldRules(server, SCOUT_TIMES[0]);
@@ -929,53 +929,66 @@ public final class PromoDirector {
 
     private static void findSnowShots(ServerLevel level, BlockPos origin) {
         List<BlockPos> seen = new ArrayList<>();
-        int[][] starts = {{0, 0}, {1500, 0}, {-1500, 0}, {0, 1500}, {0, -1500}};
+        List<Shot> all = new ArrayList<>();
+        int[][] starts = {{0, 0}, {2000, 0}, {-2000, 0}, {0, 2000}, {0, -2000}, {2000, 2000}, {-2000, -2000}};
         for (int[] st : starts) {
             BlockPos from = origin.offset(st[0], 0, st[1]);
-            for (var key : List.of(Biomes.SNOWY_SLOPES, Biomes.GROVE)) {
-                var found = level.findClosestBiome3d(h -> h.is(key), from, 2400, 32, 64);
+            for (var key : List.of(Biomes.FROZEN_PEAKS, Biomes.JAGGED_PEAKS, Biomes.SNOWY_SLOPES)) {
+                var found = level.findClosestBiome3d(h -> h.is(key), from, 1800, 32, 64);
                 if (found == null) continue;
                 BlockPos p = found.getFirst();
-                if (seen.stream().anyMatch(q -> Math.hypot(q.getX() - p.getX(), q.getZ() - p.getZ()) < 300)) continue;
+                if (seen.stream().anyMatch(q -> Math.hypot(q.getX() - p.getX(), q.getZ() - p.getZ()) < 400)) continue;
                 seen.add(p);
                 Shot s = snowCamera(level, p.getX(), p.getZ());
                 QuietPlease.LOGGER.info("PROMO snow candidate {} {} {} -> {}", key, p.getX(), p.getZ(), s);
-                if (s != null) shots.add(s);
-                if (shots.size() >= 5) return;
+                if (s != null) all.add(s);
             }
         }
+        all.sort((x, y) -> Integer.compare(y.score(), x.score()));
+        shots.addAll(all.subList(0, Math.min(5, all.size())));
+    }
+
+    private static boolean snowy(BlockState st) {
+        return st.is(Blocks.SNOW) || st.is(Blocks.SNOW_BLOCK) || st.is(Blocks.POWDER_SNOW) || st.is(Blocks.PACKED_ICE) || st.is(Blocks.ICE);
     }
 
     private static Shot snowCamera(ServerLevel level, int x, int z) {
+        List<int[]> tops = new ArrayList<>();
+        for (int dx = -64; dx <= 64; dx += 16) {
+            for (int dz = -64; dz <= 64; dz += 16) {
+                tops.add(new int[]{x + dx, z + dz, topY(level, x + dx, z + dz)});
+            }
+        }
+        tops.sort((a, b) -> Integer.compare(b[2], a[2]));
         Shot best = null;
-        for (int dx = -24; dx <= 24; dx += 24) {
-            for (int dz = -24; dz <= 24; dz += 24) {
-                int cx = x + dx;
-                int cz = z + dz;
-                int g = topY(level, cx, cz);
-                if (!level.getBlockState(new BlockPos(cx, g - 1, cz)).getFluidState().isEmpty()) continue;
-                double ex = cx + 0.5;
-                double ey = g + 3 + 1.62;
-                double ez = cz + 0.5;
-                for (float yaw = -180.0F; yaw < 180.0F; yaw += 30.0F) {
-                    if (!clear(level, ex, ey, ez, yaw, 0, 28)) continue;
-                    if (!clear(level, ex, ey, ez, yaw, 6, 14)) continue;
-                    double[] d = dir(yaw, 0);
-                    int rise = -999;
-                    int riseAt = 100;
-                    for (int k = 60; k <= 320; k += 20) {
-                        int h = topY(level, (int) Math.floor(ex + d[0] * k), (int) Math.floor(ez + d[2] * k)) - g;
-                        if (h > rise) {
-                            rise = h;
-                            riseAt = k;
-                        }
-                    }
-                    double east = Math.abs(Math.floorMod((int) yaw + 90 + 180, 360) - 180);
-                    int score = Math.min(rise, 140) + (east <= 30 ? 30 : east <= 60 ? 15 : 0);
-                    float pitch = (float) Math.clamp(-Math.toDegrees(Math.atan2(rise * 0.45, riseAt)), -12.0, 3.0);
-                    if (best == null || score > best.score()) best = new Shot(ex, ey - 1.62, ez, yaw, pitch, score);
+        for (int[] t : tops.subList(0, 6)) {
+            int g = t[2];
+            BlockPos ground = new BlockPos(t[0], g - 1, t[1]);
+            if (!snowy(level.getBlockState(ground)) && !snowy(level.getBlockState(ground.above()))) continue;
+            double ex = t[0] + 0.5;
+            double ey = g + 2 + 1.62;
+            double ez = t[1] + 0.5;
+            if (!clear(level, ex, ey, ez, -90.0F, -3.0F, 160)) continue;
+            int open = 0;
+            int depth = 0;
+            for (int k = 16; k <= 400; k += 16) {
+                int h = topY(level, (int) Math.floor(ex + k), t[1]);
+                if (h < ey - k * 0.03) open++;
+                depth += Math.min(80, (int) (ey - h));
+            }
+            int snow = 0;
+            for (int k = 3; k <= 24; k += 3) {
+                for (int side = -6; side <= 6; side += 6) {
+                    int sx = (int) Math.floor(ex + k);
+                    int sz = t[1] + side;
+                    int sy = topY(level, sx, sz);
+                    BlockState top = level.getBlockState(new BlockPos(sx, sy - 1, sz));
+                    if (snowy(top) || snowy(level.getBlockState(new BlockPos(sx, sy, sz)))) snow++;
                 }
             }
+            int score = open * 4 + depth / 25 + snow * 2;
+            if (open < 20) continue;
+            if (best == null || score > best.score()) best = new Shot(ex, ey - 1.62, ez, -75.0F, -2.0F, score);
         }
         return best;
     }
