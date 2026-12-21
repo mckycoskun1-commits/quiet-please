@@ -23,13 +23,13 @@ import net.minecraft.world.item.Item;
 
 /**
  * Sarki gorselleri: otomatik gorsel (plak / nota blogu / can), oyuncunun sectigi esya ya da
- * config/quietplease/icons/ klasorundeki PNG. PNG'ler kare olacak sekilde ortadan kirpilir, en fazla 64x64'e
+ * config/quietplease/icons/ klasorundeki PNG. PNG'ler kare olacak sekilde ortadan kirpilir, en fazla 256x256'ya
  * kucultulur ve bir kez yuklenip saklanir; "Yenile" ya da dosya degisince yeniden yuklenir.
  */
 public final class Icons {
 
     public static final int MAX_FILE_BYTES = 2 * 1024 * 1024;
-    private static final int MAX_SIZE = 64;
+    private static final int MAX_SIZE = 256;
 
     /** Ekrana 16x16 cizilen bir gorsel. */
     public interface Icon {
