@@ -507,7 +507,7 @@ captions = [
     (14, 2, [(0, "{Playlists} for every mood")]),
     (16, 1, [(0, "{Alt+Tab}? Music steps back.")]),
 ]
-SHAKES = [(0.2, 7), (bt(0, 1), 7), (bt(0, 2), 7), (bt(0, 3), 7), (bt(1, 2), 10), (bt(2), 14), (bt(10), 10), (bt(17), 12)]
+SHAKES = [(bt(2), 5)]
 
 
 def build_ass():
