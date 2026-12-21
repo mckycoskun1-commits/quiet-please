@@ -345,12 +345,13 @@ public final class PromoDirector {
                 mc.player.getAbilities().flying = true;
                 camera = true;
                 applyCamera(mc);
+                chunksSince = -1;
                 phase = 22;
                 phaseStart = now();
             }
             case 22 -> {
                 applyCamera(mc);
-                if (now() - phaseStart < (shotIndex == 0 || System.getenv("PROMO_SHOTS") == null ? 14000 : 6000)) return;
+                if (now() - phaseStart < 3000 || !chunksDone(mc)) return;
                 timeIndex = 0;
                 phase = 23;
                 phaseStart = now();
