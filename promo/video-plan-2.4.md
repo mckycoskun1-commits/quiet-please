@@ -15,7 +15,14 @@ Tarih: 2026-12-21. Konuşma yok; sadece müzik, altyazı ve efekt. Yeni özellik
 ## Kurallarımız (eski kararlar)
 
 - Videoda modun gerçek arayüzü görünür. Modun özelliğini taklit eden kart veya grafik çizilmez. Yazı, zoom, geçiş ve efekt serbest.
-- Kamera sabit: kıyıdaki kiraz bahçesi, gün batımı, Solas shader. Panel bu manzaranın üstünde açılır.
+- Kamera sabit, Solas shader. Panel manzaranın üstünde açılır.
+
+## Kullanıcı kararları (2026-12-21)
+
+- Kapanış kartında sadece CurseForge yazar.
+- Bütün yazılar İngilizce.
+- Mekan yeni, ama önemli değil: video neredeyse tamamen menülerden oluşur. Manzara sadece açılışta, popup ve ekrandaki şarkı yazısı sahnelerinde ve panelin arkasında görünür.
+- Seçilen mekan: karlı dağ yamacı, gün doğumu (soğuk mavi ve beyaz tonlar, panel temalarının renkleri üstünde iyi okunur; eski kiraz ve gün batımı videosundan da net ayrılır). Hareket eden canlı yok, gökyüzü açık, zaman donuk. Kısa bir tarama (`record.ps1` tarama modu) ile 3-4 aday yerden biri seçilir.
 - Kapanış kartı kalır (kullanıcı çok sevmişti), sadece metin güncellenir.
 - Emoji yok.
 
@@ -41,7 +48,7 @@ Her satır müzikteki bir bölüme denk gelir. Süreler 120 BPM için (1 ölçü
 | Zaman | Müzik | Görüntü | Yazı | Efekt |
 |---|---|---|---|---|
 | 0.0-2.0 | Girişin ilk vuruşu | Panel açık; tema her vuruşta değişir (Amber, Ocean, Rose, Forest), çok hızlı | "Make it yours." | Her tema değişiminde hafif flaş ve pop sesi |
-| 2.0-4.0 | Giriş | Gün batımı manzarası, popup sağda belirir (parçanın adıyla) | "Quiet Please 2.4" | Logo darbesi, yavaş içeri itme |
+| 2.0-4.0 | Giriş | Karlı dağ manzarası, popup sağda belirir (parçanın adıyla) | "Quiet Please 2.4" | Logo darbesi, yavaş içeri itme |
 | 4.0-10.0 | Bölüm 1 | Seek bar: Now playing altındaki çubuk sürüklenir, müzik gerçekten ileri atlar, sonra geri | "Jump anywhere in the song" | Çubuğa 2.5x zoom, atlama anında kısa scratch, zaman yazısı net görünsün |
 | 10.0-16.0 | Bölüm 1 | Tema listesi açılır, fareyle üstünden geçince önizleme değişir, en altta Custom, renk çarkıyla çerçeve rengi seçilir | "Themes. Or your own colors." | Listeye zoom, renk çarkı dönerken hafif swoosh |
 | 16.0-22.0 | Bölüm 2 (drop) | Popup düzenleyici: kart taşınır, köşeden büyütülür, şarkı adı tıklanıp renklendirilir, Test butonu popup'ı bir kez oynatır | "Style the song popup" | Vuruşa oturan kesmeler, Test anında zoom out |
@@ -49,12 +56,13 @@ Her satır müzikteki bir bölüme denk gelir. Süreler 120 BPM için (1 ölçü
 | 27.0-31.0 | Bölüm 2 | Song on screen: HUD'da küçük "♪ şarkı · mod" yazısı, renk butonundan rengi değişir | "Now playing, always on screen" | Yazıya yumuşak zoom |
 | 31.0-35.0 | Ara | Kayıtlı listeler: Calm, Building, Combat arasında oklarla geçiş, Play | "Playlists for every mood" | Her geçişte kısa whoosh |
 | 35.0-37.0 | Ara | Alt+Tab ayarı: Lower music seçilir, oyun dışına çıkınca müzik kısılır (ses gerçekten düşer) | "Alt+Tab? Music steps back." | Kısılma anında müziği de kısarız (gerçek davranış) |
-| 37.0-42.0 | Final | Kapanış kartı | "Quiet Please - free on CurseForge" ve sürümler (Fabric, Forge, NeoForge, 1.18.2 - 26.4.1) | Logo darbesi, müzik son vuruşta biter |
+| 37.0-42.0 | Final | Kapanış kartı | "Free on CurseForge" ve sürümler (Fabric, Forge, NeoForge, 1.18.2 - 26.4.1) | Logo darbesi, müzik son vuruşta biter |
 
 Notlar:
 
 - Menu button ekranı, Feedback butonu ve kısa metinler videoya girmiyor: görsel olarak zayıf, süreyi uzatır.
-- 2.4.0 sadece CurseForge'da; Modrinth'te eski sürüm var. Kapanış kartında sadece CurseForge yazmak doğru olur (ya da "CurseForge and Modrinth" denirse Modrinth'teki sürümün eski olduğunu bilerek).
+- 2.4.0 sadece CurseForge'da, bu yüzden kapanış kartında sadece CurseForge yazar.
+- Menü sahnelerinde panel ekranın çoğunu kaplar; zoom'lar panelin içindeki kontrole iner. Manzara bu sahnelerde sadece panelin kenarlarında görünür.
 
 ## Dikey kesim (9:16 Shorts ve Reels, yaklaşık 28 sn)
 
@@ -77,7 +85,7 @@ Aynı kayıttan. Sıra: tema hook (2 sn), seek bar, tema listesi ve Custom, popu
 
 ## Kayıt hazırlığı (oyun içi)
 
-- Dal: mc/26.1.2 (2.4.0 burada), Fabric, Iris + Sodium + Solas, aynı tohum ve kamera.
+- Dal: mc/26.1.2 (2.4.0 burada), Fabric, Iris + Sodium + Solas, yeni mekan (karlı dağ, gün doğumu) için yeni tohum ve kamera.
 - PromoDirector'a yeni zaman çizelgesi: kayıtlı listeler (Calm, Building, Combat), müzik parçası kendi şarkı olarak, birkaç şarkıya önceden resim, tema geçişleri, popup düzenleyici adımları, Custom tema, Alt+Tab. Fare hareketleri yumuşak ve yavaş (sonra kurguda hızlanır).
 - Arayüz ölçeği 3 veya popup yüzde 180-200, telefonda okunsun diye.
 - Hover tooltip'leri kayıtta görünmesin.
@@ -101,7 +109,4 @@ Aynı kayıttan. Sıra: tema hook (2 sn), seek bar, tema listesi ve Custom, popu
 
 ## Açık sorular
 
-- Müzik: YouTube Ses Kitaplığı mı, Mixkit mi, kendi ürettiğimiz parça mı?
-- Kapanışta sadece CurseForge mu, CurseForge ve Modrinth mi?
-- Yazı dili İngilizce (önceki videolar gibi) mi?
-- Manzara aynı gün batımı mı kalsın, yoksa yeni bir yer mi (ör. gece, kar)?
+- Müzik: YouTube Ses Kitaplığı mı, Mixkit mi, kendi ürettiğimiz parça mı? (Kapanış, dil ve mekan 2026-12-21'de karara bağlandı, yukarıda.)
