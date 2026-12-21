@@ -131,3 +131,20 @@ Video parçanın 52. ölçüsünden (119.40 sn) başlar: 52-53 yumuşak geçiş,
 | 18-19 | 38.86 | Kapanış kartı, son ölçüde müzik söner | Quiet Please / Free on CurseForge |
 
 Animatik: `promo/recorder/animatic-2.4.py` (venv python -I) `promo/videos/animatic-2.4/animatic-2.4-16x9.mp4` dosyasını yapar. Görüntüler yer tutucu; yazı stili, efekt sesleri ve kesmeler son halindeki gibi.
+
+## Edit türleri (2026-12-21, kullanıcı daha çok edit istedi)
+
+Araştırmada öne çıkanlar: vuruşa oturan hız değişimi (velocity), glitch ve RGB ayrışması, whip pan ve kaydırma geçişleri, 3B eğim, maske ile açılış, bölünmüş ekran, hareketli yazı, sarsıntı. Her sahneye bir tane, hepsi müzik vuruşunda; hiçbiri mod özelliği taklit etmez, sadece gerçek görüntünün nasıl geldiğini değiştirir.
+
+| Sahne | Edit | Son videoda nasıl |
+|---|---|---|
+| Açılış | Üst üste atılan kartlar: her tema görüntüsü dönerek uçar, öncekinin üstüne düşer, gölge ve küçük sarsıntı | Dört temanın gerçek panel görüntüsü kart olarak (ffmpeg overlay + rotate) |
+| Başlık | Kelime kelime yazı: Quiet, Please, 2.4 her vuruşta bulanıktan netleşir, 2.4'te sarsıntı; manzarada yavaş yakınlaşma | ASS yazısı, gerçek manzara |
+| Seek bar | Drop'ta bulanık büyük zoom'dan netleşme ve flaş; çubukta vuruşla atan yeşil parıltı; atlamalarda hız izli kayma (velocity) ve RGB ayrışması | Sanal kamera zoom, parıltı ASS, kayma ve RGB ffmpeg |
+| Temalar | Sağdan whip pan ile giriş; Custom'a geçerken içinden geçen zoom (zoom through) | Gerçek görüntüyle aynı hareketler |
+| Popup | 3B eğik açıdan düzleşerek gelme; Test'te flaş, geri zoom ve sarsıntı | perspective filtresi |
+| Şarkı resmi | İkonun yerinden büyüyen daire maskesiyle açılış; sonra ikona spot ışığı | Maske ve karartma |
+| Song on screen | Arkada kocaman içi boş "NOW PLAYING" yazısı kayar, manzara yakınlaşır (parallax) | ASS yazısı |
+| Kayıtlı listeler | Bölünmüş ekran: Calm, Building, Combat sütunları vuruşlarla yukarıdan düşer, sonra Building tam ekrana açılır | Listelerin gerçek görüntüleri kırpılarak |
+| Alt+Tab | Glitch (RGB ayrışması ve tarama çizgisi), sonra ekran kararır, müzik kısılır | ffmpeg |
+| Kapanış | Logo ve sarsıntı, eski kart düzeni | Aynı |
