@@ -110,3 +110,24 @@ Aynı kayıttan. Sıra: tema hook (2 sn), seek bar, tema listesi ve Custom, popu
 ## Açık sorular
 
 - Müzik: YouTube Ses Kitaplığı mı, Mixkit mi, kendi ürettiğimiz parça mı? (Kapanış, dil ve mekan 2026-12-21'de karara bağlandı, yukarıda.)
+
+## Müzik ve ölçü planı (2026-12-21)
+
+Seçilen parça: Club Love - Everet Almond (YouTube Ses Kitaplığı, atıf gerekmez), 104-105 BPM, 1 ölçü 2.286 sn. Dosya `promo/music/` içinde (git'e girmez), vuruşlar `promo/music/scan/Club Love - Everet Almond - beats.txt`.
+
+Video parçanın 52. ölçüsünden (119.40 sn) başlar: 52-53 yumuşak geçiş, 54'te drop, 62'de daha güçlü bölüm. 19 ölçü, 43.4 sn.
+
+| Ölçü | Zaman | Sahne | Yazı |
+|---|---|---|---|
+| 1 | 0.00 | Tema değişimi, her vuruşta bir tema | Make it yours. |
+| 2 | 2.29 | Karlı dağ, popup; riser drop'a çıkar | Quiet Please 2.4 |
+| 3-5 | 4.57 | Seek bar (drop, flaş). 4. ölçüde müzik parçanın 66. ölçüsüne atlar, 5. ölçüde geri | Jump anywhere in the song |
+| 6-8 | 11.43 | Tema listesi, sonra Custom ve renk çarkı | Pick a theme / Or mix your own colors |
+| 9-11 | 18.29 | Popup düzenleyici; 11. ölçüde (güçlü bölüm) Test, flaş | Style the song popup / Test it in one click |
+| 12-13 | 25.14 | Şarkı resmi | Any item as a song picture |
+| 14 | 29.71 | Song on screen | Now playing, always on screen |
+| 15-16 | 32.00 | Kayıtlı listeler | Playlists for every mood |
+| 17 | 36.57 | Alt+Tab, 3. vuruşta müzik 12 dB kısılır | Alt+Tab? Music steps back. |
+| 18-19 | 38.86 | Kapanış kartı, son ölçüde müzik söner | Quiet Please / Free on CurseForge |
+
+Animatik: `promo/recorder/animatic-2.4.py` (venv python -I) `promo/videos/animatic-2.4/animatic-2.4-16x9.mp4` dosyasını yapar. Görüntüler yer tutucu; yazı stili, efekt sesleri ve kesmeler son halindeki gibi.

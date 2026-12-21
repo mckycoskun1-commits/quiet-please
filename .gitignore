@@ -46,6 +46,7 @@ Thumbs.db
 ### Bitmis jar kopyalari ###
 dist/
 promo/videos/raw-*/
+promo/videos/animatic-*/
 promo/recorder/mods/
 promo/videos/scout-*/
 promo/videos/audio-*/
