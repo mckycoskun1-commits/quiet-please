@@ -25,12 +25,13 @@ import net.minecraft.world.item.Items;
  */
 public final class ItemArt {
 
-    private static final int CUBE = 256;
     private static final double SQ = Math.sqrt(0.5);
     private static final double SIN = 0.5;
     private static final double COS = Math.sqrt(3) / 2;
 
-    private static final Map<Item, Optional<GuiTexture>> FALLBACK = new HashMap<>();
+    private record Key(Item item, int px) {}
+
+    private static final Map<Key, Optional<GuiTexture>> FALLBACK = new HashMap<>();
 
     private ItemArt() {}
 
@@ -40,13 +41,15 @@ public final class ItemArt {
             g.item(new ItemStack(item), x, y);
             return;
         }
-        GuiTexture tex = FALLBACK.computeIfAbsent(item, ItemArt::build).orElse(null);
+        int px = Icons.screenPixels(16);
+        GuiTexture tex = FALLBACK.computeIfAbsent(new Key(item, item instanceof BlockItem ? px : 0), k -> build(k.item(), px)).orElse(null);
         if (tex != null) tex.draw(g, x, y, x + 16, y + 16);
     }
 
     /** Test icin: esyanin yedek resmi yapilabiliyor mu. */
     public static boolean fallbackReady(Item item) {
-        return FALLBACK.computeIfAbsent(item, ItemArt::build).isPresent();
+        int px = Icons.screenPixels(16);
+        return FALLBACK.computeIfAbsent(new Key(item, item instanceof BlockItem ? px : 0), k -> build(k.item(), px)).isPresent();
     }
 
     /** Kaynak paketi degisince yedek resimler yeniden yapilsin. */
@@ -55,15 +58,15 @@ public final class ItemArt {
         FALLBACK.clear();
     }
 
-    private static Optional<GuiTexture> build(Item item) {
+    private static Optional<GuiTexture> build(Item item, int px) {
         Identifier id = BuiltInRegistries.ITEM.getKey(item);
         try {
             NativeImage img = null;
             if (item == Items.JUKEBOX) {
-                img = cube(block(id.withPath("jukebox_top")), block(id.withPath("jukebox_side")));
+                img = cube(block(id.withPath("jukebox_top")), block(id.withPath("jukebox_side")), px);
             } else if (item instanceof BlockItem) {
                 NativeImage all = block(id);
-                if (all != null) img = cube(all, null);
+                if (all != null) img = cube(all, null, px);
             }
             if (img == null) img = read(id.withPath("textures/item/" + id.getPath() + ".png"));
             if (img == null) return Optional.empty();
@@ -104,13 +107,13 @@ public final class ItemArt {
      * biraz, sag yuz daha koyu. sideTex null ise her yuzde ayni doku. Verilen dokular kapatilir.
      */
     @Nullable
-    private static NativeImage cube(@Nullable NativeImage topTex, @Nullable NativeImage sideTex) {
+    private static NativeImage cube(@Nullable NativeImage topTex, @Nullable NativeImage sideTex, int size) {
         try (NativeImage top = topTex; NativeImage sideOwned = sideTex) {
             if (top == null) return null;
             NativeImage side = sideOwned != null ? sideOwned : top;
-            NativeImage out = GuiTexture.newImage(CUBE, CUBE);
-            double k = CUBE * 10 / 16.0; // oyundaki 0.625 olcek: kup 16 piksellik kutuda 10 birim
-            double c = CUBE / 2.0;
+            NativeImage out = GuiTexture.newImage(size, size);
+            double k = size * 10 / 16.0; // oyundaki 0.625 olcek: kup 16 piksellik kutuda 10 birim
+            double c = size / 2.0;
             // yuz: baslangic noktasi, u ve v kenarlari (kup 0..1), doku, parlaklik
             double[][][] faces = {
                 {{0, 1, 0}, {1, 0, 0}, {0, 0, 1}},
@@ -119,8 +122,8 @@ public final class ItemArt {
             };
             NativeImage[] tex = {top, side, side};
             double[] light = {1.0, 0.8, 0.6};
-            for (int py = 0; py < CUBE; py++) {
-                for (int px = 0; px < CUBE; px++) {
+            for (int py = 0; py < size; py++) {
+                for (int px = 0; px < size; px++) {
                     double sx = (px + 0.5 - c) / k;
                     double sy = (py + 0.5 - c) / k;
                     int pixel = 0;
