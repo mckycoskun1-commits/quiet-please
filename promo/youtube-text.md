@@ -210,3 +210,68 @@ Voice: ElevenLabs (elevenlabs.io)
 - Description URLs stay plain text: clickable description links need YouTube's Advanced features (ID or video verification), and the user will not do that.
 - Instead the channel profile (Studio > Customization > Profile > Links) has four links, which work without verification: "Quiet Please - CurseForge", "Quiet Please - Modrinth", "Quiet Please website", "Source code (GitHub)". Logged out, the channel header shows the CurseForge link plus "and 3 more links", and all four are clickable.
 - The user posted on Reddit and added the Instagram bio link themselves.
+
+## 2.4 feature video (draft, 2026-12-22, not published yet)
+
+Files in `promo/videos/raw-2026-12-21-1922/`: `promo-2.4-16x9.mp4` (43 s), `promo-2.4-9x16.mp4` (34 s), covers `cover-2.4-16x9.jpg` and `cover-2.4-9x16.jpg` (made by `promo/recorder/cover-2.4.py`). No voice. Music: Club Love by Everet Almond, YouTube Audio Library, no attribution required.
+
+### Main video
+
+Title: Quiet Please 2.4 - Make Minecraft's music player yours (mod update)
+
+```
+Quiet Please lets you control every song in Minecraft, one by one. Version 2.4 makes the player your own.
+
+New since the last video:
+- Jump anywhere in a song with the seek bar
+- Pick a panel theme or mix your own colors
+- Move, resize and recolor the song popup, then test it in one click
+- Use any item or your own PNG as a song picture
+- Keep the current song on screen
+- Save playlists for every mood
+- Lower or mute the music when you Alt+Tab
+
+Free download on CurseForge:
+https://www.curseforge.com/minecraft/mc-mods/quiet-please
+Website: https://mckycoskun1-commits.github.io/quiet-please/
+Source code and bug reports: https://github.com/mckycoskun1-commits/quiet-please
+
+Minecraft 1.18.2 to 26.4.1. Fabric, Forge and NeoForge, plus Quilt up to 26.3. Client-side only.
+
+Music: Club Love by Everet Almond (YouTube Audio Library)
+Shader: Solas
+
+#Minecraft #MinecraftMods #Modpack
+```
+
+Tags: minecraft, minecraft mod, minecraft mods, music mod, minecraft music, music player, playlist, quiet please, modpack, fabric mod, forge mod, neoforge mod, client side mod, minecraft 26.4
+
+### Short
+
+Title: Make Minecraft's music player yours - Quiet Please 2.4
+
+```
+Themes, your own colors, a seek bar, a custom song popup and song pictures. Quiet Please 2.4 makes Minecraft's music player yours.
+
+Free on CurseForge: https://www.curseforge.com/minecraft/mc-mods/quiet-please
+
+Music: Club Love by Everet Almond (YouTube Audio Library)
+
+#Minecraft #MinecraftMods #Shorts
+```
+
+### Instagram Reel
+
+```
+Make Minecraft's music player yours.
+Quiet Please 2.4 adds themes, your own colors, a seek bar, a custom song popup and song pictures.
+
+Free on CurseForge (link in bio).
+Minecraft 1.18.2 to 26.4.1. Fabric, Forge, NeoForge
+
+#minecraft #minecraftmods #modpack #minecraftmusic #gaming
+```
+
+Settings: public, Gaming, not made for kids, monetization off. The older 2.5 videos stay up and the mod page embeds do not change unless the user asks.
+
+Music note: YouTube's help page does not say whether Audio Library tracks may be used outside YouTube (it gives no guidance for other platforms), so the Reel's music needs the user's decision before posting.
