@@ -211,7 +211,13 @@ Voice: ElevenLabs (elevenlabs.io)
 - Instead the channel profile (Studio > Customization > Profile > Links) has four links, which work without verification: "Quiet Please - CurseForge", "Quiet Please - Modrinth", "Quiet Please website", "Source code (GitHub)". Logged out, the channel header shows the CurseForge link plus "and 3 more links", and all four are clickable.
 - The user posted on Reddit and added the Instagram bio link themselves.
 
-## 2.4 feature video (draft, 2026-12-22, not published yet)
+## 2.4 feature video (published 2026-12-22)
+
+- YouTube main video: https://youtu.be/yJcWwSIGetA (public). The channel did not take the custom cover, so the thumbnail is the "Quiet Please 2.4" title frame picked from the video.
+- YouTube Short: https://youtube.com/shorts/_FiM3VYk_fM (public).
+- Instagram Reel: https://www.instagram.com/reel/DhQ0a6PxDDv/ (kirem_333, 9:16, custom cover, AI label off).
+- YouTube's AI question now lists four uses (a real person, real footage, a realistic scene, music); none apply, so both were answered No.
+- Published while YouTube's copyright check was still running.
 
 Files in `promo/videos/raw-2026-12-21-1922/`: `promo-2.4-16x9.mp4` (43 s), `promo-2.4-9x16.mp4` (34 s), covers `cover-2.4-16x9.jpg` and `cover-2.4-9x16.jpg` (made by `promo/recorder/cover-2.4.py`). No voice. Music: Club Love by Everet Almond, YouTube Audio Library, no attribution required.
 
@@ -274,4 +280,4 @@ Minecraft 1.18.2 to 26.4.1. Fabric, Forge, NeoForge
 
 Settings: public, Gaming, not made for kids, monetization off. The older 2.5 videos stay up and the mod page embeds do not change unless the user asks.
 
-Music note: YouTube's help page does not say whether Audio Library tracks may be used outside YouTube (it gives no guidance for other platforms), so the Reel's music needs the user's decision before posting.
+Music note: YouTube's help page does not say whether Audio Library tracks may be used outside YouTube. The user was told this and chose to post the Reel with Club Love.
