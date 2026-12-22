@@ -152,7 +152,7 @@ def velocity(img, u):
     k = 1 - min(1.0, max(0.0, u))
     if k <= 0:
         return img
-    return rgb_split(hblur(img, 60 * k), int(16 * k))
+    return rgb_split(hblur(img, 36 * k), int(5 * k))
 
 
 def darken(img, f):
@@ -314,7 +314,7 @@ def scene_seek(n2, n3, n4):
         else:
             img = c.next()
         u = ease(t / 0.24)
-        zz = z * (1.45 + (1 - 1.45) * u)
+        zz = z * (1.2 + (1 - 1.2) * u)
         frame = cam(img, cx, cy, zz)
         if t < 0.24:
             frame = frame.filter(ImageFilter.GaussianBlur(14 * (1 - u)))
@@ -336,7 +336,7 @@ def scene_themes(na, nb):
             if ta < 0.15:
                 u = 1 - ta / 0.15
                 frame = cam(frame, 960, 540, 1 + 1.8 * u)
-                frame = Image.blend(frame, Image.new("RGB", (W, H), (255, 255, 255)), 0.6 * u)
+                frame = Image.blend(frame, Image.new("RGB", (W, H), (255, 255, 255)), 0.15 * u)
         else:
             tb = (i - na) / FPS
             u = ease(tb / 0.22)
@@ -366,7 +366,7 @@ def scene_popup(na, nb):
         z = 1 + 0.55 * u
         if i >= na:
             tb = (i - na) / FPS
-            z *= 1.2 - 0.2 * ease(tb / 0.3)
+            z *= 1.06 - 0.06 * ease(tb / 0.4)
         frame = cam(img, cx, cy, z)
         if t < settle:
             e = ease(t / settle)
@@ -459,12 +459,8 @@ def scene_alttab(n):
     for i in range(n):
         t = i / FPS
         frame = cam(s.next(), cx, cy, z)
-        for a, d in ((g, 0.05), (g + 0.1, 0.05), (g + 0.2, 0.04)):
-            if a <= t < a + d:
-                frame = rgb_split(frame, 22)
-                y = 300 + int(a * 97) % 300
-                band = Image.new("RGB", (W, 40), (255, 255, 255))
-                frame.paste(Image.blend(frame.crop((0, y, W, y + 40)), band, 0.3), (0, y))
+        if g <= t < g + 0.2:
+            frame = rgb_split(frame, int(8 * (1 - (t - g) / 0.2)))
         if t >= g + 0.25:
             k = min(1.0, (t - g - 0.25) / 0.12)
             gray = frame.convert("L").convert("RGB")
@@ -596,7 +592,7 @@ captions = [
     (14, 2, [(0, "{Playlists} for every mood")]),
     (16, 1, [(0, "{Alt+Tab}? Music steps back.")]),
 ]
-SHAKES = [(bt(2), 5)]
+SHAKES = []
 CAP_KEY = {0: "hook", 2: "seek", 5: "themes", 8: "popup", 11: "pictures"}
 
 
@@ -635,7 +631,7 @@ def build_ass():
             line += f"{{{col}\\alpha&HFF&\\blur10\\t({ms},{ms + 1},\\alpha&H00&)\\t({ms},{ms + 150},\\blur0)}}{w}"
         m2 = int(2 * BEAT * 1000)
         add(bt(1), bt(2) - 0.05, "Title", f"{{\\an5\\pos(540,700)\\fad(0,120)\\t({m2},{m2 + 60},\\fscx114\\fscy114)\\t({m2 + 60},{m2 + 260},\\fscx100\\fscy100)}}{line}", 14)
-        for at, strength in ((bt(2), "&H40&"), (bt(10), "&H70&"), (bt(13), "&H60&")):
+        for at, strength in ((bt(2), "&HC8&"), (bt(13), "&HD0&")):
             add(at, at + 0.28, "Box", f"{{\\an7\\pos(0,0)\\p1\\1c&HFFFFFF&\\1a{strength}\\fad(0,240)}}m 0 0 l {PW} 0 {PW} {PH} 0 {PH}", 15)
         e0 = bt(13)
         add(e0 + 0.1, TOTAL, "EndTitle", "{\\an5\\pos(540,960)\\fad(200,500)}Quiet Please", 14)
@@ -653,7 +649,7 @@ def build_ass():
     m2 = int(2 * BEAT * 1000)
     add(bt(1), bt(2) - 0.05, "Title", f"{{\\an5\\pos(820,540)\\fad(0,120)\\t({m2},{m2 + 60},\\fscx114\\fscy114)\\t({m2 + 60},{m2 + 260},\\fscx100\\fscy100)}}{line}", 14)
     add(bt(13), bt(14), "Big", "{\\an5\\move(1500,600,500,600)\\fad(150,150)}NOW PLAYING", 1)
-    for at, strength in ((bt(2), "&H40&"), (bt(10), "&H70&"), (bt(17), "&H60&")):
+    for at, strength in ((bt(2), "&HC8&"), (bt(17), "&HD0&")):
         add(at, at + 0.28, "Box", f"{{\\an7\\pos(0,0)\\p1\\1c&HFFFFFF&\\1a{strength}\\fad(0,240)}}m 0 0 l {W} 0 {W} {H} 0 {H}", 15)
     e0 = bt(17)
     add(e0 + 0.1, TOTAL, "EndTitle", "{\\an5\\pos(960,560)\\fad(200,500)}Quiet Please", 14)
@@ -780,13 +776,14 @@ def shake_expr(axis):
         a = amp if axis == 0 else amp * 0.6
         ph = 0 if axis == 0 else 1.3
         terms.append(f"{a}*exp(-(t-{at:.3f})*16)*sin((t-{at:.3f})*95+{ph})*between(t\\,{at:.3f}\\,{at + 0.4:.3f})")
-    return "+".join(terms)
+    return "+".join(terms) if terms else "0"
 
 
 def render():
     name = "promo-2.4-9x16.mp4" if VERTICAL else "promo-2.4-16x9.mp4"
     ow, oh = (VW, VH) if VERTICAL else (W, H)
-    graph = (f"[0:v]subtitles=filename=captions-{TAG}.ass:fontsdir='C\\:/Windows/Fonts',"
+    subs = f"[0:v]subtitles=filename=captions-{TAG}.ass:fontsdir='C\\:/Windows/Fonts',"
+    graph = f"{subs}format=yuv420p[v]" if not SHAKES else (f"{subs}"
              f"scale={ow + ow // 60}:{oh + oh // 60},crop={ow}:{oh}:x='{ow // 120}+{shake_expr(0)}':y='{oh // 120}+{shake_expr(1)}',format=yuv420p[v]")
     enc = subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
                             "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{ow}x{oh}", "-r", str(FPS), "-i", "-",
