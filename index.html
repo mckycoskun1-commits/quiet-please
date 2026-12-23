@@ -852,7 +852,7 @@ code {
   <section id="download">
     <div class="sec-head">
       <h2 class="shadow">Versions</h2>
-      <p>Version 2.4.0, client side only.</p>
+      <p>Version 2.4.1, client side only.</p>
     </div>
     <div class="vgrid" id="vgrid"></div>
     <p class="vnote">Click a loader to open its download page on CurseForge. The Fabric files need Fabric API. Up to Minecraft 26.3 they also run on Quilt; from 26.4 on, Quilt is no longer supported.</p>
@@ -938,6 +938,13 @@ code {
       <h2 class="shadow">What's new</h2>
     </div>
     <div class="changes">
+      <div class="rel">
+        <div class="rel-h"><span class="tag">2.4.1</span><h3>Pixel art fix</h3></div>
+        <ul>
+          <li>Your own song pictures are drawn at the real pixel size of your screen, so pixel art and small details stay clear at every GUI scale. Pictures are kept up to 256x256 instead of 64x64</li>
+          <li>On Minecraft 26.1.2 to 26.4.1 the jukebox and other block pictures on the title screen are drawn at the real pixel size too</li>
+        </ul>
+      </div>
       <div class="rel">
         <div class="rel-h"><span class="tag">2.4.0</span><h3>Player update</h3></div>
         <ul>
@@ -2055,15 +2062,15 @@ code {
 
   var CF_FILES = "https://www.curseforge.com/minecraft/mc-mods/quiet-please/files/";
   var VERS = [
-    ["26.4.1", { f: 10482455, o: 10482578, n: 10482681, v: "2.4.0", nq: 1 }],
-    ["26.4", { f: 10482455, o: 10482592, n: 10482681, v: "2.4.0", nq: 1 }],
-    ["26.3", { f: 10482443, o: 10482561, n: 10482661, v: "2.4.0" }],
-    ["26.2", { f: 10482413, o: 10482546, n: 10482638, v: "2.4.0" }],
-    ["26.1.2", { f: 10482392, o: 10482530, n: 10482620, v: "2.4.0" }],
-    ["1.21.1", { f: 10482375, o: 10482515, n: 10482606, v: "2.4.0" }],
-    ["1.20.1", { f: 10482357, o: 10482500, v: "2.4.0" }],
-    ["1.19.2", { f: 10482346, o: 10482482, v: "2.4.0" }],
-    ["1.18.2", { f: 10482303, o: 10482468, v: "2.4.0" }]
+    ["26.4.1", { f: 10552352, o: 10552519, n: 10552436, v: "2.4.1", nq: 1 }],
+    ["26.4", { f: 10552352, o: 10552525, n: 10552436, v: "2.4.1", nq: 1 }],
+    ["26.3", { f: 10552339, o: 10552504, n: 10552403, v: "2.4.1" }],
+    ["26.2", { f: 10552334, o: 10552491, n: 10552396, v: "2.4.1" }],
+    ["26.1.2", { f: 10552328, o: 10552477, n: 10552382, v: "2.4.1" }],
+    ["1.21.1", { f: 10552323, o: 10552470, n: 10552368, v: "2.4.1" }],
+    ["1.20.1", { f: 10552317, o: 10552461, v: "2.4.1" }],
+    ["1.19.2", { f: 10552305, o: 10552452, v: "2.4.1" }],
+    ["1.18.2", { f: 10552278, o: 10552444, v: "2.4.1" }]
   ];
   var LOADERS = [["f", "lf", "Fabric"], ["o", "lo", "Forge"], ["n", "ln2", "NeoForge"], ["f", "lq", "Quilt"]];
   VERS.forEach(function (v) {
@@ -2074,7 +2081,7 @@ code {
       var id = v[1][ld[0]];
       if (!id) return;
       if (ld[1] === "lq" && v[1].nq) return;
-      l += '<a class="' + ld[1] + '" href="' + CF_FILES + id + '" title="Download Quiet Please ' + (v[1].v || "2.4.0") + ' for ' + ld[2] + ' ' + v[0] + '">' + ld[2] + '</a>';
+      l += '<a class="' + ld[1] + '" href="' + CF_FILES + id + '" title="Download Quiet Please ' + (v[1].v || "2.4.1") + ' for ' + ld[2] + ' ' + v[0] + '">' + ld[2] + '</a>';
     });
     el.innerHTML = '<div class="v">' + v[0] + '</div><div class="l">' + l + '</div>';
     $("vgrid").appendChild(el);
