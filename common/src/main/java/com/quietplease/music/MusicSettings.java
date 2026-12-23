@@ -7,6 +7,7 @@ import com.quietplease.QuietPlease;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -177,7 +178,12 @@ public final class MusicSettings {
         boolean fromDefault = false;
         if (Files.exists(path)) {
             try {
-                root = GSON.fromJson(Files.readString(path, StandardCharsets.UTF_8), JsonObject.class);
+                String content;
+                synchronized (WRITE_LOCK) {
+                    flush();
+                    content = Files.readString(path, StandardCharsets.UTF_8);
+                }
+                root = GSON.fromJson(content, JsonObject.class);
             } catch (Exception e) {
                 QuietPlease.LOGGER.error("{} okunamadi, varsayilan ayarlar kullaniliyor", path, e);
                 backupBroken(path);
@@ -350,10 +356,11 @@ public final class MusicSettings {
             QuietPlease.LOGGER.error("Ayarlar kaydedilemedi", e);
             return;
         }
-        if (PENDING.getAndSet(content) == null) WRITER.execute(MusicSettings::flush);
+        PENDING.set(content);
+        WRITER.execute(MusicSettings::flush);
     }
 
-    /** Bekleyen kaydi hemen yazar (arka plan thread'i ve oyun kapanisi). */
+    /** Bekleyen kaydi hemen yazar (arka plan thread'i ve oyun kapanisi). Yazilamazsa kayit sonraki denemeye saklanir. */
     public static void flush() {
         synchronized (WRITE_LOCK) {
             String content = PENDING.getAndSet(null);
@@ -361,6 +368,7 @@ public final class MusicSettings {
             try {
                 writeAtomically(file(), content);
             } catch (IOException e) {
+                PENDING.compareAndSet(null, content);
                 QuietPlease.LOGGER.error("{} yazilamadi", file(), e);
             }
         }
@@ -368,10 +376,28 @@ public final class MusicSettings {
 
     /**
      * Once yanindaki gecici dosyaya yazar, sonra tek adimda yerine tasir. Oyun yazarken cokerse ya da
-     * bilgisayar kapanirsa eski dosya bozulmadan kalir.
+     * bilgisayar kapanirsa eski dosya bozulmadan kalir. Dosyayi baska bir program (antivirus, yedekleme) o an
+     * acik tutuyorsa kisa araliklarla, toplam yarim saniye kadar yeniden denenir.
      */
     private static void writeAtomically(Path target, String content) throws IOException {
         Files.createDirectories(target.getParent());
+        for (int wait = 20; ; wait *= 2) {
+            try {
+                writeOnce(target, content);
+                return;
+            } catch (FileSystemException e) {
+                if (wait > 320) throw e;
+                try {
+                    Thread.sleep(wait);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw e;
+                }
+            }
+        }
+    }
+
+    private static void writeOnce(Path target, String content) throws IOException {
         Path tmp = target.resolveSibling(target.getFileName() + ".tmp");
         Files.writeString(tmp, content, StandardCharsets.UTF_8);
         try {
