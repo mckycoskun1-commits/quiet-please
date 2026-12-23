@@ -16,6 +16,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -23,13 +24,13 @@ import net.minecraft.world.item.Item;
 
 /**
  * Sarki gorselleri: otomatik gorsel (plak / nota blogu / can), oyuncunun sectigi esya ya da
- * config/quietplease/icons/ klasorundeki PNG. PNG'ler kare olacak sekilde ortadan kirpilir, en fazla 64x64'e
- * kucultulur ve bir kez yuklenip saklanir; "Yenile" ya da dosya degisince yeniden yuklenir.
+ * config/quietplease/icons/ klasorundeki PNG. PNG'ler kare olacak sekilde ortadan kirpilir, en fazla 256x256'ya
+ * kucultulur, ekrana o anki arayuz olcegindeki gercek piksel boyutunda bir kopyasi cizilir; "Yenile" ya da dosya degisince yeniden yuklenir.
  */
 public final class Icons {
 
     public static final int MAX_FILE_BYTES = 2 * 1024 * 1024;
-    private static final int MAX_SIZE = 64;
+    private static final int MAX_SIZE = 256;
 
     /** Ekrana 16x16 cizilen bir gorsel. */
     public interface Icon {
@@ -46,12 +47,45 @@ public final class Icons {
     public record FileIcon(String name) implements Icon {
         @Override
         public void draw(GuiGraphics g, int x, int y) {
-            GuiTexture res = texture(name);
-            if (res != null) res.draw(g, x, y, x + 16, y + 16);
+            Picture pic = texture(name);
+            if (pic != null) pic.at(screenPixels(16)).draw(g, x, y, x + 16, y + 16);
         }
     }
 
-    private record Loaded(@Nullable GuiTexture res, long modified, long size, long checkedAt) {}
+    private record Loaded(@Nullable Picture res, long modified, long size, long checkedAt) {}
+
+    /** Kare kirpilmis resim ve ekrandaki piksel boyutuna gore kucultulmus kopyalari. */
+    private static final class Picture {
+        private final NativeImage src;
+        private final String name;
+        private final Map<Integer, GuiTexture> sized = new HashMap<>();
+
+        Picture(NativeImage src, String name) {
+            this.src = src;
+            this.name = name;
+        }
+
+        GuiTexture at(int px) {
+            int size = Math.min(px, src.getWidth());
+            return sized.computeIfAbsent(size, s -> {
+                try (NativeImage img = shrink(src, 0, 0, src.getWidth(), s)) {
+                    return GuiTexture.of("quietplease icon " + name + " " + s, img);
+                }
+            });
+        }
+
+        void close() {
+            sized.values().forEach(GuiTexture::close);
+            sized.clear();
+            src.close();
+        }
+    }
+
+    /** Ekranda gui birimi uzunlugunun kac gercek piksel tuttugu (en az 1, en fazla MAX_SIZE). */
+    public static int screenPixels(int gui) {
+        double scale = Minecraft.getInstance().getWindow().getGuiScale();
+        return Math.max(1, Math.min(MAX_SIZE, (int) Math.round(gui * scale)));
+    }
 
     /** Dosya degisti mi diye en fazla bu kadar surede bir bakilir (her karede diske gidilmesin). */
     private static final long CHECK_MS = 2000;
@@ -133,7 +167,7 @@ public final class Icons {
     }
 
     @Nullable
-    private static GuiTexture texture(String name) {
+    private static Picture texture(String name) {
         if (!TrackIcons.isValidSpec("file:" + name)) return null;
         Loaded cached = FILES.get(name);
         long now = net.minecraft.Util.getMillis();
@@ -157,7 +191,8 @@ public final class Icons {
             return cached.res();
         }
         forget(name);
-        GuiTexture res = size > MAX_FILE_BYTES ? null : load(file, name);
+        NativeImage img = size > MAX_FILE_BYTES ? null : load(file);
+        Picture res = img == null ? null : new Picture(img, name);
         FILES.put(name, new Loaded(res, modified, size, now));
         return res;
     }
@@ -168,46 +203,48 @@ public final class Icons {
     }
 
     @Nullable
-    private static GuiTexture load(Path file, String name) {
+    private static NativeImage load(Path file) {
         try (InputStream in = Files.newInputStream(file); NativeImage src = NativeImage.read(in)) {
             int side = Math.min(src.getWidth(), src.getHeight());
             if (side <= 0) return null;
             int ox = (src.getWidth() - side) / 2;
             int oy = (src.getHeight() - side) / 2;
-            int out = Math.min(side, MAX_SIZE);
-            try (NativeImage img = GuiTexture.newImage(out, out)) {
-                // Kare kirpma + kutu filtresiyle kucultme (her hedef piksel kaynaktaki karesinin ortalamasi)
-                for (int y = 0; y < out; y++) {
-                    int sy0 = oy + y * side / out;
-                    int sy1 = Math.max(sy0 + 1, oy + (y + 1) * side / out);
-                    for (int x = 0; x < out; x++) {
-                        int sx0 = ox + x * side / out;
-                        int sx1 = Math.max(sx0 + 1, ox + (x + 1) * side / out);
-                        long a = 0, r = 0, gr = 0, b = 0;
-                        int n = 0;
-                        for (int sy = sy0; sy < sy1; sy++) {
-                            for (int sx = sx0; sx < sx1; sx++) {
-                                int p = GuiTexture.getArgb(src, sx, sy);
-                                int pa = p >>> 24;
-                                a += pa;
-                                r += (long) (p >> 16 & 0xFF) * pa;
-                                gr += (long) (p >> 8 & 0xFF) * pa;
-                                b += (long) (p & 0xFF) * pa;
-                                n++;
-                            }
-                        }
-                        int pixel = 0;
-                        if (a > 0) {
-                            pixel = (int) (a / n) << 24 | (int) (r / a) << 16 | (int) (gr / a) << 8 | (int) (b / a);
-                        }
-                        GuiTexture.setArgb(img, x, y, pixel);
-                    }
-                }
-                return GuiTexture.of("quietplease icon " + name, img);
-            }
+            return shrink(src, ox, oy, side, Math.min(side, MAX_SIZE));
         } catch (IOException | RuntimeException e) {
             QuietPlease.LOGGER.warn("Gorsel okunamadi: {} ({})", file, e.toString());
             return null;
         }
+    }
+
+    /** Kaynaktaki (ox, oy) koseli side x side kareyi kutu filtresiyle out x out'a kucultur (her hedef piksel karesinin ortalamasi). */
+    private static NativeImage shrink(NativeImage src, int ox, int oy, int side, int out) {
+        NativeImage img = GuiTexture.newImage(out, out);
+        for (int y = 0; y < out; y++) {
+            int sy0 = oy + y * side / out;
+            int sy1 = Math.max(sy0 + 1, oy + (y + 1) * side / out);
+            for (int x = 0; x < out; x++) {
+                int sx0 = ox + x * side / out;
+                int sx1 = Math.max(sx0 + 1, ox + (x + 1) * side / out);
+                long a = 0, r = 0, gr = 0, b = 0;
+                int n = 0;
+                for (int sy = sy0; sy < sy1; sy++) {
+                    for (int sx = sx0; sx < sx1; sx++) {
+                        int p = GuiTexture.getArgb(src, sx, sy);
+                        int pa = p >>> 24;
+                        a += pa;
+                        r += (long) (p >> 16 & 0xFF) * pa;
+                        gr += (long) (p >> 8 & 0xFF) * pa;
+                        b += (long) (p & 0xFF) * pa;
+                        n++;
+                    }
+                }
+                int pixel = 0;
+                if (a > 0) {
+                    pixel = (int) (a / n) << 24 | (int) (r / a) << 16 | (int) (gr / a) << 8 | (int) (b / a);
+                }
+                GuiTexture.setArgb(img, x, y, pixel);
+            }
+        }
+        return img;
     }
 }
