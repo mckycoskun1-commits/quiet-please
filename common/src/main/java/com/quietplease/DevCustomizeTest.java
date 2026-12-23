@@ -49,6 +49,38 @@ final class DevCustomizeTest {
         }
     }
 
+    private static void testLockedConfig() {
+        java.nio.file.Path file = com.quietplease.platform.Services.PLATFORM.configDir().resolve("quietplease.json");
+        String icon = ModOptions.popupIcon;
+        try {
+            java.io.InputStream shortHold = new java.io.FileInputStream(file.toFile());
+            Thread release = new Thread(() -> {
+                try (shortHold) {
+                    Thread.sleep(150);
+                } catch (InterruptedException | java.io.IOException e) {
+                    QuietPlease.LOGGER.warn("CUSTOMTEST kilit birakilamadi", e);
+                }
+            });
+            release.start();
+            ModOptions.popupIcon = "item:minecraft:clock";
+            com.quietplease.music.MusicSettings.save();
+            com.quietplease.music.MusicSettings.flush();
+            release.join();
+            log("dosya kisa sure kilitliyken kayit yazilir", java.nio.file.Files.readString(file).contains("minecraft:clock"), "");
+
+            try (java.io.InputStream longHold = new java.io.FileInputStream(file.toFile())) {
+                ModOptions.popupIcon = "item:minecraft:compass";
+                com.quietplease.music.MusicSettings.save();
+                com.quietplease.music.MusicSettings.flush();
+            }
+            com.quietplease.music.MusicSettings.flush();
+            log("yazilamayan kayit kilit kalkinca yazilir", java.nio.file.Files.readString(file).contains("minecraft:compass"), "");
+        } catch (java.io.IOException | InterruptedException e) {
+            log("kilitli dosya testi", false, e.toString());
+        }
+        ModOptions.popupIcon = icon;
+    }
+
     private static void finish() {
         // Deneme resimleri oyuncunun secicisinde kalmasin
         try {
@@ -363,6 +395,7 @@ final class DevCustomizeTest {
                 com.quietplease.music.MusicSettings.save();
                 com.quietplease.music.MusicSettings.load();
                 log("gorsel configten geri okunur", track != null && "file:qp-test.png".equals(com.quietplease.music.TrackIcons.get(track.id())), "");
+                testLockedConfig();
                 ModOptions.popupIconSingle = true;
                 ModOptions.popupIcon = "item:minecraft:nether_star";
                 var popupIcon = track == null ? null : com.quietplease.gui.Icons.forPopup(track);
