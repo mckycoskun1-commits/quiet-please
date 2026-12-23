@@ -852,7 +852,7 @@ code {
   <section id="download">
     <div class="sec-head">
       <h2 class="shadow">Versions</h2>
-      <p>Version 2.4.1, client side only.</p>
+      <p>Version 2.4.2, client side only.</p>
     </div>
     <div class="vgrid" id="vgrid"></div>
     <p class="vnote">Click a loader to open its download page on CurseForge. The Fabric files need Fabric API. Up to Minecraft 26.3 they also run on Quilt; from 26.4 on, Quilt is no longer supported.</p>
@@ -938,6 +938,12 @@ code {
       <h2 class="shadow">What's new</h2>
     </div>
     <div class="changes">
+      <div class="rel">
+        <div class="rel-h"><span class="tag">2.4.2</span><h3>Settings save fix</h3></div>
+        <ul>
+          <li>If another program, such as an antivirus or a backup tool, had the settings file open while Quiet Please was saving, the last change could be lost. The mod now tries again, and if the file is still busy it keeps the change for the next save or until you close the game</li>
+        </ul>
+      </div>
       <div class="rel">
         <div class="rel-h"><span class="tag">2.4.1</span><h3>Pixel art fix</h3></div>
         <ul>
@@ -2062,15 +2068,15 @@ code {
 
   var CF_FILES = "https://www.curseforge.com/minecraft/mc-mods/quiet-please/files/";
   var VERS = [
-    ["26.4.1", { f: 10552352, o: 10552519, n: 10552436, v: "2.4.1", nq: 1 }],
-    ["26.4", { f: 10552352, o: 10552525, n: 10552436, v: "2.4.1", nq: 1 }],
-    ["26.3", { f: 10552339, o: 10552504, n: 10552403, v: "2.4.1" }],
-    ["26.2", { f: 10552334, o: 10552491, n: 10552396, v: "2.4.1" }],
-    ["26.1.2", { f: 10552328, o: 10552477, n: 10552382, v: "2.4.1" }],
-    ["1.21.1", { f: 10552323, o: 10552470, n: 10552368, v: "2.4.1" }],
-    ["1.20.1", { f: 10552317, o: 10552461, v: "2.4.1" }],
-    ["1.19.2", { f: 10552305, o: 10552452, v: "2.4.1" }],
-    ["1.18.2", { f: 10552278, o: 10552444, v: "2.4.1" }]
+    ["26.4.1", { f: 10554394, o: 10554490, n: 10554438, v: "2.4.2", nq: 1 }],
+    ["26.4", { f: 10554394, o: 10554496, n: 10554438, v: "2.4.2", nq: 1 }],
+    ["26.3", { f: 10554383, o: 10554483, n: 10554428, v: "2.4.2" }],
+    ["26.2", { f: 10554377, o: 10554477, n: 10554424, v: "2.4.2" }],
+    ["26.1.2", { f: 10554370, o: 10554473, n: 10554416, v: "2.4.2" }],
+    ["1.21.1", { f: 10554367, o: 10554468, n: 10554401, v: "2.4.2" }],
+    ["1.20.1", { f: 10554359, o: 10554465, v: "2.4.2" }],
+    ["1.19.2", { f: 10554344, o: 10554460, v: "2.4.2" }],
+    ["1.18.2", { f: 10554311, o: 10554449, v: "2.4.2" }]
   ];
   var LOADERS = [["f", "lf", "Fabric"], ["o", "lo", "Forge"], ["n", "ln2", "NeoForge"], ["f", "lq", "Quilt"]];
   VERS.forEach(function (v) {
@@ -2081,7 +2087,7 @@ code {
       var id = v[1][ld[0]];
       if (!id) return;
       if (ld[1] === "lq" && v[1].nq) return;
-      l += '<a class="' + ld[1] + '" href="' + CF_FILES + id + '" title="Download Quiet Please ' + (v[1].v || "2.4.1") + ' for ' + ld[2] + ' ' + v[0] + '">' + ld[2] + '</a>';
+      l += '<a class="' + ld[1] + '" href="' + CF_FILES + id + '" title="Download Quiet Please ' + (v[1].v || "2.4.2") + ' for ' + ld[2] + ' ' + v[0] + '">' + ld[2] + '</a>';
     });
     el.innerHTML = '<div class="v">' + v[0] + '</div><div class="l">' + l + '</div>';
     $("vgrid").appendChild(el);
